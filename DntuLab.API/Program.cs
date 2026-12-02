@@ -21,7 +21,7 @@ builder.Services.AddCors(options =>
     {
         policy
             .WithOrigins(
-                "https://dntu-lab-cntt.vercel.app",
+                "https://dntu-lab-cntt-dev-quan.onrender.com",
                 "https://dntu-lab-cntt-git-dev-quan-dkq1.vercel.app",
                 "http://localhost:5266",
                 "https://localhost:5266"
