@@ -2428,7 +2428,20 @@ const API_BASE = (() => {
         return "";
     }
 
-    // Chạy trên Vercel Production hoặc Preview
+    // Vercel Production
+    if (hostname === "dntu-lab-cntt.vercel.app") {
+        return "https://dntu-lab-cntt.onrender.com";
+    }
+
+    // Render DEV hoặc Vercel Preview
+    if (
+        hostname === "dntu-lab-cntt-dev-quan.onrender.com" ||
+        hostname.endsWith(".vercel.app")
+    ) {
+        return "https://dntu-lab-cntt-dev-quan.onrender.com";
+    }
+
+    // Mặc định
     return "https://dntu-lab-cntt.onrender.com";
 })();
 
