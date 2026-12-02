@@ -21,9 +21,12 @@ builder.Services.AddCors(options =>
     {
         policy
             .WithOrigins(
-                "https://dntu-lab.vercel.app",
-                "https://dntu-lab-cntt.vercel.app"
-            )
+    "https://dntu-lab.vercel.app",
+    "https://dntu-lab-cntt.vercel.app",
+    "https://dntu-lab-cntt-git-dev-quan-dkq1.vercel.app",
+    "http://localhost:5266",
+    "https://localhost:5266"
+)
             .AllowAnyHeader()
             .AllowAnyMethod();
     });
@@ -135,8 +138,10 @@ var app = builder.Build();
 // 6. TẠO TÀI KHOẢN MẪU
 // ======================================================
 
+
 // Chỉ thực hiện Seeder khi cấu hình bật.
 // Chỉ bật khi database PostgreSQL đã được tạo schema và cần seed tài khoản mẫu.
+
 
 var seedEnabled = builder.Configuration.GetValue<bool>(
     "Database:SeedOnStartup");
@@ -226,7 +231,7 @@ if (seedEnabled)
 }
 
 // ======================================================
-// 7. CONFIGURE HTTP REQUEST PIPELINE.WithOrigins("https://dntu-lab.vercel.app")
+// 7. CONFIGURE HTTP REQUEST PIPELINE
 // ======================================================
 
 app.UseSwagger();
