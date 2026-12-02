@@ -1,0 +1,1946 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Thùng UBTECH Cruzr – Thông tin chi tiết & Báo lỗi sự cố</title>
+  <style>
+    :root {
+      --bg-page: #dbe4f0;
+      --bg-modal: #f3f6fb;
+      --bg-card: #ffffff;
+      --bg-subcard: #f6f9fe;
+      --bg-header-tint: linear-gradient(90deg, #e6eefb 0%, #f2f6fd 100%);
+      --border-color: #d5e0ef;
+      --border-strong: #bfd0e8;
+      --primary: #155eef;
+      --primary-hover: #0e4bce;
+      --primary-soft: #e8f0fe;
+      --text-main: #101828;
+      --text-secondary: #344054;
+      --text-muted: #667085;
+      --success-bg: #dcfce7;
+      --success-text: #15803d;
+      --success-icon: #16a34a;
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 8px;
+      --shadow-modal: 0 20px 45px rgba(15, 23, 42, 0.14);
+      --shadow-card: 0 1px 3px rgba(16, 24, 40, 0.04);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background: var(--bg-page);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    /* Modal Shell */
+    .modal-shell {
+      width: 100%;
+      max-width: 1260px;
+      background: var(--bg-modal);
+      border-radius: 16px;
+      border: 1px solid #c9d7ea;
+      box-shadow: var(--shadow-modal);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Top Header */
+    .modal-header {
+      background: #ffffff;
+      padding: 14px 22px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-title {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      font-size: 19px;
+      font-weight: 700;
+      color: #0f294a;
+    }
+
+    .title-badge-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: var(--primary);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .btn-close-top {
+      background: transparent;
+      border: none;
+      color: #475467;
+      cursor: pointer;
+      padding: 6px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s;
+    }
+
+    .btn-close-top:hover {
+      background: #f2f4f7;
+      color: #101828;
+    }
+
+    /* Main Grid */
+    .modal-body {
+      display: grid;
+      grid-template-columns: 455px 1fr;
+      gap: 16px;
+      padding: 16px 20px 10px;
+    }
+
+    .left-col,
+    .right-col {
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+
+    /* Base Card */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+    }
+
+    /* Top Left: Equipment Summary */
+    .equip-overview {
+      padding: 14px;
+      display: flex;
+      gap: 15px;
+      align-items: flex-start;
+    }
+
+    .equip-photo {
+      width: 156px;
+      height: 168px;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+      background: linear-gradient(180deg, #94a3b8 0%, #64748b 78%, #475569 79%, #334155 100%);
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .equip-meta {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 6.5px;
+    }
+
+    .equip-name-title {
+      font-size: 20px;
+      font-weight: 800;
+      color: #0f172a;
+      letter-spacing: -0.3px;
+      line-height: 1.2;
+    }
+
+    .badge-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--success-bg);
+      color: var(--success-text);
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 3px 11px;
+      border-radius: 999px;
+      border: 1px solid #bbf7d0;
+      width: fit-content;
+      margin-bottom: 2px;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #16a34a;
+    }
+
+    .meta-line {
+      display: grid;
+      grid-template-columns: 16px 102px 1fr;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .meta-line svg {
+      color: var(--primary);
+      width: 15px;
+      height: 15px;
+    }
+
+    .meta-label {
+      font-weight: 600;
+      color: #1e293b;
+    }
+
+    .meta-value {
+      color: #0f172a;
+      font-weight: 500;
+    }
+
+    /* Cấu trúc thiết bị (Accordion Cards giống ảnh) */
+    .structure-card {
+      padding: 13px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .structure-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 15.5px;
+      font-weight: 700;
+      color: #14366b;
+    }
+
+    .structure-header svg {
+      color: var(--primary);
+      flex-shrink: 0;
+    }
+
+    .structure-sub {
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    .struct-group {
+      background: var(--bg-subcard);
+      border: 1.5px solid #dce6f5;
+      border-radius: 10px;
+      overflow: hidden;
+      transition: all 0.15s ease;
+    }
+
+    .struct-group:hover {
+      border-color: #a9c5f2;
+    }
+
+    .struct-group.active-group {
+      background: #eaf2ff;
+      border-color: #6ea2f7;
+      box-shadow: 0 2px 6px rgba(21, 94, 239, 0.08);
+    }
+
+    .struct-group-head {
+      padding: 8px 11px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .struct-head-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #0f294a;
+    }
+
+    .chevron-btn {
+      background: transparent;
+      border: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #334155;
+      cursor: pointer;
+      padding: 2px;
+      transition: transform 0.2s ease;
+    }
+
+    .chevron-btn.collapsed {
+      transform: rotate(-90deg);
+    }
+
+    .struct-icon-wrap {
+      width: 22px;
+      height: 22px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #14366b;
+    }
+
+    .check-circle {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--success-icon);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .struct-group-body {
+      padding: 6px 12px 9px 38px;
+      border-top: 1px solid #e3ecf8;
+      background: rgba(255, 255, 255, 0.65);
+      font-size: 12.5px;
+      color: #334155;
+    }
+
+    .struct-group-body.hidden {
+      display: none;
+    }
+
+    .inline-specs {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .inline-specs span strong {
+      color: #0f172a;
+      font-weight: 600;
+    }
+
+    .spec-divider {
+      color: #cbd5e1;
+    }
+
+    /* Nested Tree inside "Bên trong thùng" */
+    .nested-tree {
+      list-style: none;
+      margin-left: 24px;
+      padding: 4px 10px 8px 14px;
+      border-left: 1.5px solid #c5d4ea;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .nested-tree.hidden {
+      display: none;
+    }
+
+    .nested-item {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 9px;
+      border-radius: 7px;
+      cursor: pointer;
+      font-size: 13px;
+      color: #1e293b;
+      border: 1px solid transparent;
+      transition: all 0.15s ease;
+    }
+
+    .nested-item::before {
+      content: "";
+      position: absolute;
+      left: -14px;
+      top: 50%;
+      width: 12px;
+      height: 1.5px;
+      background: #c5d4ea;
+    }
+
+    .nested-item:hover {
+      background: #eaf1fd;
+    }
+
+    .nested-item.active {
+      background: #dce9ff;
+      border-color: #8ab4f8;
+      font-weight: 700;
+      color: #0f294a;
+    }
+
+    .nested-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .nested-left svg {
+      width: 15px;
+      height: 15px;
+      color: #334155;
+      flex-shrink: 0;
+    }
+
+    .nested-item.active .nested-left svg {
+      color: var(--primary);
+    }
+
+    /* Chi tiết thành phần Card */
+    .detail-card-header {
+      background: var(--bg-header-tint);
+      padding: 9px 14px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .detail-card-title {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+      color: #14366b;
+      text-transform: uppercase;
+    }
+
+    .detail-hint {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .component-detail-body {
+      padding: 11px 14px;
+      display: flex;
+      gap: 13px;
+      align-items: center;
+      animation: fadeSlide 0.2s ease;
+    }
+
+    @keyframes fadeSlide {
+      from {
+        opacity: 0.5;
+        transform: translateY(3px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .comp-thumb {
+      width: 92px;
+      height: 82px;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+      background: #f8fafc;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      padding: 6px;
+    }
+
+    .comp-specs {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 3.5px;
+    }
+
+    .comp-name {
+      font-size: 14px;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 1px;
+    }
+
+    .spec-row {
+      display: grid;
+      grid-template-columns: 88px 1fr;
+      font-size: 12.5px;
+      line-height: 1.38;
+    }
+
+    .spec-label {
+      color: var(--text-muted);
+    }
+
+    .spec-val {
+      color: #1e293b;
+      font-weight: 600;
+    }
+
+    .pill-good {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--success-bg);
+      color: var(--success-text);
+      padding: 1px 8px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      width: fit-content;
+    }
+
+    /* Right Column: Ghi nhận sự cố */
+    .incident-card {
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      height: 100%;
+    }
+
+    .incident-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .incident-heading {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 19px;
+      font-weight: 700;
+      color: #14366b;
+    }
+
+    .badge-temp-report {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #e6effd;
+      color: #1447a6;
+      border: 1px solid #c3d7fa;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .selected-part-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 14px;
+      font-weight: 700;
+      color: #1e293b;
+    }
+
+    .selected-part-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: #e8f0fe;
+      color: #1447a6;
+      border: 1px solid #c5d9fc;
+      padding: 5px 13px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      font-weight: 700;
+    }
+
+    /* Suggestions Box */
+    .suggestions-box {
+      background: #edf3fc;
+      border: 1px solid #d5e2f6;
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+
+    .suggestions-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .suggestions-title {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #14366b;
+    }
+
+    .suggestions-sub {
+      font-size: 12px;
+      color: #475467;
+    }
+
+    .chips-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #ffffff;
+      color: #1e293b;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .chip-btn:hover {
+      border-color: var(--primary);
+      background: #f8fbff;
+    }
+
+    .chip-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+
+    /* Form Controls */
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .form-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #1e293b;
+    }
+
+    .req {
+      color: #dc2626;
+    }
+
+    .char-counter {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .textarea-desc {
+      width: 100%;
+      min-height: 150px;
+      resize: vertical;
+      padding: 11px 13px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      font-size: 13.5px;
+      color: #0f172a;
+      line-height: 1.55;
+      outline: none;
+    }
+
+    .textarea-desc::placeholder {
+      color: #667085;
+    }
+
+    .textarea-desc:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(21, 94, 239, 0.12);
+    }
+
+    /* Evidence Upload Grid */
+    .upload-sub {
+      font-weight: 400;
+      color: var(--text-muted);
+      font-size: 12.5px;
+    }
+
+    .upload-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+      margin-top: 2px;
+    }
+
+    .upload-box {
+      height: 112px;
+      border-radius: 10px;
+      border: 1.5px dashed #93b4e6;
+      background: #f5f9ff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      cursor: pointer;
+      color: var(--primary);
+      font-size: 12.5px;
+      font-weight: 600;
+      text-align: center;
+      padding: 6px;
+      transition: all 0.15s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .upload-box:hover {
+      background: #eaf2ff;
+      border-color: var(--primary);
+    }
+
+    .upload-box.empty-slot {
+      border-color: #cbd5e1;
+      background: #f8fafc;
+      color: #94a3b8;
+      cursor: default;
+    }
+
+    .upload-box.has-image {
+      border-style: solid;
+      border-color: #cbd5e1;
+      padding: 4px;
+      background: #ffffff;
+      justify-content: space-between;
+      cursor: default;
+    }
+
+    .upload-box img {
+      width: 100%;
+      height: 82px;
+      object-fit: cover;
+      border-radius: 6px;
+    }
+
+    .img-caption {
+      font-size: 11px;
+      color: #334155;
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      width: 100%;
+      text-align: center;
+    }
+
+    .remove-img-btn {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: rgba(15, 23, 42, 0.85);
+      color: #fff;
+      border: none;
+      font-size: 11px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .remove-img-btn:hover {
+      background: #dc2626;
+    }
+
+    /* Footer */
+    .modal-footer {
+      background: var(--bg-modal);
+      padding: 10px 22px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .guide-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      color: #1447a6;
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+
+    .footer-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 9px 16px;
+      border-radius: 9px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-outline-blue {
+      background: #ffffff;
+      color: #1447a6;
+      border: 1px solid #93b4e6;
+    }
+
+    .btn-outline-blue:hover {
+      background: #eff5ff;
+    }
+
+    .btn-secondary {
+      background: #ffffff;
+      color: #1e293b;
+      border: 1px solid #cbd5e1;
+    }
+
+    .btn-secondary:hover {
+      background: #f1f5f9;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+      border: 1px solid var(--primary);
+      padding: 9px 20px;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #0f294a;
+      color: #ffffff;
+      padding: 12px 18px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 500;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.25);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 100;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 1020px) {
+      .modal-body {
+        grid-template-columns: 1fr;
+      }
+    }
+  
+
+    /* ================================================================
+       AI-HUB DETAIL VIEW — MATCH BAN-TRUNG-BAY-1 FRAME
+       Fixed viewport frame; content columns scroll independently.
+       ================================================================ */
+    html, body {
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      overflow: hidden;
+    }
+    body {
+      min-height: 0 !important;
+      height: 100dvh;
+      display: block !important;
+      padding: 0 !important;
+      overflow: hidden !important;
+      background: #f4f3ef;
+    }
+    .modal-shell {
+      width: min(100%, 1040px) !important;
+      max-width: 1040px !important;
+      height: calc(100dvh - 42px) !important;
+      max-height: calc(100dvh - 42px) !important;
+      min-height: 0 !important;
+      margin: 42px auto 0 !important;
+      border-radius: 22px !important;
+      border: 3px solid #0a2463 !important;
+      box-shadow: 0 6px 18px rgba(10, 36, 99, 0.12) !important;
+      display: flex !important;
+      flex-direction: column !important;
+      overflow: hidden !important;
+      background: #e9ecf0 !important;
+    }
+    .modal-header,
+    .modal-footer {
+      flex: 0 0 auto !important;
+      min-height: 0;
+    }
+    .modal-header {
+      padding: 10px 16px !important;
+    }
+    .modal-title {
+      min-width: 0;
+      font-size: clamp(14px, 1.45vw, 19px) !important;
+    }
+    .modal-body {
+      flex: 1 1 auto !important;
+      min-height: 0 !important;
+      overflow: hidden !important;
+      display: grid !important;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+      grid-template-rows: minmax(0, 1fr) !important;
+      gap: 10px !important;
+      padding: 10px !important;
+      align-items: stretch !important;
+      background: #e9ecf0;
+    }
+    .left-col,
+    .right-col {
+      min-width: 0 !important;
+      min-height: 0 !important;
+      height: auto !important;
+      max-height: 100% !important;
+      overflow-x: hidden !important;
+      overflow-y: auto !important;
+      overscroll-behavior: contain;
+      align-self: stretch !important;
+      scrollbar-gutter: stable;
+      padding-right: 3px;
+      gap: 10px !important;
+      align-self: stretch;
+    }
+    .left-col > *,
+    .right-col > * {
+      flex: 0 0 auto;
+      min-width: 0;
+    }
+    .left-col::-webkit-scrollbar,
+    .right-col::-webkit-scrollbar { width: 7px; }
+    .left-col::-webkit-scrollbar-thumb,
+    .right-col::-webkit-scrollbar-thumb {
+      background: #a8b7ca;
+      border-radius: 10px;
+      border: 1px solid #e9ecf0;
+    }
+    .left-col::-webkit-scrollbar-track,
+    .right-col::-webkit-scrollbar-track { background: transparent; }
+    .card { min-width: 0; }
+    .tree-container,
+    .upload-grid,
+    .equip-overview { min-width: 0; }
+    .modal-footer { padding: 9px 14px !important; }
+
+    @media (max-width: 820px) {
+      .modal-shell {
+        width: 100% !important;
+        height: calc(100dvh - 42px) !important;
+        margin-top: 42px !important;
+        border-radius: 14px !important;
+        border-width: 2px !important;
+      }
+      .modal-body {
+        grid-template-columns: minmax(0, 1fr) !important;
+        grid-template-rows: minmax(0, 1fr) minmax(0, 1fr) !important;
+        overflow: hidden !important;
+        gap: 8px !important;
+        padding: 8px !important;
+      }
+      .left-col, .right-col {
+        height: auto !important;
+        max-height: 100% !important;
+        min-height: 0 !important;
+        overflow-x: hidden !important;
+        overflow-y: auto !important;
+        align-self: stretch !important;
+      }
+      .modal-header { padding: 8px 10px !important; }
+      .modal-title { font-size: 13px !important; }
+      .modal-footer { padding: 8px 10px !important; }
+    }
+    @media (max-height: 620px) and (min-width: 821px) {
+      .modal-header { padding-top: 6px !important; padding-bottom: 6px !important; }
+      .modal-body { padding: 7px !important; gap: 7px !important; }
+      .left-col, .right-col { gap: 7px !important; }
+      .modal-footer { padding-top: 6px !important; padding-bottom: 6px !important; }
+    }
+
+  
+    /* FIX: allow the whole right incident form (including image uploads) to scroll */
+    .right-col {
+      display: block !important;
+      height: 100% !important;
+      min-height: 0 !important;
+      overflow-x: hidden !important;
+      overflow-y: auto !important;
+      padding-bottom: 8px !important;
+    }
+    .right-col > .incident-card {
+      display: flex !important;
+      flex-direction: column !important;
+      width: 100% !important;
+      height: auto !important;
+      min-height: max-content !important;
+      max-height: none !important;
+      flex: 0 0 auto !important;
+      overflow: visible !important;
+    }
+    .right-col .upload-grid,
+    .right-col .form-group {
+      flex-shrink: 0 !important;
+    }
+
+  </style>
+</head>
+<body>
+
+  <div class="modal-shell">
+    <!-- HEADER -->
+    <header class="modal-header">
+      <div class="modal-title">
+        <span class="title-badge-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>
+            <rect x="8" y="2" width="8" height="4" rx="1" ry="1"/>
+            <path d="M9 12h6"/><path d="M9 16h6"/>
+          </svg>
+        </span>
+        <span>Thùng UBTECH Cruzr – Thông tin chi tiết &amp; Báo lỗi sự cố</span>
+      </div>
+      <button class="btn-close-top" title="Đóng" onclick="closeDetailView()">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </button>
+    </header>
+
+    <!-- BODY -->
+    <div class="modal-body">
+      <!-- LEFT COLUMN -->
+      <div class="left-col">
+        <!-- 1. Thông tin tổng quan Thùng UBTECH Cruzr -->
+        <section class="card">
+          <div class="equip-overview">
+            <div class="equip-photo" title="Thùng Cruzr (mã thiết bị CRZ-001)">
+              <!-- Minh họa Flight Case đen viền nhôm giống ảnh chụp thực tế -->
+              <svg width="128" height="154" viewBox="0 0 120 150" fill="none">
+                <!-- Thân thùng đen -->
+                <rect x="20" y="10" width="80" height="122" rx="4" fill="#18181B" stroke="#D4D4D8" stroke-width="3.5"/>
+                <!-- Thanh nhôm đứng chia đôi cánh cửa -->
+                <line x1="60" y1="10" x2="60" y2="132" stroke="#D4D4D8" stroke-width="3"/>
+                <!-- Viền nhôm ngang trên & dưới -->
+                <line x1="20" y1="24" x2="100" y2="24" stroke="#A1A1AA" stroke-width="2"/>
+                <line x1="20" y1="118" x2="100" y2="118" stroke="#A1A1AA" stroke-width="2"/>
+                <!-- Bo góc kim loại 4 góc -->
+                <rect x="18" y="8" width="10" height="10" rx="2" fill="#E4E4E7"/>
+                <rect x="92" y="8" width="10" height="10" rx="2" fill="#E4E4E7"/>
+                <rect x="18" y="124" width="10" height="10" rx="2" fill="#E4E4E7"/>
+                <rect x="92" y="124" width="10" height="10" rx="2" fill="#E4E4E7"/>
+                <!-- 4 Khóa bướm kim loại ở giữa -->
+                <rect x="53" y="42" width="14" height="18" rx="2" fill="#E4E4E7" stroke="#52525B" stroke-width="1.2"/>
+                <circle cx="60" cy="51" r="3" fill="#71717A"/>
+                <rect x="53" y="82" width="14" height="18" rx="2" fill="#E4E4E7" stroke="#52525B" stroke-width="1.2"/>
+                <circle cx="60" cy="91" r="3" fill="#71717A"/>
+                <!-- Tay xách âm 2 bên -->
+                <rect x="33" y="65" width="14" height="10" rx="1.5" fill="#27272A" stroke="#D4D4D8" stroke-width="1.5"/>
+                <rect x="73" y="65" width="14" height="10" rx="1.5" fill="#27272A" stroke="#D4D4D8" stroke-width="1.5"/>
+                <!-- 4 Bánh xe xoay chịu lực phía dưới -->
+                <rect x="24" y="133" width="10" height="5" fill="#A1A1AA"/>
+                <circle cx="29" cy="142" r="5" fill="#09090B" stroke="#71717A" stroke-width="1.5"/>
+                <rect x="86" y="133" width="10" height="5" fill="#A1A1AA"/>
+                <circle cx="91" cy="142" r="5" fill="#09090B" stroke="#71717A" stroke-width="1.5"/>
+              </svg>
+            </div>
+
+            <div class="equip-meta">
+              <div class="equip-name-title">Thùng lưu trữ Robot UBTECH Cruzr</div>
+              <div class="badge-status">
+                <span class="status-dot"></span>
+                <span>Đang hoạt động</span>
+              </div>
+
+              <div class="meta-line">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>
+                </svg>
+                <span class="meta-label">Mã thiết bị:</span>
+                <span class="meta-value">CRZ-001</span>
+              </div>
+
+              <div class="meta-line">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/>
+                </svg>
+                <span class="meta-label">Loại thiết bị:</span>
+                <span class="meta-value">Thùng chứa robot Cruzr</span>
+              </div>
+
+              <div class="meta-line">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/>
+                </svg>
+                <span class="meta-label">Vị trí:</span>
+                <span class="meta-value">Kệ trưng bày 1</span>
+              </div>
+
+              <div class="meta-line">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+                </svg>
+                <span class="meta-label">Ngày đưa vào:</span>
+                <span class="meta-value">15/08/2024</span>
+              </div>
+
+              <div class="meta-line">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/>
+                </svg>
+                <span class="meta-label">Bảo hành:</span>
+                <span class="meta-value">15/08/2027</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. Cấu trúc thiết bị (4 nhóm accordion giống hệt ảnh) -->
+        <section class="card structure-card">
+          <div class="structure-header">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+              <polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/>
+            </svg>
+            <span>Cấu trúc thiết bị</span>
+            <span class="structure-sub">(Chọn bộ phận để báo lỗi)</span>
+          </div>
+
+          <!-- Nhóm 1: Thùng chính -->
+          <div class="struct-group active-group" id="group-main_box">
+            <div class="struct-group-head" onclick="selectPart('main_box')">
+              <div class="struct-head-left">
+                <button type="button" class="chevron-btn" onclick="toggleAccordion(event, 'body-main_box', this)">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <polyline points="6 9 12 15 18 9"/>
+                  </svg>
+                </button>
+                <span class="struct-icon-wrap">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#155eef" stroke-width="2.2">
+                    <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+                    <polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/>
+                  </svg>
+                </span>
+                <span>Thùng chính (CRZ-BOX-001)</span>
+              </div>
+              <span class="check-circle"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
+            </div>
+            <div class="struct-group-body" id="body-main_box">
+              <div class="inline-specs">
+                <span><strong>Kích thước:</strong> 1000 x 700 x 1200 mm</span>
+                <span class="spec-divider">|</span>
+                <span><strong>Trọng lượng:</strong> ~ 45 kg</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Nhóm 2: Bên trong thùng (chứa 4 mục con) -->
+          <div class="struct-group" id="group-inside_box">
+            <div class="struct-group-head" onclick="selectPart('inside_box')">
+              <div class="struct-head-left">
+                <button type="button" class="chevron-btn" onclick="toggleAccordion(event, 'body-inside_box', this)">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <polyline points="6 9 12 15 18 9"/>
+                  </svg>
+                </button>
+                <span class="struct-icon-wrap">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#155eef" stroke-width="2.2">
+                    <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+                    <polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/>
+                  </svg>
+                </span>
+                <span>Bên trong thùng</span>
+              </div>
+              <span class="check-circle"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
+            </div>
+
+            <ul class="nested-tree" id="body-inside_box">
+              <li class="nested-item" data-part="robot_cruzr" onclick="selectPart('robot_cruzr')">
+                <div class="nested-left">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="4" y="8" width="16" height="11" rx="2"/><path d="M12 2v6"/><circle cx="12" cy="2" r="1"/>
+                    <circle cx="9" cy="13" r="1"/><circle cx="15" cy="13" r="1"/><path d="M9 17h6"/>
+                  </svg>
+                  <span>Robot Cruzr (1 unit)</span>
+                </div>
+                <span class="check-circle"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
+              </li>
+
+              <li class="nested-item" data-part="control_box" onclick="selectPart('control_box')">
+                <div class="nested-left">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="2" y="4" width="20" height="16" rx="2"/><line x1="6" y1="9" x2="10" y2="9"/>
+                    <line x1="14" y1="9" x2="18" y2="9"/><line x1="6" y1="14" x2="18" y2="14"/>
+                  </svg>
+                  <span>Bộ điều khiển (Control Box)</span>
+                </div>
+                <span class="check-circle"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
+              </li>
+
+              <li class="nested-item" data-part="cables" onclick="selectPart('cables')">
+                <div class="nested-left">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+                    <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+                  </svg>
+                  <span>Phụ kiện &amp; cáp kết nối</span>
+                </div>
+                <span class="check-circle"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
+              </li>
+
+              <li class="nested-item" data-part="manual_doc" onclick="selectPart('manual_doc')">
+                <div class="nested-left">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                    <polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>
+                  </svg>
+                  <span>Tài liệu hướng dẫn</span>
+                </div>
+                <span class="check-circle"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Nhóm 3: Bánh xe di chuyển -->
+          <div class="struct-group" id="group-wheels">
+            <div class="struct-group-head" onclick="selectPart('wheels')">
+              <div class="struct-head-left">
+                <button type="button" class="chevron-btn" onclick="toggleAccordion(event, 'body-wheels', this)">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <polyline points="6 9 12 15 18 9"/>
+                  </svg>
+                </button>
+                <span class="struct-icon-wrap">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#14366b" stroke-width="2.2">
+                    <circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/>
+                    <line x1="12" y1="3" x2="12" y2="9"/><line x1="12" y1="15" x2="12" y2="21"/>
+                    <line x1="3" y1="12" x2="9" y2="12"/><line x1="15" y1="12" x2="21" y2="12"/>
+                  </svg>
+                </span>
+                <span>Bánh xe di chuyển</span>
+              </div>
+              <span class="check-circle"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
+            </div>
+            <div class="struct-group-body" id="body-wheels">
+              <div class="inline-specs">
+                <span><strong>Số lượng:</strong> 4 bánh</span>
+                <span class="spec-divider">|</span>
+                <span><strong>Tình trạng:</strong> Bình thường</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Nhóm 4: Khóa chốt -->
+          <div class="struct-group" id="group-latches">
+            <div class="struct-group-head" onclick="selectPart('latches')">
+              <div class="struct-head-left">
+                <button type="button" class="chevron-btn" onclick="toggleAccordion(event, 'body-latches', this)">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <polyline points="6 9 12 15 18 9"/>
+                  </svg>
+                </button>
+                <span class="struct-icon-wrap">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#14366b" stroke-width="2.2">
+                    <rect x="4" y="11" width="16" height="10" rx="2"/>
+                    <path d="M8 11V7a4 4 0 0 1 8 0v4"/><circle cx="12" cy="16" r="1.5"/>
+                  </svg>
+                </span>
+                <span>Khóa chốt</span>
+              </div>
+              <span class="check-circle"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
+            </div>
+            <div class="struct-group-body" id="body-latches">
+              <div class="inline-specs">
+                <span><strong>Số lượng:</strong> 4 khóa</span>
+                <span class="spec-divider">|</span>
+                <span><strong>Tình trạng:</strong> Bình thường</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. CHI TIẾT THÀNH PHẦN (Cập nhật động khi click vào từng mục trên) -->
+        <section class="card" id="componentDetailCard">
+          <div class="detail-card-header">
+            <div class="detail-card-title">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#155eef" stroke-width="2.2">
+                <circle cx="12" cy="12" r="3"/>
+                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+              </svg>
+              <span>Chi tiết thành phần</span>
+            </div>
+            <span class="detail-hint">Bấm mục trên để xem</span>
+          </div>
+
+          <div class="component-detail-body" id="componentDetailBody"></div>
+        </section>
+      </div>
+
+      <!-- RIGHT COLUMN: GHI NHẬN SỰ CỐ -->
+      <div class="right-col">
+        <section class="card incident-card">
+          <div class="incident-top">
+            <div class="incident-heading">
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#155eef" stroke-width="2.2">
+                <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+              </svg>
+              <span>Ghi nhận sự cố</span>
+            </div>
+
+            <div class="badge-temp-report">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>
+              </svg>
+              <span>Báo lỗi tạm (theo ca học)</span>
+            </div>
+          </div>
+
+          <!-- Bộ phận đang chọn -->
+          <div class="selected-part-row">
+            <span>Bộ phận đang chọn:</span>
+            <div class="selected-part-pill" id="selectedPartPill">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+                <polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/>
+              </svg>
+              <span id="selectedPartText">Thùng chính (CRZ-BOX-001)</span>
+            </div>
+          </div>
+
+          <!-- Gợi ý lỗi thường gặp (đổi động theo từng mục bên trái) -->
+          <div class="suggestions-box">
+            <div class="suggestions-header">
+              <div class="suggestions-title">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#155eef" stroke-width="2.2">
+                  <path d="M12 3l1.9 5.8a2 2 0 0 0 1.3 1.3L21 12l-5.8 1.9a2 2 0 0 0-1.3 1.3L12 21l-1.9-5.8a2 2 0 0 0-1.3-1.3L3 12l5.8-1.9a2 2 0 0 0 1.3-1.3L12 3z"/>
+                </svg>
+                <span id="suggestionsHeading">Gợi ý lỗi thường gặp (CRZ-BOX)</span>
+              </div>
+              <span class="suggestions-sub">Bấm chọn để tự động điền mô tả</span>
+            </div>
+
+            <div class="chips-wrap" id="chipsContainer"></div>
+          </div>
+
+          <!-- Mô tả chi tiết sự cố -->
+          <div class="form-group">
+            <div class="form-label-row">
+              <label class="form-label" for="descInput">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#155eef" stroke-width="2">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                  <polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>
+                </svg>
+                <span>Mô tả chi tiết sự cố</span>
+                <span class="req">*</span>
+              </label>
+              <span class="char-counter" id="charCounter">0 / 500</span>
+            </div>
+            <textarea
+              id="descInput"
+              class="textarea-desc"
+              maxlength="500"
+              placeholder="Mô tả chi tiết hiện tượng, vị trí lỗi, thời điểm phát sinh&#10;Đề xuất xử lý trước khi gửi yêu cầu."
+              oninput="updateCharCount()"
+            ></textarea>
+          </div>
+
+          <!-- Đính kèm ảnh minh chứng -->
+          <div class="form-group">
+            <div class="form-label-row">
+              <label class="form-label">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#155eef" stroke-width="2">
+                  <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+                  <circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/>
+                </svg>
+                <span>Đính kèm ảnh minh chứng</span>
+                <span class="upload-sub">(Tối đa 5 ảnh, JPG/PNG, ≤ 10MB/ảnh)</span>
+              </label>
+              <span class="char-counter" id="imageCounter">Đã chọn: 1 / 5</span>
+            </div>
+
+            <input type="file" id="imageInput" accept="image/jpeg,image/png" multiple hidden onchange="handleImageUpload(event)" />
+
+            <div class="upload-grid" id="uploadGrid"></div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="modal-footer">
+      <a class="guide-link" onclick="showToast('Mở tài liệu hướng dẫn ghi nhận sự cố theo ca học')">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>
+        </svg>
+        <span>Hướng dẫn ghi nhận sự cố</span>
+      </a>
+
+      <div class="footer-actions">
+        <button type="button" class="btn btn-outline-blue" onclick="showToast('Chức năng này không thuộc thao tác tạo Ticket.')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+          <span>Chuyển đến quản lý thiết bị</span>
+        </button>
+
+        <button type="button" class="btn btn-secondary" onclick="closeDetailView()">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+          <span>Đóng</span>
+        </button>
+
+        <button type="button" class="btn btn-primary" onclick="submitTempReport()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+            <polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/>
+          </svg>
+          <span>Lưu ghi nhận tạm</span>
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // Dữ liệu chi tiết thành phần + gợi ý lỗi riêng cho từng mục trong Thùng UBTECH Cruzr
+    const COMPONENT_DETAILS = {
+      main_box: {
+        name: "Thùng chính (CRZ-BOX-001)",
+        codeTag: "CRZ-BOX",
+        groupId: "group-main_box",
+        brand: "UBTECH Flight Case",
+        quantity: "1 thùng (Kích thước 1000 × 700 × 1200 mm)",
+        spec: "Ván ép phủ ABS chống ẩm, khung nhôm, mút định hình ~45kg",
+        status: "Bình thường",
+        svg: `
+          <svg width="68" height="72" viewBox="0 0 120 150" fill="none">
+            <rect x="20" y="10" width="80" height="122" rx="4" fill="#18181B" stroke="#A1A1AA" stroke-width="4"/>
+            <line x1="60" y1="10" x2="60" y2="132" stroke="#D4D4D8" stroke-width="3"/>
+            <rect x="53" y="42" width="14" height="18" rx="2" fill="#E4E4E7"/>
+            <rect x="53" y="82" width="14" height="18" rx="2" fill="#E4E4E7"/>
+            <circle cx="29" cy="142" r="5" fill="#09090B"/>
+            <circle cx="91" cy="142" r="5" fill="#09090B"/>
+          </svg>`,
+        errors: [
+          { icon: "✓", label: "Thùng không đóng/mở được", desc: "Cánh cửa thùng bị vênh hoặc kẹt khớp nhôm, không đóng/mở khít được." },
+          { icon: "🔒", label: "Hỏng khóa chốt", desc: "Khóa bướm kim loại bị kẹt cứng hoặc bung lò xo không gài chặt được." },
+          { icon: "🛞", label: "Bánh xe kẹt", desc: "Bánh xe xoay dưới đáy thùng bị kẹt cứng hoặc hỏng chốt phanh." },
+          { icon: "🤖", label: "Robot không khởi động", desc: "Lấy Robot Cruzr ra khỏi thùng nhưng nhấn nút nguồn không khởi động." },
+          { icon: "🔗", label: "Lỗi phụ kiện/cáp", desc: "Thiếu hoặc hỏng cáp sạc/phụ kiện đi kèm bên trong ngăn chứa." },
+          { icon: "+", label: "Khác...", desc: "" }
+        ]
+      },
+      inside_box: {
+        name: "Bên trong thùng",
+        codeTag: "CRZ-INSIDE",
+        groupId: "group-inside_box",
+        brand: "UBTECH Robotics",
+        quantity: "4 nhóm hạng mục (Robot, Control Box, Cáp, Tài liệu)",
+        spec: "Khoang đệm mút chống sốc EVA chuyên dụng cho Robot Cruzr",
+        status: "Bình thường",
+        svg: `
+          <svg width="72" height="66" viewBox="0 0 80 75" fill="none">
+            <rect x="12" y="12" width="56" height="52" rx="5" fill="#1E293B" stroke="#94A3B8" stroke-width="2.5"/>
+            <rect x="18" y="18" width="26" height="40" rx="3" fill="#334155"/>
+            <rect x="48" y="18" width="14" height="18" rx="2" fill="#475569"/>
+            <rect x="48" y="40" width="14" height="18" rx="2" fill="#475569"/>
+          </svg>`,
+        errors: [
+          { icon: "📦", label: "Thiếu thành phần bên trong", desc: "Kiểm tra bên trong thùng phát hiện thiếu phụ kiện hoặc tài liệu theo danh mục." },
+          { icon: "🧽", label: "Bong tróc mút chống sốc", desc: "Lớp mút định hình EVA bên trong thùng bị rách/bong, không cố định chắc robot." },
+          { icon: "💧", label: "Ẩm mốc / bụi bẩn khoang chứa", desc: "Khoang bên trong thùng bị ẩm hoặc bám nhiều bụi cần vệ sinh bảo dưỡng." },
+          { icon: "+", label: "Khác...", desc: "" }
+        ]
+      },
+      robot_cruzr: {
+        name: "Robot Cruzr (1 unit)",
+        codeTag: "CRZ-ROBOT",
+        groupId: "group-inside_box",
+        brand: "UBTECH Robotics",
+        quantity: "1 robot hình người dịch vụ (Cao ~1.2m)",
+        spec: "Màn hình cảm ứng 11.6\", 14 bậc tự do, LiDAR + Camera RGB-D",
+        status: "Bình thường",
+        svg: `
+          <svg width="68" height="72" viewBox="0 0 80 85" fill="none">
+            <rect x="27" y="10" width="26" height="18" rx="8" fill="#F8FAFC" stroke="#334155" stroke-width="2"/>
+            <rect x="31" y="15" width="18" height="7" rx="3" fill="#0F172A"/>
+            <circle cx="36" cy="18.5" r="1.5" fill="#22C55E"/>
+            <circle cx="44" cy="18.5" r="1.5" fill="#22C55E"/>
+            <path d="M24 34C24 31 27 29 30 29H50C53 29 56 31 56 34L60 66H20L24 34Z" fill="#F8FAFC" stroke="#334155" stroke-width="2"/>
+            <rect x="31" y="36" width="18" height="12" rx="2" fill="#2563EB"/>
+            <ellipse cx="40" cy="72" rx="22" ry="6" fill="#CBD5E1" stroke="#475569" stroke-width="2"/>
+          </svg>`,
+        errors: [
+          { icon: "🔋", label: "Robot không lên nguồn / sập nguồn", desc: "Robot Cruzr không khởi động được hoặc sập nguồn đột ngột do pin yếu/lỗi pin." },
+          { icon: "🖥️", label: "Lỗi màn hình cảm ứng ngực", desc: "Màn hình cảm ứng trên thân Robot không hiển thị hoặc bị đơ cảm ứng." },
+          { icon: "🦾", label: "Kẹt khớp tay / cổ robot", desc: "Khớp chuyển động cánh tay hoặc đầu Robot phát tiếng kêu và không cử động mượt." },
+          { icon: "🧭", label: "Lỗi cảm biến tránh vật cản", desc: "Cảm biến LiDAR / siêu âm chân đế báo lỗi, robot không tự di chuyển được." },
+          { icon: "+", label: "Khác...", desc: "" }
+        ]
+      },
+      control_box: {
+        name: "Bộ điều khiển (Control Box)",
+        codeTag: "CRZ-CTRL",
+        groupId: "group-inside_box",
+        brand: "UBTECH Robotics",
+        quantity: "1 bộ (Tay cầm / Trạm điều khiển & Sạc)",
+        spec: "Kết nối Wi-Fi 5GHz, điều khiển từ xa & chẩn đoán hệ thống",
+        status: "Bình thường",
+        svg: `
+          <svg width="70" height="62" viewBox="0 0 80 70" fill="none">
+            <rect x="12" y="14" width="56" height="42" rx="6" fill="#1E293B" stroke="#0F172A" stroke-width="2"/>
+            <rect x="20" y="22" width="24" height="16" rx="2" fill="#2563EB"/>
+            <circle cx="55" cy="26" r="3" fill="#22C55E"/>
+            <circle cx="55" cy="36" r="3" fill="#F59E0B"/>
+            <line x1="20" y1="46" x2="60" y2="46" stroke="#64748B" stroke-width="2"/>
+          </svg>`,
+        errors: [
+          { icon: "📶", label: "Mất kết nối với Robot", desc: "Bộ điều khiển (Control Box) không ghép nối được với Robot Cruzr qua Wi-Fi." },
+          { icon: "🔌", label: "Không vào điện / lỗi đèn báo", desc: "Bộ điều khiển không sáng đèn nguồn hoặc cổng kết nối bị lỏng." },
+          { icon: "🎛️", label: "Liệt phím / treo giao diện", desc: "Phím chức năng trên bộ điều khiển không phản hồi lệnh." },
+          { icon: "+", label: "Khác...", desc: "" }
+        ]
+      },
+      cables: {
+        name: "Phụ kiện & cáp kết nối",
+        codeTag: "CRZ-CABLE",
+        groupId: "group-inside_box",
+        brand: "UBTECH Official",
+        quantity: "1 bộ (Bộ sạc nguồn 24V, cáp LAN, cáp USB)",
+        spec: "Adapter sạc nhanh 24V-5A, đầu cắm hàng không chống tuột",
+        status: "Bình thường",
+        svg: `
+          <svg width="70" height="62" viewBox="0 0 80 70" fill="none">
+            <path d="M22 48C22 25 58 45 58 22" stroke="#2563EB" stroke-width="4" stroke-linecap="round"/>
+            <rect x="16" y="45" width="12" height="12" rx="2" fill="#1E293B"/>
+            <rect x="52" y="12" width="12" height="12" rx="2" fill="#1E293B"/>
+          </svg>`,
+        errors: [
+          { icon: "⚡", label: "Bộ sạc không vào điện", desc: "Cắm sạc cho Robot Cruzr nhưng đèn báo trên Adapter không sáng / không nạp pin." },
+          { icon: "✂️", label: "Đứt ngầm / lỏng đầu cáp", desc: "Cáp kết nối dữ liệu hoặc dây nguồn bị lỏng chân tiếp xúc, chập chờn." },
+          { icon: "📉", label: "Thiếu dây sạc / phụ kiện", desc: "Ngăn phụ kiện thiếu dây nguồn hoặc đầu chuyển đi kèm." },
+          { icon: "+", label: "Khác...", desc: "" }
+        ]
+      },
+      manual_doc: {
+        name: "Tài liệu hướng dẫn",
+        codeTag: "CRZ-DOC",
+        groupId: "group-inside_box",
+        brand: "UBTECH Robotics",
+        quantity: "1 bộ (Sách HDSD + Phiếu kiểm kê)",
+        spec: "Bản in tiếng Anh/Việt, sơ đồ lắp đặt & hướng dẫn vận hành an toàn",
+        status: "Bình thường",
+        svg: `
+          <svg width="68" height="66" viewBox="0 0 70 75" fill="none">
+            <rect x="16" y="10" width="38" height="54" rx="4" fill="#FFFFFF" stroke="#2563EB" stroke-width="2.5"/>
+            <line x1="23" y1="22" x2="47" y2="22" stroke="#1E293B" stroke-width="2.5"/>
+            <line x1="23" y1="31" x2="47" y2="31" stroke="#94A3B8" stroke-width="2"/>
+            <line x1="23" y1="39" x2="42" y2="39" stroke="#94A3B8" stroke-width="2"/>
+            <line x1="23" y1="47" x2="38" y2="47" stroke="#94A3B8" stroke-width="2"/>
+          </svg>`,
+        errors: [
+          { icon: "📄", label: "Thất lạc tài liệu hướng dẫn", desc: "Không có sổ tay hướng dẫn sử dụng hoặc phiếu kiểm kê trong ngăn tài liệu." },
+          { icon: "💦", label: "Rách / mờ trang hướng dẫn", desc: "Tài liệu hướng dẫn bị rách trang hoặc mờ thông số kỹ thuật." },
+          { icon: "+", label: "Khác...", desc: "" }
+        ]
+      },
+      wheels: {
+        name: "Bánh xe di chuyển",
+        codeTag: "CRZ-WHEEL",
+        groupId: "group-wheels",
+        brand: "Heavy-Duty Caster 4\"",
+        quantity: "4 bánh xoay 360° (2 bánh có khóa phanh)",
+        spec: "Bánh cao su PU chịu tải 150kg, chống ồn, có bàn đạp khóa",
+        status: "Bình thường",
+        svg: `
+          <svg width="70" height="66" viewBox="0 0 80 75" fill="none">
+            <rect x="24" y="12" width="32" height="8" rx="2" fill="#94A3B8"/>
+            <path d="M30 20L24 44H56L50 20H30Z" fill="#64748B"/>
+            <circle cx="40" cy="48" r="17" fill="#1E293B" stroke="#475569" stroke-width="3"/>
+            <circle cx="40" cy="48" r="6" fill="#E2E8F0"/>
+          </svg>`,
+        errors: [
+          { icon: "🛞", label: "Bánh xe kẹt cứng không xoay", desc: "Một hoặc nhiều bánh xe dưới đáy thùng bị kẹt trục, đẩy di chuyển rất nặng." },
+          { icon: "🛑", label: "Hỏng bàn đạp khóa phanh", desc: "Chốt khóa phanh bánh xe bị gãy/trờn, thùng tự trôi khi đặt trên sàn." },
+          { icon: "🔩", label: "Lỏng ốc mặt bích bánh xe", desc: "Ốc bắt đế bánh xe vào đáy thùng bị lỏng, thùng bị nghiêng lắc khi đẩy." },
+          { icon: "+", label: "Khác...", desc: "" }
+        ]
+      },
+      latches: {
+        name: "Khóa chốt",
+        codeTag: "CRZ-LOCK",
+        groupId: "group-latches",
+        brand: "Butterfly Twist Latch",
+        quantity: "4 khóa bướm âm thùng",
+        spec: "Thép mạ crom chống gỉ, cơ cấu xoay 180° có tai móc ổ khóa",
+        status: "Bình thường",
+        svg: `
+          <svg width="70" height="66" viewBox="0 0 80 75" fill="none">
+            <rect x="20" y="12" width="40" height="50" rx="5" fill="#E2E8F0" stroke="#475569" stroke-width="2.5"/>
+            <line x1="20" y1="37" x2="60" y2="37" stroke="#64748B" stroke-width="2"/>
+            <circle cx="40" cy="37" r="10" fill="#94A3B8" stroke="#334155" stroke-width="2"/>
+            <rect x="33" y="34" width="14" height="6" rx="2" fill="#1E293B"/>
+          </svg>`,
+        errors: [
+          { icon: "🔒", label: "Kẹt cánh bướm không xoay được", desc: "Khóa chốt bướm bị kẹt cứng, không vặn mở hoặc khóa lại được." },
+          { icon: "💥", label: "Gãy ngàm / bung đinh tán khóa", desc: "Ngàm móc khóa bị cong hoặc bung đinh tán khỏi viền nhôm thùng." },
+          { icon: "🔑", label: "Lỏng chốt không ép khít nắp", desc: "Khóa đã vặn nhưng bị rơ lỏng, không ép kín hai cánh cửa thùng." },
+          { icon: "+", label: "Khác...", desc: "" }
+        ]
+      }
+    };
+
+    // Ảnh minh họa mẫu thung_cruzr.jpg dạng SVG Data URI để hiển thị sẵn đúng như ảnh chụp màn hình
+    const SAMPLE_THUMB_URI = "data:image/svg+xml;utf8," + encodeURIComponent(`
+      <svg xmlns="http://www.w3.org/2000/svg" width="200" height="160" viewBox="0 0 200 160">
+        <rect width="200" height="160" fill="#78827e"/>
+        <rect x="52" y="12" width="96" height="132" rx="4" fill="#18181b" stroke="#d4d4d8" stroke-width="4"/>
+        <line x1="100" y1="12" x2="100" y2="144" stroke="#d4d4d8" stroke-width="3.5"/>
+        <rect x="92" y="48" width="16" height="20" rx="2" fill="#e4e4e7"/>
+        <rect x="92" y="92" width="16" height="20" rx="2" fill="#e4e4e7"/>
+        <circle cx="64" cy="150" r="6" fill="#09090b"/>
+        <circle cx="136" cy="150" r="6" fill="#09090b"/>
+      </svg>
+    `);
+
+    let uploadedImages = [
+      { src: SAMPLE_THUMB_URI, name: "thung_cruzr.jpg" }
+    ];
+
+    // Chọn một bộ phận trong Cấu trúc thiết bị
+    function selectPart(partKey) {
+      const data = COMPONENT_DETAILS[partKey];
+      if (!data) return;
+
+      // Xóa trạng thái active cũ trên cả group và nested item
+      document.querySelectorAll(".struct-group").forEach(g => g.classList.remove("active-group"));
+      document.querySelectorAll(".nested-item").forEach(item => item.classList.remove("active"));
+
+      // Đánh dấu group cha tương ứng
+      const parentGroup = document.getElementById(data.groupId);
+      if (parentGroup) {
+        parentGroup.classList.add("active-group");
+      }
+
+      // Nếu là mục con bên trong thùng, tô sáng thêm dòng con đó và mở rộng cây nếu đang đóng
+      const nestedEl = document.querySelector(`.nested-item[data-part="${partKey}"]`);
+      if (nestedEl) {
+        nestedEl.classList.add("active");
+        const insideBody = document.getElementById("body-inside_box");
+        if (insideBody && insideBody.classList.contains("hidden")) {
+          insideBody.classList.remove("hidden");
+        }
+      }
+
+      // 1. Cập nhật "Bộ phận đang chọn" bên phải
+      document.getElementById("selectedPartText").textContent = data.name;
+
+      // 2. Cập nhật khối "CHI TIẾT THÀNH PHẦN" bên trái
+      const detailBody = document.getElementById("componentDetailBody");
+      detailBody.style.animation = "none";
+      void detailBody.offsetWidth;
+      detailBody.style.animation = "fadeSlide 0.2s ease";
+
+      detailBody.innerHTML = `
+        <div class="comp-thumb">${data.svg}</div>
+        <div class="comp-specs">
+          <div class="comp-name">${data.name}</div>
+          <div class="spec-row">
+            <span class="spec-label">Hãng / Loại:</span>
+            <span class="spec-val">${data.brand}</span>
+          </div>
+          <div class="spec-row">
+            <span class="spec-label">Số lượng:</span>
+            <span class="spec-val">${data.quantity}</span>
+          </div>
+          <div class="spec-row">
+            <span class="spec-label">Thông số:</span>
+            <span class="spec-val">${data.spec}</span>
+          </div>
+          <div class="spec-row" style="margin-top: 2px;">
+            <span class="spec-label">Tình trạng:</span>
+            <span class="pill-good">✓ ${data.status}</span>
+          </div>
+        </div>
+      `;
+
+      // 3. Cập nhật tiêu đề & các nút "Gợi ý lỗi thường gặp" theo đúng bộ phận đang chọn
+      document.getElementById("suggestionsHeading").textContent = `Gợi ý lỗi thường gặp (${data.codeTag})`;
+      renderErrorChips(data.errors);
+    }
+
+    // Thu gọn / mở rộng từng nhóm trong Cấu trúc thiết bị
+    function toggleAccordion(event, bodyId, btn) {
+      event.stopPropagation();
+      const body = document.getElementById(bodyId);
+      if (!body) return;
+      body.classList.toggle("hidden");
+      btn.classList.toggle("collapsed");
+    }
+
+    // Render các nút gợi ý lỗi thường gặp
+    function renderErrorChips(errors) {
+      const container = document.getElementById("chipsContainer");
+      container.innerHTML = "";
+
+      errors.forEach(err => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "chip-btn";
+        btn.dataset.desc = err.desc;
+        btn.textContent = `${err.icon} ${err.label}`;
+        btn.onclick = () => handleChipClick(btn);
+        container.appendChild(btn);
+      });
+    }
+
+    // Bấm chọn gợi ý lỗi -> tự động điền hoặc gỡ câu mô tả trong ô Mô tả chi tiết sự cố
+    function handleChipClick(btn) {
+      const textarea = document.getElementById("descInput");
+      const descText = btn.dataset.desc || "";
+
+      if (!descText) {
+        btn.classList.toggle("active");
+        textarea.focus();
+        return;
+      }
+
+      const isActivating = !btn.classList.contains("active");
+      btn.classList.toggle("active");
+
+      let currentVal = textarea.value;
+
+      if (isActivating) {
+        if (!currentVal.includes(descText)) {
+          textarea.value = currentVal.trim()
+            ? `${currentVal.trim()}\n${descText}`
+            : descText;
+        }
+      } else {
+        const lines = currentVal
+          .split("\n")
+          .map(line => line.trim())
+          .filter(line => line && line !== descText);
+        textarea.value = lines.join("\n");
+      }
+
+      updateCharCount();
+    }
+
+    // Đếm ký tự mô tả sự cố
+    function updateCharCount() {
+      const val = document.getElementById("descInput").value;
+      document.getElementById("charCounter").textContent = `${val.length} / 500`;
+    }
+
+    // Render lưới 5 ô đính kèm ảnh minh chứng
+    function renderUploadGrid() {
+      const grid = document.getElementById("uploadGrid");
+      const counter = document.getElementById("imageCounter");
+      counter.textContent = `Đã chọn: ${uploadedImages.length} / 5`;
+      grid.innerHTML = "";
+
+      uploadedImages.forEach((item, index) => {
+        const box = document.createElement("div");
+        box.className = "upload-box has-image";
+        box.innerHTML = `
+          <img src="${item.src}" alt="${item.name}" />
+          <span class="img-caption">${item.name}</span>
+          <button type="button" class="remove-img-btn" title="Xóa ảnh" onclick="removeImage(${index})">✕</button>
+        `;
+        grid.appendChild(box);
+      });
+
+      if (uploadedImages.length < 5) {
+        const camBox = document.createElement("div");
+        camBox.className = "upload-box";
+        camBox.onclick = () => document.getElementById("imageInput").click();
+        camBox.innerHTML = `
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M9 3L7.17 5H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2h-3.17L15 3H9zm3 15c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.65 0-3 1.35-3 3s1.35 3 3 3 3-1.35 3-3-1.35-3-3-3z"/>
+          </svg>
+          <span>Chụp ảnh mới</span>
+        `;
+        grid.appendChild(camBox);
+      }
+
+      if (uploadedImages.length < 4) {
+        const upBox = document.createElement("div");
+        upBox.className = "upload-box";
+        upBox.onclick = () => document.getElementById("imageInput").click();
+        upBox.innerHTML = `
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
+          </svg>
+          <span>Tải ảnh lên</span>
+        `;
+        grid.appendChild(upBox);
+      }
+
+      while (grid.children.length < 5) {
+        const emptyBox = document.createElement("div");
+        emptyBox.className = "upload-box empty-slot";
+        emptyBox.innerHTML = `
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+            <rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/>
+            <polyline points="21 15 16 10 5 21"/>
+          </svg>
+        `;
+        grid.appendChild(emptyBox);
+      }
+    }
+
+    function handleImageUpload(event) {
+      const files = Array.from(event.target.files);
+      const remaining = 5 - uploadedImages.length;
+      files.slice(0, remaining).forEach(file => {
+        const reader = new FileReader();
+        reader.onload = e => {
+          uploadedImages.push({ src: e.target.result, name: file.name });
+          renderUploadGrid();
+        };
+        reader.readAsDataURL(file);
+      });
+      event.target.value = "";
+    }
+
+    function removeImage(index) {
+      uploadedImages.splice(index, 1);
+      renderUploadGrid();
+    }
+
+    let detailTicketPending = false;
+    function submitTempReport() {
+      const partName = document.getElementById("selectedPartText")?.textContent?.trim() || "";
+      const desc = document.getElementById("descInput")?.value?.trim() || "";
+      if (!desc) {
+        showToast("Vui lòng chọn gợi ý lỗi hoặc nhập mô tả chi tiết sự cố!");
+        document.getElementById("descInput")?.focus();
+        return;
+      }
+      if (detailTicketPending) return;
+      const button = document.querySelector(".btn-primary");
+      if (!window.parent || window.parent === window) {
+        showToast("Hãy mở thiết bị từ sơ đồ AI-HUB để tạo Ticket.");
+        return;
+      }
+      detailTicketPending = true;
+      if (button) {
+        button.disabled = true;
+        button.dataset.originalText = button.innerText;
+        button.innerText = "Đang gửi...";
+      }
+      window.parent.postMessage({
+        type: "AIHUB_DETAIL_TICKET_SUBMIT",
+        mapId: 'thung-ubtech',
+        title: "Thùng Cruzr",
+        category: "Thùng lưu trữ Robot UBTECH Cruzr",
+        maThietBi: "CRZ-001",
+        partName,
+        description: desc,
+        images: uploadedImages || [],
+        ticketDraft: { partName, description: desc, images: uploadedImages || [] }
+      }, window.location.origin);
+    }
+
+    window.addEventListener("message", (event) => {
+      if (event.origin !== window.location.origin) return;
+      if (event.data?.type !== "AIHUB_DETAIL_TICKET_RESULT") return;
+      detailTicketPending = false;
+      const button = document.querySelector(".btn-primary");
+      if (button) {
+        button.disabled = false;
+        button.innerText = button.dataset.originalText || "Lưu ghi nhận tạm";
+      }
+      if (event.data.success) {
+        showToast(event.data.message || "Đã tạo Ticket thành công.");
+      } else {
+        showToast(event.data.message || "Không thể tạo Ticket. Vui lòng thử lại.");
+      }
+    });
+
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.classList.add("show");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => toast.classList.remove("show"), 3000);
+    }
+
+    // Khởi tạo trạng thái mặc định: Thùng chính (CRZ-BOX-001)
+    selectPart("main_box");
+    renderUploadGrid();
+  
+    function closeDetailView() {
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: 'AIHUB_DETAIL_BACK' }, window.location.origin);
+      } else {
+        window.history.back();
+      }
+    }
+    </script>
+</body>
+</html>

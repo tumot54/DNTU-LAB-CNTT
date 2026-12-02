@@ -158,6 +158,13 @@ if (seedEnabled)
         {
             new
             {
+                TenDangNhap = "hub01",
+                HoTen = "Người trực AI-HUB 01",
+                VaiTro = Roles.AIHUB_SUPERVISOR,
+                MatKhau = "Hub@123456"
+            },
+            new
+            {
                 TenDangNhap = "gv01",
                 HoTen = "Giảng viên 01",
                 VaiTro = Roles.GV,

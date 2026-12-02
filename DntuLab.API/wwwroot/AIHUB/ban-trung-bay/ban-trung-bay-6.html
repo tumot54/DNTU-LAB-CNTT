@@ -1,0 +1,1013 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sơ đồ LAB / Bàn trưng bày 6 - DNTU Khoa ĐNTT</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background-color: #f4f5f7;
+      color: #111827;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+    }
+
+    /* Thanh Header đỏ đậm gradient */
+    .lab-header {
+      background: linear-gradient(90deg, #96141a 0%, #831116 45%, #6d0c11 100%);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+    }
+
+    /* Thẻ thông tin góc trên trái */
+    .info-card {
+      background: linear-gradient(135deg, #e7f0fd 0%, #dce7fa 100%);
+      border: 1.25px solid #b5c9ea;
+      border-radius: 14px;
+      box-shadow: 0 2px 6px rgba(30, 58, 138, 0.06);
+    }
+
+    /* Thanh tiêu đề ngang */
+    .banner-title {
+      background: linear-gradient(180deg, #e1ecfc 0%, #d4e3fa 100%);
+      border: 1.5px solid #86a4d4;
+      border-radius: 12px;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05);
+    }
+
+    /* Khung ngoài cùng của Bàn trưng bày */
+    .table-outer-shell {
+      background: #e9ecf0;
+      border: 3px solid #0a2463;
+      border-radius: 26px;
+      padding: 5px;
+      box-shadow: 0 14px 32px -6px rgba(15, 23, 42, 0.14), 0 4px 10px rgba(15, 23, 42, 0.06);
+    }
+
+    /* Lớp viền xanh xám tạo khối hộp bên trong */
+    .table-inner-frame {
+      background: #e9ecf0;
+      border: 0;
+      border-radius: 20px;
+      padding: 4px;
+      position: relative;
+    }
+
+    /* Grid bố cục bàn 6x6: 4 góc + 16 tủ + vùng trung tâm 4x4 */
+    .lab-table-grid {
+      display: grid;
+      grid-template-columns: 112px repeat(4, minmax(115px, 1fr)) 112px;
+      grid-template-rows: 106px repeat(4, minmax(104px, 1fr)) 106px;
+      gap: 2px;
+      background: #dce1e7;
+      border-radius: 16px;
+      overflow: hidden;
+    }
+
+    /* 4 Góc vát chéo */
+    .corner-cell {
+      background: linear-gradient(135deg, #9eb2c7 0%, #7d93ab 100%);
+      border: 1.5px solid #5c7087;
+      position: relative;
+      overflow: hidden;
+    }
+    .corner-tl { border-top-left-radius: 15px; border-bottom-right-radius: 12px; }
+    .corner-tr { border-top-right-radius: 15px; border-bottom-left-radius: 12px; }
+    .corner-bl { border-bottom-left-radius: 15px; border-top-right-radius: 12px; }
+    .corner-br { border-bottom-right-radius: 15px; border-top-left-radius: 12px; }
+
+    /* Hiệu ứng 3D nổi khối cho từng Tủ */
+    .cabinet-tile {
+      position: relative;
+      border: 1.5px solid #5c7087;
+      border-radius: 15px;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), filter 0.16s ease, box-shadow 0.16s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .cabinet-tile:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.03);
+      z-index: 10;
+      box-shadow: 0 6px 14px rgba(15, 23, 42, 0.22);
+    }
+
+    .cabinet-tile:active {
+      transform: translateY(1px);
+    }
+
+    /* Trạng thái SẴN SÀNG */
+    .cabinet-ready {
+      background: linear-gradient(180deg, #c2f8ba 0%, #aaf0a2 82%, #76c574 83%, #68b866 100%);
+    }
+    .cabinet-ready .cab-icon-fill { fill: #7ed97b; }
+    .cabinet-ready .cab-lid-fill { fill: #a7f0a0; }
+
+    /* Trạng thái HỎNG (Gắn cờ đỏ) */
+    .cabinet-broken {
+      background: linear-gradient(180deg, #fecaca 0%, #fca5a5 82%, #dc2626 83%, #b91c1c 100%);
+    }
+    .cabinet-broken .cab-icon-fill { fill: #f87171; }
+    .cabinet-broken .cab-lid-fill { fill: #fecaca; }
+
+    /* Trạng thái ĐANG BẢO TRÌ (Vàng cam) */
+    .cabinet-maintenance {
+      background: linear-gradient(180deg, #fef08a 0%, #fde047 82%, #d97706 83%, #b45309 100%);
+    }
+    .cabinet-maintenance .cab-icon-fill { fill: #facc15; }
+    .cabinet-maintenance .cab-lid-fill { fill: #fef08a; }
+
+    /* Khu vực trung tâm bên trong vòng 16 tủ */
+    .center-arena {
+      grid-column: 2 / 6;
+      grid-row: 2 / 6;
+      background: #dce1e7;
+      border: 1.5px solid #5c7087;
+      border-radius: 14px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: inset 0 8px 18px rgba(30, 58, 138, 0.14), inset 0 -6px 14px rgba(30, 58, 138, 0.1);
+    }
+
+    /* Pill tiêu đề "Bàn trưng bày 6" ở đỉnh trung tâm */
+    .center-pill-badge {
+      background: linear-gradient(180deg, #2b6ef2 0%, #1751cc 100%);
+      border: 1.5px solid #1e40af;
+      box-shadow: 0 4px 10px rgba(23, 81, 204, 0.32), inset 0 1px 1px rgba(255, 255, 255, 0.45);
+    }
+
+    /* Callout Robot Tags */
+    .robot-callout {
+      transition: transform 0.18s ease, filter 0.18s ease;
+      cursor: pointer;
+    }
+    .robot-callout:hover {
+      transform: scale(1.04);
+    }
+
+    .robot-unit-group {
+      cursor: pointer;
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .robot-unit-group:hover {
+      transform: translateY(-4px);
+    }
+
+    /* Responsive co giãn mượt mà trên tablet & mobile */
+    @media (max-width: 960px) {
+      .lab-table-grid {
+        grid-template-columns: 78px repeat(4, minmax(76px, 1fr)) 78px;
+        grid-template-rows: 78px repeat(4, minmax(78px, 1fr)) 78px;
+      }
+      .cabinet-label {
+        font-size: 0.92rem !important;
+      }
+      .cabinet-svg {
+        width: 28px !important;
+        height: 22px !important;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .table-scroll-wrapper {
+        overflow-x: auto;
+        padding-bottom: 8px;
+      }
+      .table-outer-shell {
+        min-width: 680px;
+      }
+    }
+
+    /* Đồng bộ layout viewport, khung và icon với Bàn trưng bày 1–5 */
+    html, body {
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      margin: 0;
+      overflow: hidden !important;
+    }
+    body {
+      display: block;
+      height: 100dvh;
+      background: #f4f3ef;
+    }
+    #fit-content {
+      width: 100%;
+      height: 100dvh;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .detail-toolbar {
+      flex: 0 0 42px;
+      width: 100%;
+      height: 42px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding: 3px 12px 3px 8px;
+      box-sizing: border-box;
+    }
+    .detail-back {
+      position: static;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      height: 30px;
+      padding: 0 10px;
+      border: 1px solid #b8c7df;
+      border-radius: 8px;
+      background: #fff;
+      color: #24364c;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 2px 8px #0002;
+    }
+    .detail-back:hover { background: #eaf0fb; }
+    .detail-back span { font-size: 18px; line-height: 1; }
+    .detail-main {
+      width: 100%;
+      height: calc(100dvh - 42px);
+      min-height: 0;
+      flex: 0 0 calc(100dvh - 42px);
+      margin: 0;
+      padding: 5px 14px 8px;
+      display: flex;
+      align-items: stretch;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .table-scroll-wrapper {
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 !important;
+      padding: 0 !important;
+      overflow: hidden !important;
+    }
+    .table-outer-shell {
+      width: min(100%, 1040px);
+      max-width: 1040px;
+      height: 100%;
+      min-height: 0;
+      padding: 5px;
+      overflow: hidden;
+      display: flex;
+      background: #e9ecf0;
+      border: 3px solid #0a2463;
+      border-radius: 26px;
+    }
+    .table-inner-frame {
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      padding: 4px;
+      display: flex;
+      overflow: hidden;
+      background: #e9ecf0;
+      border: 0;
+    }
+    .lab-table-grid {
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      grid-template-columns: clamp(76px, 11vw, 112px) repeat(4, minmax(0, 1fr)) clamp(76px, 11vw, 112px);
+      grid-template-rows: minmax(66px, 0.18fr) repeat(4, minmax(0, 1fr)) minmax(66px, 0.18fr);
+      gap: 6px;
+      background: #dce1e7;
+    }
+    .corner-cell {
+      background: linear-gradient(135deg, #9eb2c7 0%, #7d93ab 100%);
+      border: 1.5px solid #5c7087;
+    }
+    .cabinet-tile {
+      min-width: 0;
+      min-height: 0;
+      border: 1.5px solid #58b45a;
+      border-radius: 10px;
+      padding: 2px;
+      gap: 1px;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.7), 0 2px 3px rgba(0,0,0,0.08);
+    }
+    .cabinet-ready {
+      background: linear-gradient(180deg, #d7f5d5 0%, #b8e8b7 100%);
+    }
+    .cabinet-ready .cab-icon-fill { fill: #c9efc8; }
+    .cabinet-broken {
+      background: linear-gradient(180deg, #fad0d3 0%, #f0a5aa 100%);
+      border-color: #d95d66;
+    }
+    .cabinet-broken .cab-icon-fill { fill: #f6b9bc; stroke: #991b1b; }
+    .cabinet-maintenance {
+      background: linear-gradient(180deg, #fdecbe 0%, #f5d68a 100%);
+      border-color: #dfa83a;
+    }
+    .cabinet-maintenance .cab-icon-fill { fill: #fbe5ae; stroke: #92400e; }
+    .cabinet-svg {
+      display: block;
+      width: 22px !important;
+      height: 18px !important;
+      max-height: 20px;
+      margin: 0 !important;
+      flex: 0 0 auto;
+    }
+    .cabinet-label {
+      display: block;
+      font-size: clamp(9px, 1vw, 13px) !important;
+      font-weight: 800 !important;
+      line-height: 1.1 !important;
+      letter-spacing: normal !important;
+      text-align: center;
+      color: #0f172a !important;
+      white-space: nowrap;
+    }
+    .center-arena {
+      min-width: 0;
+      min-height: 0;
+      background: #dce1e7;
+      border: 1.5px solid #5c7087;
+      box-shadow: inset 0 2px 6px rgba(10,36,99,0.06);
+      padding: clamp(5px, 1vh, 10px) clamp(5px, 1vw, 12px);
+    }
+    .center-pill-badge { display: none !important; }
+    .center-arena > div.w-full {
+      min-width: 0;
+      min-height: 0;
+      width: 100%;
+      height: 100%;
+      margin: 0 !important;
+    }
+    #arenaSvg {
+      width: 100%;
+      height: 100%;
+      max-height: 100%;
+      min-height: 0;
+      display: block;
+      overflow: visible;
+    }
+    #statusToast {
+      position: fixed;
+      left: 50%;
+      bottom: 10px;
+      transform: translateX(-50%);
+      z-index: 40;
+      max-width: calc(100vw - 24px);
+    }
+    #deviceModal { overflow: auto; }
+    @media (max-width: 820px) {
+      .detail-main { padding: 3px 5px 5px; }
+      .lab-table-grid {
+        grid-template-columns: clamp(48px, 13vw, 78px) repeat(4, minmax(0, 1fr)) clamp(48px, 13vw, 78px);
+        grid-template-rows: minmax(48px, 0.16fr) repeat(4, minmax(0, 1fr)) minmax(48px, 0.16fr);
+        gap: 4px;
+      }
+      .cabinet-svg { width: 20px !important; height: 16px !important; }
+      .cabinet-label { font-size: 9px !important; }
+    }
+    @media (max-height: 620px) {
+      .lab-table-grid { grid-template-rows: minmax(44px, 0.16fr) repeat(4, minmax(0, 1fr)) minmax(44px, 0.16fr); }
+      .center-arena { padding: 3px; }
+    }
+
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+<div id="fit-content">
+  <div class="detail-toolbar">
+    <button class="detail-back" type="button" id="detailBack">
+      <span>←</span> Sơ đồ AI-HUB
+    </button>
+  </div>
+  <!-- NỘI DUNG CHÍNH -->
+  <main class="detail-main">
+    <!-- Thông báo phản hồi tương tác -->
+    <div id="statusToast" class="hidden items-center gap-2 bg-white border border-slate-200 shadow-sm rounded-xl px-3.5 py-2 text-[13px] text-slate-700 self-end">
+      <span class="w-2 h-2 rounded-full bg-blue-600 animate-pulse"></span>
+      <span id="statusToastText">Nhấp vào bất kỳ Tủ hoặc Robot nào để cập nhật trạng thái</span>
+    </div>
+    <!-- 4. KHU VỰC SƠ ĐỒ BÀN TRƯNG BÀY 6 Ở TRUNG TÂM -->
+    <div class="table-scroll-wrapper w-full flex justify-center items-center my-auto">
+      <div class="table-outer-shell w-full max-w-[1040px]">
+        <div class="table-inner-frame">
+          <div class="lab-table-grid" id="labTableGrid">
+
+            <!-- GÓC TRÊN TRÁI -->
+            <div class="corner-cell corner-tl">
+              <svg class="w-full h-full" viewBox="0 0 100 100" preserveAspectRatio="none">
+                <line x1="0" y1="0" x2="100" y2="100" stroke="#334155" stroke-width="2" />
+              </svg>
+            </div>
+
+            <!-- CẠNH TRÊN: Tủ B1, Tủ B2, Tủ B3, Tủ B4 -->
+            <div id="cab-B1" data-id="B1" class="cabinet-tile cabinet-ready"></div>
+            <div id="cab-B2" data-id="B2" class="cabinet-tile cabinet-ready"></div>
+            <div id="cab-B3" data-id="B3" class="cabinet-tile cabinet-ready"></div>
+            <div id="cab-B4" data-id="B4" class="cabinet-tile cabinet-ready"></div>
+
+            <!-- GÓC TRÊN PHẢI -->
+            <div class="corner-cell corner-tr">
+              <svg class="w-full h-full" viewBox="0 0 100 100" preserveAspectRatio="none">
+                <line x1="100" y1="0" x2="0" y2="100" stroke="#334155" stroke-width="2" />
+              </svg>
+            </div>
+
+            <!-- CẠNH TRÁI: Tủ T1 -->
+            <div id="cab-T1" data-id="T1" class="cabinet-tile cabinet-ready"></div>
+
+            <!-- KHU VỰC LÕI TRUNG TÂM (CHIẾM 4x4 Ô GIỮA) -->
+            <div class="center-arena flex flex-col items-center justify-between py-2.5 px-3 select-none">
+              <!-- Viên thuốc tiêu đề "Bàn trưng bày 6" -->
+              <div class="center-pill-badge px-7 py-1.5 rounded-full flex items-center gap-2.5 text-white z-20 mt-0.5">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
+                  <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
+                  <path d="M4 22h16" />
+                  <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" />
+                  <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" />
+                  <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
+                </svg>
+                <span class="text-[18px] md:text-[20px] font-bold tracking-tight">Bàn trưng bày 6</span>
+              </div>
+
+              <!-- SVG SÀN KÍNH XANH 3D PERSPECTIVE + 4 ROBOT + CALLOUT TAGS TỐI GIẢN -->
+              <div class="w-full flex-1 flex items-center justify-center relative -mt-1">
+                <svg id="arenaSvg" viewBox="0 0 680 395" class="w-full h-full max-h-[375px] overflow-visible" xmlns="http://www.w3.org/2000/svg">
+                  <defs>
+                    <!-- Gradient mặt sàn kính xanh ngọc/xanh da trời -->
+                    <linearGradient id="glassSurface" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="#b9ecff" />
+                      <stop offset="45%" stop-color="#8ad7fc" />
+                      <stop offset="100%" stop-color="#5bbcf5" />
+                    </linearGradient>
+
+                    <!-- Vệt phản chiếu ánh sáng chéo trên mặt kính -->
+                    <linearGradient id="glassSheen1" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.45" />
+                      <stop offset="50%" stop-color="#ffffff" stop-opacity="0.12" />
+                      <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+                    </linearGradient>
+
+                    <!-- Cạnh dày 3D dưới của bàn kính -->
+                    <linearGradient id="glassEdgeBottom" x1="0%" y1="0%" x2="0%" y2="100%">
+                      <stop offset="0%" stop-color="#4daae8" />
+                      <stop offset="100%" stop-color="#2980c9" />
+                    </linearGradient>
+
+                    <!-- Bệ đỡ trắng hình thoi bo góc dưới mỗi Robot -->
+                    <linearGradient id="padGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                      <stop offset="0%" stop-color="#ffffff" />
+                      <stop offset="100%" stop-color="#dbeafe" />
+                    </linearGradient>
+
+                    <!-- Bóng đổ mềm -->
+                    <filter id="softShadow" x="-15%" y="-15%" width="130%" height="135%">
+                      <feDropShadow dx="0" dy="5" stdDeviation="4" flood-color="#0f172a" flood-opacity="0.22" />
+                    </filter>
+
+                    <filter id="tagShadow" x="-10%" y="-10%" width="120%" height="130%">
+                      <feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#0f172a" flood-opacity="0.14" />
+                    </filter>
+
+                    <!-- Marker mũi tên xanh đậm -->
+                    <marker id="arrowBlue" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+                      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#1e3a8a" />
+                    </marker>
+
+                    <!-- Reusable Robot Graphic Symbol -->
+                    <g id="robotArtwork">
+                      <!-- Bóng đổ robot lên bệ -->
+                      <ellipse cx="0" cy="24" rx="34" ry="12" fill="#0f172a" opacity="0.22" />
+
+                      <!-- Bánh xích phía xa (trái trên) -->
+                      <g transform="translate(-14, 5) rotate(-25)">
+                        <rect x="-22" y="-8" width="44" height="16" rx="8" fill="#1e293b" stroke="#334155" stroke-width="2" />
+                      </g>
+
+                      <!-- Thân xe chính (khối isometric) -->
+                      <path d="M -28 6 L 4 -10 L 32 4 L 0 22 Z" fill="#f8fafc" stroke="#0f172a" stroke-width="2.2" stroke-linejoin="round" />
+                      <!-- Mặt hông trái màu xanh dương -->
+                      <path d="M -28 6 L 0 22 L 0 30 L -28 14 Z" fill="#0284c7" stroke="#0f172a" stroke-width="2.2" stroke-linejoin="round" />
+                      <!-- Dải trang trí trắng trên hông -->
+                      <path d="M -23 11 L -5 21 L -5 24 L -23 14 Z" fill="#e0f2fe" />
+
+                      <!-- Cụm bánh xích phía trước (phải dưới) -->
+                      <g transform="translate(15, 18) rotate(-26)">
+                        <rect x="-25" y="-9" width="50" height="18" rx="9" fill="#1e293b" stroke="#0f172a" stroke-width="2.3" />
+                        <rect x="-21" y="-5.5" width="42" height="11" rx="5.5" fill="#475569" />
+                        <!-- 2 bánh xe tròn bên trong -->
+                        <circle cx="-12" cy="0" r="5.5" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.8" />
+                        <circle cx="-12" cy="0" r="2" fill="#0284c7" />
+                        <circle cx="12" cy="0" r="5.5" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.8" />
+                        <circle cx="12" cy="0" r="2" fill="#0284c7" />
+                      </g>
+
+                      <!-- Cổ nối đầu -->
+                      <rect x="-7" y="-11" width="14" height="9" rx="3" fill="#64748b" stroke="#334155" stroke-width="2" />
+
+                      <!-- Đầu Robot vuông bo góc 3D -->
+                      <path d="M -18 -34 L 2 -43 L 22 -34 L 22 -14 L 2 -5 L -18 -14 Z" fill="#ffffff" stroke="#0f172a" stroke-width="2.3" stroke-linejoin="round" />
+                      <path d="M -18 -34 L 2 -43 L 22 -34 L 2 -25 Z" fill="#f1f5f9" stroke="#0f172a" stroke-width="2" stroke-linejoin="round" />
+                      <path d="M 2 -25 L 22 -34 L 22 -14 L 2 -5 Z" fill="#cbd5e1" stroke="#0f172a" stroke-width="2" stroke-linejoin="round" />
+
+                      <!-- Tai nghe tròn 2 bên -->
+                      <ellipse cx="-20" cy="-24" rx="3.5" ry="5.5" fill="#0284c7" stroke="#0f172a" stroke-width="1.8" />
+                      <ellipse cx="23" cy="-24" rx="3.5" ry="5.5" fill="#0284c7" stroke="#0f172a" stroke-width="1.8" />
+
+                      <!-- Màn hình mặt đen phía trước -->
+                      <path d="M -15 -30 L -1 -23 L -1 -10 L -15 -17 Z" fill="#0f172a" stroke="#1e293b" stroke-width="1.2" stroke-linejoin="round" />
+
+                      <!-- Ăng-ten trên đỉnh đầu -->
+                      <line x1="2" y1="-35" x2="2" y2="-48" stroke="#0f172a" stroke-width="2.4" stroke-linecap="round" />
+                      <circle cx="2" cy="-50" r="3.8" fill="#38bdf8" stroke="#0f172a" stroke-width="1.8" />
+                    </g>
+                  </defs>
+
+                  <!-- 1. SÀN TRƯNG BÀY KÍNH XANH 3D PERSPECTIVE -->
+                  <g filter="url(#softShadow)">
+                    <path d="M 52 332 L 628 332 L 628 349 Q 628 356 620 356 L 60 356 Q 52 356 52 349 Z"
+                          fill="url(#glassEdgeBottom)" stroke="#1e40af" stroke-width="2" />
+                    <path d="M 92 34 Q 95 26 105 26 L 575 26 Q 585 26 588 34 L 628 330 Q 629 337 620 337 L 60 337 Q 51 337 52 330 Z"
+                          fill="url(#glassSurface)" stroke="#2563eb" stroke-width="2.2" />
+                    <path d="M 102 35 L 578 35 L 616 327 L 64 327 Z"
+                          fill="none" stroke="#ffffff" stroke-width="1.6" stroke-opacity="0.75" />
+                    <polygon points="130,36 245,36 145,326 70,326" fill="url(#glassSheen1)" />
+                    <polygon points="330,36 435,36 305,326 215,326" fill="url(#glassSheen1)" />
+                  </g>
+
+                  <!-- 2. BỐN BỆ ĐỠ HÌNH THOI BO GÓC TRÊN MẶT KÍNH -->
+                  <g transform="translate(225, 145)">
+                    <path d="M 0 -24 L 54 0 L 0 24 L -54 0 Z" fill="#93c5fd" transform="translate(0, 4)" opacity="0.7" />
+                    <path d="M 0 -24 L 54 0 L 0 24 L -54 0 Z" fill="url(#padGrad)" stroke="#ffffff" stroke-width="2.5" stroke-linejoin="round" />
+                  </g>
+                  <g transform="translate(455, 145)">
+                    <path d="M 0 -24 L 54 0 L 0 24 L -54 0 Z" fill="#93c5fd" transform="translate(0, 4)" opacity="0.7" />
+                    <path d="M 0 -24 L 54 0 L 0 24 L -54 0 Z" fill="url(#padGrad)" stroke="#ffffff" stroke-width="2.5" stroke-linejoin="round" />
+                  </g>
+                  <g transform="translate(225, 270)">
+                    <path d="M 0 -24 L 56 0 L 0 24 L -56 0 Z" fill="#93c5fd" transform="translate(0, 4)" opacity="0.7" />
+                    <path d="M 0 -24 L 56 0 L 0 24 L -56 0 Z" fill="url(#padGrad)" stroke="#ffffff" stroke-width="2.5" stroke-linejoin="round" />
+                  </g>
+                  <g transform="translate(455, 270)">
+                    <path d="M 0 -24 L 56 0 L 0 24 L -56 0 Z" fill="#93c5fd" transform="translate(0, 4)" opacity="0.7" />
+                    <path d="M 0 -24 L 56 0 L 0 24 L -56 0 Z" fill="url(#padGrad)" stroke="#ffffff" stroke-width="2.5" stroke-linejoin="round" />
+                  </g>
+
+                  <!-- 3. BỐN ROBOT ĐẶT TRÊN BỆ -->
+                  <g id="robot-unit-1" class="robot-unit-group" transform="translate(225, 122)" onclick="openDeviceModal('ROBOT', 'R1')">
+                    <use href="#robotArtwork" />
+                    <circle id="r1-eye1" cx="-11" cy="-22" r="2.2" fill="#38bdf8" />
+                    <circle id="r1-eye2" cx="-4.5" cy="-18.8" r="2.2" fill="#38bdf8" />
+                  </g>
+
+                  <g id="robot-unit-2" class="robot-unit-group" transform="translate(455, 122)" onclick="openDeviceModal('ROBOT', 'R2')">
+                    <use href="#robotArtwork" />
+                    <circle id="r2-eye1" cx="-11" cy="-22" r="2.2" fill="#38bdf8" />
+                    <circle id="r2-eye2" cx="-4.5" cy="-18.8" r="2.2" fill="#38bdf8" />
+                  </g>
+
+                  <g id="robot-unit-3" class="robot-unit-group" transform="translate(225, 247)" onclick="openDeviceModal('ROBOT', 'R3')">
+                    <use href="#robotArtwork" />
+                    <circle id="r3-eye1" cx="-11" cy="-22" r="2.2" fill="#38bdf8" />
+                    <circle id="r3-eye2" cx="-4.5" cy="-18.8" r="2.2" fill="#38bdf8" />
+                  </g>
+
+                  <g id="robot-unit-4" class="robot-unit-group" transform="translate(455, 247)" onclick="openDeviceModal('ROBOT', 'R4')">
+                    <use href="#robotArtwork" />
+                    <circle id="r4-eye1" cx="-11" cy="-22" r="2.2" fill="#38bdf8" />
+                    <circle id="r4-eye2" cx="-4.5" cy="-18.8" r="2.2" fill="#38bdf8" />
+                  </g>
+
+                  <!-- 4. NHÃN TÊN VIÊN THUỐC TRẮNG + MŨI TÊN CHỈ VÀO TỪNG ROBOT (KHÔNG CÓ BADGE TRẠNG THÁI) -->
+                  <!-- Callout Robot 1 -->
+                  <g id="callout-R1" class="robot-callout" onclick="openDeviceModal('ROBOT', 'R1')" filter="url(#tagShadow)">
+                    <line x1="158" y1="36" x2="203" y2="75" stroke="#1e3a8a" stroke-width="2.2" marker-end="url(#arrowBlue)" />
+                    <circle cx="158" cy="36" r="3.5" fill="#1e3a8a" />
+                    <rect id="r1-pill-bg" x="64" y="18" width="94" height="31" rx="15.5" fill="#ffffff" stroke="#0f172a" stroke-width="1.5" />
+                    <text x="111" y="38.5" text-anchor="middle" font-size="15.5" font-weight="600" fill="#0f172a">Robot 1</text>
+                  </g>
+
+                  <!-- Callout Robot 2 -->
+                  <g id="callout-R2" class="robot-callout" onclick="openDeviceModal('ROBOT', 'R2')" filter="url(#tagShadow)">
+                    <line x1="522" y1="32" x2="474" y2="73" stroke="#1e3a8a" stroke-width="2.2" marker-end="url(#arrowBlue)" />
+                    <circle cx="522" cy="32" r="3.5" fill="#1e3a8a" />
+                    <rect id="r2-pill-bg" x="522" y="13" width="96" height="31" rx="15.5" fill="#ffffff" stroke="#0f172a" stroke-width="1.5" />
+                    <text x="570" y="33.5" text-anchor="middle" font-size="15.5" font-weight="600" fill="#0f172a">Robot 2</text>
+                  </g>
+
+                  <!-- Callout Robot 3 -->
+                  <g id="callout-R3" class="robot-callout" onclick="openDeviceModal('ROBOT', 'R3')" filter="url(#tagShadow)">
+                    <line x1="138" y1="316" x2="191" y2="271" stroke="#1e3a8a" stroke-width="2.2" marker-end="url(#arrowBlue)" />
+                    <circle cx="138" cy="316" r="3.5" fill="#1e3a8a" />
+                    <rect id="r3-pill-bg" x="58" y="314" width="96" height="31" rx="15.5" fill="#ffffff" stroke="#0f172a" stroke-width="1.5" />
+                    <text x="106" y="334.5" text-anchor="middle" font-size="15.5" font-weight="600" fill="#0f172a">Robot 3</text>
+                  </g>
+
+                  <!-- Callout Robot 4 -->
+                  <g id="callout-R4" class="robot-callout" onclick="openDeviceModal('ROBOT', 'R4')" filter="url(#tagShadow)">
+                    <line x1="538" y1="316" x2="486" y2="271" stroke="#1e3a8a" stroke-width="2.2" marker-end="url(#arrowBlue)" />
+                    <circle cx="538" cy="316" r="3.5" fill="#1e3a8a" />
+                    <rect id="r4-pill-bg" x="524" y="314" width="96" height="31" rx="15.5" fill="#ffffff" stroke="#0f172a" stroke-width="1.5" />
+                    <text x="572" y="334.5" text-anchor="middle" font-size="15.5" font-weight="600" fill="#0f172a">Robot 4</text>
+                  </g>
+                </svg>
+              </div>
+            </div>
+
+            <!-- CẠNH PHẢI: Tủ Đ1 -->
+            <div id="cab-Đ1" data-id="Đ1" class="cabinet-tile cabinet-ready"></div>
+
+            <!-- HÀNG 3: Tủ T2 (Trái) & Tủ Đ2 (Phải) -->
+            <div id="cab-T2" data-id="T2" class="cabinet-tile cabinet-ready"></div>
+            <div id="cab-Đ2" data-id="Đ2" class="cabinet-tile cabinet-ready"></div>
+
+            <!-- HÀNG 4: Tủ T3 (Trái) & Tủ Đ3 (Phải) -->
+            <div id="cab-T3" data-id="T3" class="cabinet-tile cabinet-ready"></div>
+            <div id="cab-Đ3" data-id="Đ3" class="cabinet-tile cabinet-ready"></div>
+
+            <!-- HÀNG 5: Tủ T4 (Trái) & Tủ Đ4 (Phải) -->
+            <div id="cab-T4" data-id="T4" class="cabinet-tile cabinet-ready"></div>
+            <div id="cab-Đ4" data-id="Đ4" class="cabinet-tile cabinet-ready"></div>
+
+            <!-- GÓC DƯỚI TRÁI -->
+            <div class="corner-cell corner-bl">
+              <svg class="w-full h-full" viewBox="0 0 100 100" preserveAspectRatio="none">
+                <line x1="0" y1="100" x2="100" y2="0" stroke="#0f172a" stroke-width="2" />
+              </svg>
+            </div>
+
+            <!-- CẠNH DƯỚI: Tủ N1, Tủ N2, Tủ N3, Tủ N4 -->
+            <div id="cab-N1" data-id="N1" class="cabinet-tile cabinet-ready"></div>
+            <div id="cab-N2" data-id="N2" class="cabinet-tile cabinet-ready"></div>
+            <div id="cab-N3" data-id="N3" class="cabinet-tile cabinet-ready"></div>
+            <div id="cab-N4" data-id="N4" class="cabinet-tile cabinet-ready"></div>
+
+            <!-- GÓC DƯỚI PHẢI -->
+            <div class="corner-cell corner-br">
+              <svg class="w-full h-full" viewBox="0 0 100 100" preserveAspectRatio="none">
+                <line x1="100" y1="100" x2="0" y2="0" stroke="#0f172a" stroke-width="2" />
+              </svg>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+  </div>
+
+  <!-- MODAL CẬP NHẬT TRẠNG THÁI THIẾT BỊ (TỦ / ROBOT) -->
+  <div id="deviceModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-[2px] z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-md overflow-hidden transform transition-all">
+      <!-- Header Modal -->
+      <div class="bg-gradient-to-r from-[#8e1419] to-[#6d0c11] text-white px-5 py-3.5 flex items-center justify-between">
+        <div>
+          <div class="text-xs text-white/80 font-medium">Bàn trưng bày 6 • Khu vực AIBOT</div>
+          <h2 id="modalTitle" class="text-lg font-bold tracking-tight">Tủ B1</h2>
+        </div>
+        <button type="button" onclick="closeDeviceModal()" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Body Modal -->
+      <div class="p-5 space-y-4">
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Chọn trạng thái vận hành</label>
+          <div class="grid grid-cols-1 gap-2.5">
+            <!-- Sẵn sàng -->
+            <button type="button" data-status-opt="ready" onclick="selectStatusOption('ready')"
+              class="status-opt-btn flex items-center justify-between p-3 rounded-xl border-2 border-slate-200 hover:border-green-500 transition text-left">
+              <div class="flex items-center gap-3">
+                <span class="w-4 h-4 rounded bg-[#22c55e] inline-block shrink-0"></span>
+                <div>
+                  <div class="font-bold text-slate-800 text-sm">Sẵn sàng</div>
+                  <div class="text-xs text-slate-500">Thiết bị hoạt động ổn định, sẵn sàng phục vụ thực hành</div>
+                </div>
+              </div>
+              <span class="check-indicator text-green-600 font-bold hidden">✓</span>
+            </button>
+
+            <!-- Hỏng (gắn cờ) -->
+            <button type="button" data-status-opt="broken" onclick="selectStatusOption('broken')"
+              class="status-opt-btn flex items-center justify-between p-3 rounded-xl border-2 border-slate-200 hover:border-red-500 transition text-left">
+              <div class="flex items-center gap-3">
+                <span class="w-4 h-4 rounded bg-[#ef4444] inline-block shrink-0"></span>
+                <div>
+                  <div class="font-bold text-slate-800 text-sm">Hỏng (gắn cờ)</div>
+                  <div class="text-xs text-slate-500">Gặp sự cố phần cứng/cảm biến, tạm ngưng sử dụng</div>
+                </div>
+              </div>
+              <span class="check-indicator text-red-600 font-bold hidden">✓</span>
+            </button>
+
+            <!-- Đang bảo trì -->
+            <button type="button" data-status-opt="maintenance" onclick="selectStatusOption('maintenance')"
+              class="status-opt-btn flex items-center justify-between p-3 rounded-xl border-2 border-slate-200 hover:border-amber-500 transition text-left">
+              <div class="flex items-center gap-3">
+                <span class="w-4 h-4 rounded bg-[#f59e0b] inline-block shrink-0"></span>
+                <div>
+                  <div class="font-bold text-slate-800 text-sm">Đang bảo trì</div>
+                  <div class="text-xs text-slate-500">Đang hiệu chuẩn, nạp firmware hoặc kiểm tra định kỳ</div>
+                </div>
+              </div>
+              <span class="check-indicator text-amber-600 font-bold hidden">✓</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Ghi chú kỹ thuật viên -->
+        <div>
+          <label for="modalNote" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+            Ghi chú của Kỹ thuật viên (Phạm Hải Quân)
+          </label>
+          <textarea id="modalNote" rows="2" placeholder="Nhập tình trạng chi tiết linh kiện, mã lỗi hoặc lịch bảo trì..."
+            class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"></textarea>
+        </div>
+      </div>
+
+      <!-- Footer Modal -->
+      <div class="bg-slate-50 px-5 py-3 border-t border-slate-200 flex items-center justify-between">
+        <button type="button" onclick="resetAllToReady()" class="text-xs font-semibold text-slate-500 hover:text-slate-800 underline">
+          Đặt lại tất cả Sẵn sàng
+        </button>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="closeDeviceModal()" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-200 transition">
+            Hủy
+          </button>
+          <button type="button" onclick="saveDeviceStatus()" class="px-4 py-2 rounded-xl text-sm font-bold text-white bg-[#1d4ed8] hover:bg-[#1e40af] shadow-sm transition">
+            Lưu cập nhật
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Dữ liệu mặc định: Tất cả 16 Tủ và 4 Robot đều Sẵn sàng
+    const CABINET_IDS = [
+      'B1', 'B2', 'B3', 'B4',
+      'N1', 'N2', 'N3', 'N4',
+      'T1', 'T2', 'T3', 'T4',
+      'Đ1', 'Đ2', 'Đ3', 'Đ4'
+    ];
+
+    const ROBOT_IDS = ['R1', 'R2', 'R3', 'R4'];
+
+    const deviceState = {};
+    CABINET_IDS.forEach(id => {
+      deviceState[`CABINET_${id}`] = {
+        type: 'CABINET',
+        id,
+        name: `Tủ ${id}`,
+        status: 'ready',
+        note: ''
+      };
+    });
+
+    ROBOT_IDS.forEach((id, idx) => {
+      deviceState[`ROBOT_${id}`] = {
+        type: 'ROBOT',
+        id,
+        name: `Robot ${idx + 1}`,
+        status: 'ready',
+        note: ''
+      };
+    });
+
+    let activeDeviceKey = null;
+    let selectedModalStatus = 'ready';
+
+    // Render nội dung từng ô Tủ (Icon ngăn kéo + Tên tủ)
+    function renderAllCabinets() {
+      CABINET_IDS.forEach(id => {
+        const el = document.getElementById(`cab-${id}`);
+        if (!el) return;
+        const info = deviceState[`CABINET_${id}`];
+
+        el.classList.remove('cabinet-ready', 'cabinet-broken', 'cabinet-maintenance');
+        el.classList.add(`cabinet-${info.status}`);
+
+        el.innerHTML = `
+          <svg class="cabinet-svg" width="22" height="18" viewBox="0 0 24 18" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <rect x="2" y="2" width="20" height="14" rx="3" class="cab-icon-fill" stroke="#166534" stroke-width="1.8"/>
+            <path d="M9 9H15" stroke="#166534" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+          <span class="cabinet-label text-[11px] font-extrabold text-[#0f172a] tracking-tight leading-none">
+            Tủ ${id}
+          </span>
+          ${info.note ? `<span title="${info.note}" class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-slate-900"></span>` : ''}
+        `;
+
+        el.onclick = () => openDeviceModal('CABINET', id);
+      });
+    }
+
+    // Render trạng thái viền nhãn và màu mắt của 4 Robot
+    function renderAllRobots() {
+      const statusStyles = {
+        ready: {
+          pillBg: '#ffffff',
+          pillStroke: '#0f172a',
+          eye: '#38bdf8'
+        },
+        broken: {
+          pillBg: '#fef2f2',
+          pillStroke: '#dc2626',
+          eye: '#ef4444'
+        },
+        maintenance: {
+          pillBg: '#fffbeb',
+          pillStroke: '#d97706',
+          eye: '#f59e0b'
+        }
+      };
+
+      ROBOT_IDS.forEach((id, index) => {
+        const num = index + 1;
+        const info = deviceState[`ROBOT_${id}`];
+        const st = statusStyles[info.status];
+
+        const pillBgEl = document.getElementById(`r${num}-pill-bg`);
+        const eye1 = document.getElementById(`r${num}-eye1`);
+        const eye2 = document.getElementById(`r${num}-eye2`);
+
+        if (pillBgEl) {
+          pillBgEl.setAttribute('fill', st.pillBg);
+          pillBgEl.setAttribute('stroke', st.pillStroke);
+        }
+
+        if (eye1 && eye2) {
+          eye1.setAttribute('fill', st.eye);
+          eye2.setAttribute('fill', st.eye);
+        }
+      });
+    }
+
+    // Cập nhật bộ đếm trên thanh Header
+    function updateHeaderCounters() {
+      let ready = 0, broken = 0, maintenance = 0;
+      Object.values(deviceState).forEach(item => {
+        if (item.status === 'ready') ready++;
+        else if (item.status === 'broken') broken++;
+        else if (item.status === 'maintenance') maintenance++;
+      });
+
+      document.getElementById('count-ready').textContent = ready;
+      document.getElementById('count-broken').textContent = broken;
+      document.getElementById('count-maintenance').textContent = maintenance;
+    }
+
+    // Mở Modal chỉnh sửa trạng thái Tủ / Robot
+    function openDeviceModal(type, id) {
+      activeDeviceKey = `${type}_${id}`;
+      const item = deviceState[activeDeviceKey];
+      if (!item) return;
+
+      document.getElementById('modalTitle').textContent =
+        type === 'CABINET' ? `${item.name} (Ngăn lưu trữ thiết bị)` : `${item.name} (AIBOT Rover)`;
+      document.getElementById('modalNote').value = item.note || '';
+
+      selectStatusOption(item.status);
+
+      const modal = document.getElementById('deviceModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeDeviceModal() {
+      const modal = document.getElementById('deviceModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      activeDeviceKey = null;
+    }
+
+    function selectStatusOption(status) {
+      selectedModalStatus = status;
+      document.querySelectorAll('.status-opt-btn').forEach(btn => {
+        const opt = btn.getAttribute('data-status-opt');
+        const check = btn.querySelector('.check-indicator');
+        btn.classList.remove('border-green-500', 'bg-green-50/60', 'border-red-500', 'bg-red-50/60', 'border-amber-500', 'bg-amber-50/60');
+        check.classList.add('hidden');
+
+        if (opt === status) {
+          check.classList.remove('hidden');
+          if (status === 'ready') btn.classList.add('border-green-500', 'bg-green-50/60');
+          if (status === 'broken') btn.classList.add('border-red-500', 'bg-red-50/60');
+          if (status === 'maintenance') btn.classList.add('border-amber-500', 'bg-amber-50/60');
+        }
+      });
+    }
+
+    function saveDeviceStatus() {
+      if (!activeDeviceKey) return;
+      deviceState[activeDeviceKey].status = selectedModalStatus;
+      deviceState[activeDeviceKey].note = document.getElementById('modalNote').value.trim();
+
+      const updatedName = deviceState[activeDeviceKey].name;
+      const statusLabelMap = {
+        ready: 'Sẵn sàng',
+        broken: 'Hỏng (gắn cờ)',
+        maintenance: 'Đang bảo trì'
+      };
+
+      renderAllCabinets();
+      renderAllRobots();
+      updateHeaderCounters();
+      closeDeviceModal();
+
+      showToast(`Đã cập nhật ${updatedName} → ${statusLabelMap[selectedModalStatus]}`);
+    }
+
+    function resetAllToReady() {
+      Object.values(deviceState).forEach(item => {
+        item.status = 'ready';
+        item.note = '';
+      });
+      renderAllCabinets();
+      renderAllRobots();
+      updateHeaderCounters();
+      closeDeviceModal();
+      showToast('Đã đặt lại toàn bộ 16 Tủ và 4 Robot về trạng thái Sẵn sàng');
+    }
+
+    function filterHighlight(status) {
+      const statusLabelMap = {
+        ready: 'Sẵn sàng',
+        broken: 'Hỏng (gắn cờ)',
+        maintenance: 'Đang bảo trì'
+      };
+      const matched = Object.values(deviceState)
+        .filter(d => d.status === status)
+        .map(d => d.name);
+
+      if (matched.length === 0) {
+        showToast(`Hiện không có thiết bị nào ở trạng thái "${statusLabelMap[status]}"`);
+      } else if (matched.length === 20) {
+        showToast(`Tất cả 20/20 thiết bị trên Bàn-06 đều đang Sẵn sàng`);
+      } else {
+        showToast(`${statusLabelMap[status]} (${matched.length}): ${matched.join(', ')}`);
+      }
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById('statusToast');
+      const text = document.getElementById('statusToastText');
+      text.textContent = msg;
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 4200);
+    }
+
+    // Quay lại sơ đồ AI-HUB: hỗ trợ cả khi nhúng iframe và mở độc lập
+    document.getElementById('detailBack').addEventListener('click', () => {
+      if (window.parent !== window) {
+        window.parent.postMessage({ type: 'AIHUB_DETAIL_BACK' }, window.location.origin);
+      } else {
+        window.location.href = '/AIHUB/aihub-map.html';
+      }
+    });
+
+    // Đóng modal khi bấm ra ngoài hoặc phím ESC
+    document.getElementById('deviceModal').addEventListener('click', (e) => {
+      if (e.target.id === 'deviceModal') closeDeviceModal();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeDeviceModal();
+    });
+
+    // Khởi tạo giao diện ban đầu
+    renderAllCabinets();
+    renderAllRobots();
+    updateHeaderCounters();
+  </script>
+</body>
+</html>

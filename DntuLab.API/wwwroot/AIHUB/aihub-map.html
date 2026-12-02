@@ -1,0 +1,2452 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sơ đồ bố trí phòng AI-HUB | AI-HUB · DNTU</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    html, body {
+      width: 100%;
+      height: auto;
+      min-height: 0;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+    }
+    body {
+      background: #fff;
+      color: #1e293b;
+    }
+
+    /* Thanh thông tin có chiều cao cố định để sơ đồ không nhảy khi đổi nội dung */
+    #map-info-bar {
+      height: 76px;
+      min-height: 76px;
+      max-height: 76px;
+      overflow: hidden;
+      padding-top: 8px !important;
+      padding-bottom: 8px !important;
+    }
+    #hover-info { min-width: 0; overflow: hidden; }
+    #hover-info > div { min-height: 22px; flex-wrap: nowrap; overflow: hidden; }
+    #hover-title, #hover-category, #hover-status { white-space: nowrap; }
+    #hover-desc {
+      min-height: 28px;
+      max-height: 28px;
+      overflow: hidden;
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      line-height: 14px;
+    }
+
+    /* Hiệu ứng phát sáng neon cho Màn hình TV và Bảng AI-Robotics Club */
+    .neon-box {
+      filter: drop-shadow(0 0 6px rgba(34, 255, 119, 0.35));
+      transition: filter 0.25s ease, transform 0.2s ease;
+    }
+    .neon-box:hover {
+      filter: drop-shadow(0 0 11px rgba(34, 255, 119, 0.7));
+    }
+
+    /* Hiệu ứng tương tác cho các đối tượng trên bản đồ */
+    .interactive-item {
+      cursor: pointer;
+      /* Không scale khi hover: tránh SVG đổi hitbox khiến con trỏ liên tục vào/ra */
+      transition: filter 0.12s ease;
+    }
+    .interactive-item:hover {
+      filter: brightness(1.06) drop-shadow(0 2px 4px rgba(21, 94, 48, 0.22));
+    }
+
+    /* Màu trạng thái được cập nhật trực tiếp vào fill của từng mặt SVG.
+       Không dùng hue-rotate/filter phủ toàn icon nên viền, khe hở và chi tiết trắng được giữ nguyên. */
+    #room-map-svg .faulty-item,
+    #room-map-svg .maintenance-item {
+      filter: none !important;
+    }
+
+    /* Hiệu ứng chọn chỉ dùng để nhận biết phần tử đang mở thông tin */
+    .selected-item {
+      filter: drop-shadow(0 0 4px rgba(37, 99, 235, .35));
+    }
+
+    /* Nhịp thở nhẹ cho icon bảo trì */
+    @keyframes pulseMaint {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.08); }
+    }
+    .maint-badge {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: pulseMaint 2.2s infinite ease-in-out;
+    }
+
+    /* Thanh cuộn tinh tế cho màn hình nhỏ */
+    .map-scroll-container::-webkit-scrollbar {
+      height: 8px;
+      width: 8px;
+    }
+    .map-scroll-container::-webkit-scrollbar-track {
+      background: #e2e8f0;
+      border-radius: 999px;
+    }
+    .map-scroll-container::-webkit-scrollbar-thumb {
+      background: #94a3b8;
+      border-radius: 999px;
+    }
+  
+    /* ===== TINH CHỈNH KÍCH THƯỚC GIAO DIỆN – GIỮ NGUYÊN BỐ CỤC GỐC ===== */
+    header > div {
+      min-height: 0;
+      padding-top: 0;
+      padding-bottom: 0;
+      gap: 0;
+    }
+    header h1 {
+      font-size: clamp(15px, 1.35vw, 20px);
+      line-height: 1.35;
+    }
+    header h1 span:last-child {
+      font-size: clamp(12px, 1.1vw, 17px);
+    }
+    header > div > div:first-child > div:first-child {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+    }
+    header > div > div:first-child > div:first-child svg {
+      width: 19px;
+      height: 19px;
+    }
+    #btn-reset-view {
+      min-height: 36px;
+      padding: 7px 12px;
+      font-size: 12px;
+      gap: 6px;
+      white-space: nowrap;
+    }
+    #btn-reset-view svg {
+      width: 14px;
+      height: 14px;
+      flex: 0 0 auto;
+    }
+
+    main {
+      display: block !important;
+      width: 100%;
+      max-width: none !important;
+      height: auto;
+      min-height: 0;
+      margin: 0 !important;
+      padding: 0 !important;
+      overflow: hidden;
+    }
+    .map-scroll-container {
+      display: block;
+      border: 0 !important;
+      border-radius: 0;
+      overflow: hidden !important;
+      width: 100%;
+      max-width: 100%;
+      margin: 0 !important;
+      padding: 0 !important;
+    }
+    .map-scroll-container > div:first-child {
+      padding: 9px 18px;
+      min-height: 58px;
+    }
+    #btn-remaining-devices {
+      min-height: 38px;
+      padding: 8px 14px;
+      font-size: 13px;
+      gap: 8px;
+      border-radius: 10px;
+    }
+    #btn-remaining-devices svg {
+      width: 16px;
+      height: 16px;
+      flex: 0 0 auto;
+    }
+    #btn-remaining-devices span:last-child {
+      min-width: 22px;
+      text-align: center;
+      padding: 3px 7px;
+      line-height: 1.2;
+    }
+
+    /* Giữ nguyên tỷ lệ SVG và tọa độ các thiết bị; chỉ bảo đảm kích thước hiển thị dễ nhìn. */
+    .map-scroll-container > div:first-child,
+    .map-scroll-container > div:nth-child(2) {
+      min-width: 0 !important;
+      width: 100% !important;
+    }
+    .map-scroll-container > div:nth-child(2) {
+      aspect-ratio: 16 / 9;
+      height: auto;
+    }
+    #room-map-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      preserveAspectRatio: xMidYMid meet;
+    }
+    .interactive-item {
+      vector-effect: non-scaling-stroke;
+    }
+    .interactive-item:focus-visible {
+      outline: none;
+      filter: drop-shadow(0 0 5px rgba(16, 185, 129, .65));
+    }
+
+    #info-card {
+      width: min(380px, calc(100vw - 28px));
+      max-width: 380px;
+      max-height: min(78vh, 620px);
+      overflow-y: auto;
+      padding: 15px;
+      border-radius: 16px;
+    }
+    #card-category {
+      font-size: 10px;
+      padding: 3px 8px;
+      margin-bottom: 5px;
+    }
+    #card-title {
+      font-size: 16px;
+      line-height: 1.35;
+    }
+    #btn-close-card {
+      width: 30px;
+      height: 30px;
+      min-width: 30px;
+    }
+    #btn-close-card svg {
+      width: 15px;
+      height: 15px;
+    }
+    #info-card > div:nth-child(2) {
+      padding-top: 11px;
+      padding-bottom: 11px;
+      font-size: 13px;
+    }
+    #card-status-badge {
+      padding: 4px 9px;
+      font-size: 11px;
+    }
+    #card-desc {
+      padding: 10px;
+      font-size: 12px;
+      line-height: 1.55;
+    }
+    #btn-toggle-maint {
+      min-height: 38px;
+      padding: 9px 12px;
+      font-size: 12px;
+      border-radius: 10px;
+    }
+    #btn-toggle-maint svg {
+      width: 15px;
+      height: 15px;
+      flex: 0 0 auto;
+    }
+
+    #remaining-modal > div {
+      width: min(560px, calc(100vw - 28px));
+      max-height: 88vh;
+      border-radius: 16px;
+    }
+    #remaining-modal > div > div:first-child {
+      padding: 12px 16px;
+      gap: 10px;
+    }
+    #remaining-modal > div > div:first-child > div:first-child > div:first-child {
+      width: 34px;
+      height: 34px;
+      flex: 0 0 auto;
+    }
+    #remaining-modal > div > div:first-child h3 {
+      font-size: 15px;
+      line-height: 1.35;
+    }
+    #remaining-modal > div > div:first-child p {
+      font-size: 11px;
+      line-height: 1.4;
+    }
+    #btn-close-remaining {
+      width: 32px;
+      height: 32px;
+      min-width: 32px;
+    }
+    #remaining-modal > div > div:nth-child(2) {
+      padding: 12px 16px;
+      font-size: 13px;
+    }
+
+    @media (max-width: 768px) {
+      header > div {
+        align-items: flex-start;
+        padding: 9px 12px;
+      }
+      header > div > div:first-child {
+        gap: 9px;
+      }
+      header h1 {
+        font-size: 14px;
+      }
+      header h1 span:last-child {
+        font-size: 12px;
+      }
+      #btn-reset-view {
+        min-height: 34px;
+        padding: 6px 9px;
+        font-size: 11px;
+      }
+      main {
+        padding: 0;
+      }
+      .map-scroll-container > div:first-child {
+        padding: 8px 12px;
+        min-height: 52px;
+      }
+      #btn-remaining-devices {
+        min-height: 36px;
+        padding: 7px 11px;
+        font-size: 12px;
+      }
+      .map-scroll-container > div:first-child,
+      .map-scroll-container > div:nth-child(2) {
+        min-width: 0 !important;
+        width: 100% !important;
+      }
+      #info-card {
+        right: 10px;
+        bottom: 10px;
+        width: calc(100vw - 20px);
+        max-height: 72vh;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .interactive-item,
+      .neon-box,
+      .maint-badge {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+
+  /* Không hiển thị chữ chú thích cố định bên dưới icon cụm hộp lưu trữ. */
+  #room-map-svg .storage-box-stack-label,
+  #room-map-svg text.storage-box-stack-label {
+    display: none !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+  }
+  </style>
+</head>
+<body class="flex flex-col">
+
+  <!-- MAIN CANVAS CONTAINER -->
+  <main class="w-full max-w-none m-0 p-0 block relative">
+
+    <!-- Khung bản đồ tỷ lệ 16:9 -->
+    <div class="w-full map-scroll-container overflow-hidden bg-white relative">
+      
+      <!-- KHU VỰC TRÊN CÙNG: BUTTON "THIẾT BỊ CÒN LẠI" & ĐƯỜNG DÒNG KẺ NGĂN CÁCH -->
+      <div class="w-full min-w-0 bg-slate-50/90 px-4 py-2.5 flex items-center gap-3 border-b border-slate-300" id="map-info-bar">
+        <div id="hover-info" class="min-w-0 flex-1" aria-live="polite">
+          <div class="flex items-center gap-2 flex-wrap">
+            <strong id="hover-title" class="text-sm font-extrabold text-slate-800">Thông tin khu vực</strong>
+            <span id="hover-category" class="text-[11px] font-semibold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded-full">Di chuột vào thiết bị</span>
+            <span id="hover-status" class="hidden text-[11px] font-semibold px-2 py-0.5 rounded-full"></span>
+          </div>
+          <p id="hover-desc" class="mt-1 text-xs leading-snug text-slate-600">Di chuyển chuột lên các biểu tượng trong sơ đồ để xem thông tin tương ứng tại đây.</p>
+        </div>
+        <div class="shrink-0 flex items-center">
+          <button id="btn-remaining-devices" type="button"
+            class="px-4 py-2 rounded-xl bg-gradient-to-b from-[#7bc384] to-[#64ae6e] hover:from-[#6eb878] hover:to-[#569e60] text-[#13331a] font-extrabold text-sm border-2 border-[#285430] shadow-sm transition-all duration-150 cursor-pointer flex items-center gap-2 active:scale-95">
+            <svg class="w-4 h-4 text-[#17381e]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
+              <polyline points="3.27 6.96 12 12.01 20.73 6.96" />
+              <line x1="12" y1="22.08" x2="12" y2="12" />
+            </svg>
+            <span>Thiết bị còn lại</span>
+            <span class="ml-1 px-2 py-0.5 text-xs font-bold rounded-full bg-[#17381e] text-white">6</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="w-full min-w-0 aspect-[16/9] relative select-none">
+
+        <!-- SVG SƠ ĐỒ BỐ TRÍ PHÒNG AI-HUB (1600 x 900) -->
+        <svg id="room-map-svg" viewBox="0 0 1600 900" class="w-full h-full block" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <!-- Gradient Bảng mica trắng -->
+            <linearGradient id="micaGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#159e50" />
+              <stop offset="50%" stop-color="#19b25b" />
+              <stop offset="100%" stop-color="#118743" />
+            </linearGradient>
+
+            <!-- Gradient Bàn trưng bày -->
+            <linearGradient id="tableGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#75be7f" />
+              <stop offset="100%" stop-color="#61ab6b" />
+            </linearGradient>
+
+            <!-- Gradient Bàn trưng bày trạng thái bảo trì -->
+            <linearGradient id="tableMaintGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#78ba81" />
+              <stop offset="100%" stop-color="#5d9e66" />
+            </linearGradient>
+
+            <!-- Gradient Nút Kệ trưng bày & Camera -->
+            <linearGradient id="pillBtnGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#7bc384" />
+              <stop offset="100%" stop-color="#64ae6e" />
+            </linearGradient>
+
+            <!-- Gradient Màn hình TV & Bảng AI-Robotics Club -->
+            <linearGradient id="neonScreenGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#062814" />
+              <stop offset="50%" stop-color="#0b3b1e" />
+              <stop offset="100%" stop-color="#052210" />
+            </linearGradient>
+
+            <!-- Hiệu ứng bóng đổ nhẹ cho khối 3D -->
+            <filter id="softShadow" x="-10%" y="-10%" width="125%" height="125%">
+              <feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#1a3a22" flood-opacity="0.16" />
+            </filter>
+
+            <!-- Ký hiệu tái sử dụng: BÀN bát giác độc lập -->
+            <g id="polygon-table-icon">
+              <polygon points="44,8 68,8 84,24 84,56 68,72 44,72 28,56 28,24"
+                fill="#6eb878" stroke="#285430" stroke-width="2.2" stroke-linejoin="round" />
+              <polygon points="45,12 67,12 80,25 80,55 67,68 45,68 32,55 32,25"
+                fill="none" stroke="#90d499" stroke-width="1.2" opacity="0.65" />
+            </g>
+
+            <!-- Ký hiệu tái sử dụng: GHẾ tựa oval độc lập -->
+            <g id="polygon-oval-chair-icon">
+              <ellipse cx="14" cy="40" rx="13" ry="18" fill="#18914b" stroke="#1e4628" stroke-width="2" />
+              <path d="M 8 24 C 2 30, 2 50, 8 56" fill="none" stroke="#106b35" stroke-width="2.5" stroke-linecap="round" />
+            </g>
+
+            <!-- Ký hiệu tái sử dụng: GHẾ vuông độc lập -->
+            <g id="polygon-square-chair-icon">
+              <rect x="88" y="29" width="20" height="22" rx="4" fill="#6eb878" stroke="#285430" stroke-width="2" />
+              <path d="M 91 32 Q 98 35 105 32 M 91 48 Q 98 45 105 48"
+                fill="none" stroke="#285430" stroke-width="1.3" stroke-linecap="round" />
+            </g>
+
+            <!-- Ký hiệu tái sử dụng: Ghế không tựa bo góc dùng cho cụm ghế dự bị -->
+            <g id="square-cushion-chair">
+              <rect x="0" y="0" width="24" height="24" rx="5" fill="#6eb878" stroke="#234d2b" stroke-width="2.2" />
+              <path d="M 4 4 Q 12 8.5 20 4" fill="none" stroke="#234d2b" stroke-width="1.7" stroke-linecap="round" />
+              <path d="M 4 20 Q 12 15.5 20 20" fill="none" stroke="#234d2b" stroke-width="1.7" stroke-linecap="round" />
+            </g>
+
+            <!-- Ký hiệu tái sử dụng: Icon chồng 5 ghế vuông bo góc xếp chồng khít/đè lớp lên nhau (1 icon gộp duy nhất) -->
+            <g id="stacked-chairs-icon">
+              <!-- Tầng 1 (dưới cùng - tối màu nhẹ tạo chiều sâu) -->
+              <g transform="translate(0, 14)">
+                <rect x="0" y="0" width="28" height="26" rx="5.5" fill="#4f9458" stroke="#1e4225" stroke-width="2" />
+              </g>
+              <!-- Tầng 2 -->
+              <g transform="translate(0, 10.5)">
+                <rect x="0" y="0" width="28" height="26" rx="5.5" fill="#59a363" stroke="#1e4225" stroke-width="2" />
+              </g>
+              <!-- Tầng 3 -->
+              <g transform="translate(0, 7)">
+                <rect x="0" y="0" width="28" height="26" rx="5.5" fill="#63b06d" stroke="#214829" stroke-width="2" />
+              </g>
+              <!-- Tầng 4 -->
+              <g transform="translate(0, 3.5)">
+                <rect x="0" y="0" width="28" height="26" rx="5.5" fill="#6cb876" stroke="#234d2b" stroke-width="2" />
+              </g>
+              <!-- Tầng 5 (trên cùng - đầy đủ chi tiết mặt ghế & bóng sáng) -->
+              <g transform="translate(0, 0)">
+                <rect x="0" y="0" width="28" height="26" rx="5.5" fill="#76c280" stroke="#234d2b" stroke-width="2.2" />
+                <path d="M 4.5 4.5 Q 14 9.5 23.5 4.5" fill="none" stroke="#234d2b" stroke-width="1.8" stroke-linecap="round" />
+                <path d="M 4.5 21.5 Q 14 16.5 23.5 21.5" fill="none" stroke="#234d2b" stroke-width="1.8" stroke-linecap="round" />
+              </g>
+            </g>
+
+            <!-- Ký hiệu tái sử dụng: Kiện hàng 3D Isometric có nắp dán băng keo -->
+            <g id="cargo-box-3d">
+              <!-- Mặt trên -->
+              <polygon points="36,4 68,18 36,32 4,18" fill="#82c98b" stroke="#234d2b" stroke-width="2" stroke-linejoin="round" />
+              <!-- Mặt trái -->
+              <polygon points="4,18 36,32 36,64 4,50" fill="#6bb475" stroke="#234d2b" stroke-width="2" stroke-linejoin="round" />
+              <!-- Mặt phải -->
+              <polygon points="36,32 68,18 68,50 36,64" fill="#52995c" stroke="#234d2b" stroke-width="2" stroke-linejoin="round" />
+              <!-- Băng keo dán nắp trên & rủ xuống mặt trái -->
+              <polygon points="22,11 50,25 44,28 16,14" fill="#d9eadc" opacity="0.85" />
+              <polygon points="16,23 24,27 24,38 16,34" fill="#d9eadc" stroke="#234d2b" stroke-width="1.2" />
+            </g>
+
+            <!-- Ký hiệu tái sử dụng: Icon Ghế Sofa / Kệ màu nâu chuẩn hóa tỷ lệ -->
+            <g id="brown-sofa-icon">
+              <!-- Tựa lưng -->
+              <rect x="6" y="3" width="28" height="13" rx="4" fill="#8c6244" stroke="#3b2618" stroke-width="1.8" />
+              <!-- Đệm ngồi -->
+              <rect x="5" y="13" width="30" height="10" rx="3" fill="#a17352" stroke="#3b2618" stroke-width="1.8" />
+              <!-- Tay vịn trái & phải -->
+              <rect x="1" y="10" width="6" height="14" rx="2.5" fill="#7a5338" stroke="#3b2618" stroke-width="1.8" />
+              <rect x="33" y="10" width="6" height="14" rx="2.5" fill="#7a5338" stroke="#3b2618" stroke-width="1.8" />
+              <!-- Chân kệ -->
+              <rect x="6" y="23" width="3.5" height="4" rx="1" fill="#3b2618" />
+              <rect x="30.5" y="23" width="3.5" height="4" rx="1" fill="#3b2618" />
+            </g>
+
+            <!-- Ký hiệu tái sử dụng: Icon Máy quay phim Camera chuẩn hóa -->
+            <g id="camera-video-icon">
+              <!-- Thân máy quay -->
+              <rect x="4" y="8" width="30" height="20" rx="4.5" fill="#357a44" stroke="#1b4725" stroke-width="2" />
+              <!-- Chi tiết ống kính nhỏ trên thân -->
+              <circle cx="13" cy="18" r="3.5" fill="#59a868" stroke="#1b4725" stroke-width="1.5" />
+              <!-- Loa ống kính bên phải -->
+              <polygon points="34,13 46,7 46,29 34,23" fill="#357a44" stroke="#1b4725" stroke-width="2" stroke-linejoin="round" />
+            </g>
+
+            <!-- Ký hiệu tái sử dụng: Icon Hộp thiết bị / Ổ cắm dưới chân mỗi bàn -->
+            <g id="desk-outlet-icon">
+              <rect x="0" y="0" width="42" height="18" rx="3.5" fill="#85c78e" stroke="#26522e" stroke-width="1.6" />
+              <circle cx="10" cy="9" r="2" fill="#26522e" />
+              <circle cx="32" cy="9" r="2" fill="#26522e" />
+              <line x1="12" y1="18" x2="12" y2="23" stroke="#26522e" stroke-width="2" stroke-linecap="round" />
+              <line x1="30" y1="18" x2="30" y2="23" stroke="#26522e" stroke-width="2" stroke-linecap="round" />
+            </g>
+
+            <!-- Ký hiệu tái sử dụng: Icon Cờ lê & Búa bắt chéo (Bảo trì) -->
+            <g id="maintenance-tools-icon">
+              <!-- Vòng tròn nền mờ bảo vệ -->
+              <circle cx="24" cy="24" r="22" fill="#ffffff" fill-opacity="0.22" />
+              <!-- Cán búa (chéo từ dưới trái lên trên phải) -->
+              <path d="M 11 37 L 35 13" stroke="#475569" stroke-width="4.5" stroke-linecap="round" />
+              <path d="M 11 37 L 35 13" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" />
+              <!-- Đầu búa -->
+              <path d="M 29 9 L 39 19 L 35 23 L 25 13 Z" fill="#64748b" stroke="#1e293b" stroke-width="1.8" stroke-linejoin="round" />
+              <!-- Cờ lê (chéo từ trên trái xuống dưới phải) -->
+              <path d="M 14 14 L 36 36" stroke="#334155" stroke-width="5.5" stroke-linecap="round" />
+              <path d="M 14 14 L 36 36" stroke="#cbd5e1" stroke-width="2.8" stroke-linecap="round" />
+              <!-- Đầu ngàm cờ lê trên trái -->
+              <circle cx="13" cy="13" r="6.5" fill="#94a3b8" stroke="#1e293b" stroke-width="1.8" />
+              <polygon points="8,8 14,11 11,14" fill="#6eb878" />
+              <!-- Đầu ngàm cờ lê dưới phải -->
+              <circle cx="37" cy="37" r="5.5" fill="#94a3b8" stroke="#1e293b" stroke-width="1.8" />
+              <circle cx="37" cy="37" r="2" fill="#1e293b" />
+            </g>
+          </defs>
+
+          <!-- NỀN TRẮNG SẠCH CỦA PHÒNG -->
+          <rect x="0" y="0" width="1600" height="900" fill="#ffffff" />
+
+          <!-- Lưới tọa độ siêu mờ tạo cảm giác bản vẽ kỹ thuật cao cấp -->
+          <g stroke="#f1f5f9" stroke-width="1">
+            <line x1="340" y1="0" x2="340" y2="900" />
+            <line x1="680" y1="0" x2="680" y2="900" />
+            <line x1="1020" y1="0" x2="1020" y2="900" />
+            <line x1="1360" y1="0" x2="1360" y2="900" />
+            <line x1="0" y1="135" x2="1600" y2="135" />
+            <line x1="0" y1="450" x2="1600" y2="450" />
+            <line x1="0" y1="765" x2="1600" y2="765" />
+          </g>
+          <!-- Không đặt chú thích cố định dưới cụm; tên chỉ hiện khi rê chuột qua icon. -->
+
+          <!-- ===================================================================== -->
+          <!-- 1. DẢI BÊN TRÁI (SÁT TƯỜNG TRÁI)                                       -->
+          <!-- ===================================================================== -->
+          <g id="left-zone">
+            <!-- Bảng mica trắng: Khung chữ C dọc màu xanh lá cây đậm uốn cong hai đầu -->
+            <g class="interactive-item" data-id="bang-mica">
+              <!-- Viền phát sáng nhẹ bên ngoài -->
+              <path d="M 318 22 L 72 22 C 42 22, 26 38, 26 68 L 26 832 C 26 862, 42 878, 72 878 L 318 878 L 318 860 L 82 860 C 66 860, 58 852, 58 836 L 58 64 C 58 48, 66 40, 82 40 L 318 40 Z"
+                fill="#88d8a8" opacity="0.45" transform="translate(-4, 0)" />
+              <!-- Khung chính Bảng mica trắng -->
+              <path d="M 316 24 L 74 24 C 46 24, 30 40, 30 68 L 30 832 C 30 860, 46 876, 74 876 L 316 876 L 316 858 L 84 858 C 68 858, 60 850, 60 834 L 60 66 C 60 50, 68 42, 84 42 L 316 42 Z"
+                fill="url(#micaGrad)" stroke="#117a3e" stroke-width="1.5" />
+
+              <!-- Chữ "Bảng mica trắng" xếp dọc từng ký tự màu trắng rõ nét -->
+              <g fill="#ffffff" font-size="16" font-weight="700" text-anchor="middle">
+                <text x="45" y="265">B</text>
+                <text x="45" y="290">ả</text>
+                <text x="45" y="315">n</text>
+                <text x="45" y="340">g</text>
+
+                <text x="45" y="382">m</text>
+                <text x="45" y="407">i</text>
+                <text x="45" y="432">c</text>
+                <text x="45" y="457">a</text>
+
+                <text x="45" y="499">t</text>
+                <text x="45" y="524">r</text>
+                <text x="45" y="549">ắ</text>
+                <text x="45" y="574">n</text>
+                <text x="45" y="599">g</text>
+              </g>
+            </g>
+
+            <!-- Ba hộp vật tư độc lập: mỗi hộp có định danh và thông tin riêng -->
+            <g class="interactive-item" data-id="kien-hang-1" filter="url(#softShadow)">
+              <use href="#cargo-box-3d" x="80" y="64" />
+            </g>
+            <g class="interactive-item" data-id="kien-hang-2" filter="url(#softShadow)">
+              <use href="#cargo-box-3d" x="80" y="136" />
+            </g>
+            <g class="interactive-item" data-id="kien-hang-3" filter="url(#softShadow)">
+              <use href="#cargo-box-3d" x="80" y="208" />
+            </g>
+
+            <!-- Vị trí 1: bàn và hai ghế là các đối tượng riêng -->
+            <g class="interactive-item" filter="url(#softShadow)" data-id="ban-da-giac-1" transform="translate(172, 102)">
+              <use href="#polygon-table-icon" />
+            </g>
+            <g class="interactive-item" filter="url(#softShadow)" data-id="ghe-oval-da-giac-1" transform="translate(172, 102)">
+              <use href="#polygon-oval-chair-icon" />
+            </g>
+            <g class="interactive-item" filter="url(#softShadow)" data-id="ghe-vuong-da-giac-1" transform="translate(172, 102)">
+              <use href="#polygon-square-chair-icon" />
+            </g>
+            <!-- Vị trí 2: bàn và hai ghế là các đối tượng riêng -->
+            <g class="interactive-item" filter="url(#softShadow)" data-id="ban-da-giac-2" transform="translate(172, 192)">
+              <use href="#polygon-table-icon" />
+            </g>
+            <g class="interactive-item" filter="url(#softShadow)" data-id="ghe-oval-da-giac-2" transform="translate(172, 192)">
+              <use href="#polygon-oval-chair-icon" />
+            </g>
+            <g class="interactive-item" filter="url(#softShadow)" data-id="ghe-vuong-da-giac-2" transform="translate(172, 192)">
+              <use href="#polygon-square-chair-icon" />
+            </g>
+
+            <!-- Cụm đại diện 20 hộp: 5 chồng, mỗi chồng 4 hộp chồng lên nhau. -->
+            <g class="interactive-item storage-box-stack" data-id="storage-box-stack" tabindex="0" role="button" aria-label="Cụm hộp lưu trữ" title="Cụm hộp lưu trữ" transform="translate(86, 304) scale(0.68)">
+              <title>Cụm hộp lưu trữ</title>
+              <g class="storage-box-cell" data-id="hop-luu-tru-01" transform="translate(0, 10.5)">
+                <rect x="0" y="0" width="44" height="28" rx="4.5" fill="#70b97a" stroke="#24522d" stroke-width="2" />
+                <rect x="6" y="5" width="32" height="18" rx="2.5" fill="#bfe3c4" stroke="#8ec796" stroke-width="1" />
+              </g>
+              <g class="storage-box-cell" data-id="hop-luu-tru-02" transform="translate(3.5, 7)">
+                <rect x="0" y="0" width="44" height="28" rx="4.5" fill="#70b97a" stroke="#24522d" stroke-width="2" />
+                <rect x="6" y="5" width="32" height="18" rx="2.5" fill="#bfe3c4" stroke="#8ec796" stroke-width="1" />
+              </g>
+              <g class="storage-box-cell" data-id="hop-luu-tru-03" transform="translate(7, 3.5)">
+                <rect x="0" y="0" width="44" height="28" rx="4.5" fill="#70b97a" stroke="#24522d" stroke-width="2" />
+                <rect x="6" y="5" width="32" height="18" rx="2.5" fill="#bfe3c4" stroke="#8ec796" stroke-width="1" />
+              </g>
+              <g class="storage-box-cell" data-id="hop-luu-tru-04" transform="translate(10.5, 0)">
+                <rect x="0" y="0" width="44" height="28" rx="4.5" fill="#70b97a" stroke="#24522d" stroke-width="2" />
+                <rect x="6" y="5" width="32" height="18" rx="2.5" fill="#bfe3c4" stroke="#8ec796" stroke-width="1" />
+              </g>
+              <g class="storage-box-cell" data-id="hop-luu-tru-05" transform="translate(0, 52.5)">
+                <rect x="0" y="0" width="44" height="28" rx="4.5" fill="#70b97a" stroke="#24522d" stroke-width="2" />
+                <rect x="6" y="5" width="32" height="18" rx="2.5" fill="#bfe3c4" stroke="#8ec796" stroke-width="1" />
+              </g>
+              <g class="storage-box-cell" data-id="hop-luu-tru-06" transform="translate(3.5, 49)">
+                <rect x="0" y="0" width="44" height="28" rx="4.5" fill="#70b97a" stroke="#24522d" stroke-width="2" />
+                <rect x="6" y="5" width="32" height="18" rx="2.5" fill="#bfe3c4" stroke="#8ec796" stroke-width="1" />
+              </g>
+              <g class="storage-box-cell" data-id="hop-luu-tru-07" transform="translate(7, 45.5)">
+                <rect x="0" y="0" width="44" height="28" rx="4.5" fill="#70b97a" stroke="#24522d" stroke-width="2" />
+                <rect x="6" y="5" width="32" height="18" rx="2.5" fill="#bfe3c4" stroke="#8ec796" stroke-width="1" />
+              </g>
+              <g class="storage-box-cell" data-id="hop-luu-tru-08" transform="translate(10.5, 42)">
+                <rect x="0" y="0" width="44" height="28" rx="4.5" fill="#70b97a" stroke="#24522d" stroke-width="2" />
+                <rect x="6" y="5" width="32" height="18" rx="2.5" fill="#bfe3c4" stroke="#8ec796" stroke-width="1" />
+              </g>
+              <g class="storage-box-cell" data-id="hop-luu-tru-09" transform="translate(0, 94.5)">
+                <rect x="0" y="0" width="44" height="28" rx="4.5" fill="#70b97a" stroke="#24522d" stroke-width="2" />
+                <rect x="6" y="5" width="32" height="18" rx="2.5" fill="#bfe3c4" stroke="#8ec796" stroke-width="1" />
+              </g>
+              <g class="storage-box-cell" data-id="hop-luu-tru-10" transform="translate(3.5, 91)">
+                <rect x="0" y="0" width="44" height="28" rx="4.5" fill="#70b97a" stroke="#24522d" stroke-width="2" />
+                <rect x="6" y="5" width="32" height="18" rx="2.5" fill="#bfe3c4" stroke="#8ec796" stroke-width="1" />
+              </g>
+              <g class="storage-box-cell" data-id="hop-luu-tru-11" transform="translate(7, 87.5)">
+                <rect x="0" y="0" width="44" height="28" rx="4.5" fill="#70b97a" stroke="#24522d" stroke-width="2" />
+                <rect x="6" y="5" width="32" height="18" rx="2.5" fill="#bfe3c4" stroke="#8ec796" stroke-width="1" />
+              </g>
+              <g class="storage-box-cell" data-id="hop-luu-tru-12" transform="translate(10.5, 84)">
+                <rect x="0" y="0" width="44" height="28" rx="4.5" fill="#70b97a" stroke="#24522d" stroke-width="2" />
+                <rect x="6" y="5" width="32" height="18" rx="2.5" fill="#bfe3c4" stroke="#8ec796" stroke-width="1" />
+              </g>
+              <g class="storage-box-cell" data-id="hop-luu-tru-13" transform="translate(0, 136.5)">
+                <rect x="0" y="0" width="44" height="28" rx="4.5" fill="#70b97a" stroke="#24522d" stroke-width="2" />
+                <rect x="6" y="5" width="32" height="18" rx="2.5" fill="#bfe3c4" stroke="#8ec796" stroke-width="1" />
+              </g>
+              <g class="storage-box-cell" data-id="hop-luu-tru-14" transform="translate(3.5, 133)">
+                <rect x="0" y="0" width="44" height="28" rx="4.5" fill="#70b97a" stroke="#24522d" stroke-width="2" />
+                <rect x="6" y="5" width="32" height="18" rx="2.5" fill="#bfe3c4" stroke="#8ec796" stroke-width="1" />
+              </g>
+              <g class="storage-box-cell" data-id="hop-luu-tru-15" transform="translate(7, 129.5)">
+                <rect x="0" y="0" width="44" height="28" rx="4.5" fill="#70b97a" stroke="#24522d" stroke-width="2" />
+                <rect x="6" y="5" width="32" height="18" rx="2.5" fill="#bfe3c4" stroke="#8ec796" stroke-width="1" />
+              </g>
+              <g class="storage-box-cell" data-id="hop-luu-tru-16" transform="translate(10.5, 126)">
+                <rect x="0" y="0" width="44" height="28" rx="4.5" fill="#70b97a" stroke="#24522d" stroke-width="2" />
+                <rect x="6" y="5" width="32" height="18" rx="2.5" fill="#bfe3c4" stroke="#8ec796" stroke-width="1" />
+              </g>
+              <g class="storage-box-cell" data-id="hop-luu-tru-17" transform="translate(0, 178.5)">
+                <rect x="0" y="0" width="44" height="28" rx="4.5" fill="#70b97a" stroke="#24522d" stroke-width="2" />
+                <rect x="6" y="5" width="32" height="18" rx="2.5" fill="#bfe3c4" stroke="#8ec796" stroke-width="1" />
+              </g>
+              <g class="storage-box-cell" data-id="hop-luu-tru-18" transform="translate(3.5, 175)">
+                <rect x="0" y="0" width="44" height="28" rx="4.5" fill="#70b97a" stroke="#24522d" stroke-width="2" />
+                <rect x="6" y="5" width="32" height="18" rx="2.5" fill="#bfe3c4" stroke="#8ec796" stroke-width="1" />
+              </g>
+              <g class="storage-box-cell" data-id="hop-luu-tru-19" transform="translate(7, 171.5)">
+                <rect x="0" y="0" width="44" height="28" rx="4.5" fill="#70b97a" stroke="#24522d" stroke-width="2" />
+                <rect x="6" y="5" width="32" height="18" rx="2.5" fill="#bfe3c4" stroke="#8ec796" stroke-width="1" />
+              </g>
+              <g class="storage-box-cell" data-id="hop-luu-tru-20" transform="translate(10.5, 168)">
+                <rect x="0" y="0" width="44" height="28" rx="4.5" fill="#70b97a" stroke="#24522d" stroke-width="2" />
+                <rect x="6" y="5" width="32" height="18" rx="2.5" fill="#bfe3c4" stroke="#8ec796" stroke-width="1" />
+              </g>
+            </g>
+
+            <!-- Vị trí 3: bàn và hai ghế là các đối tượng riêng -->
+            <g class="interactive-item" filter="url(#softShadow)" data-id="ban-da-giac-3" transform="translate(172, 536)">
+              <use href="#polygon-table-icon" />
+            </g>
+            <g class="interactive-item" filter="url(#softShadow)" data-id="ghe-oval-da-giac-3" transform="translate(172, 536)">
+              <use href="#polygon-oval-chair-icon" />
+            </g>
+            <g class="interactive-item" filter="url(#softShadow)" data-id="ghe-vuong-da-giac-3" transform="translate(172, 536)">
+              <use href="#polygon-square-chair-icon" />
+            </g>
+            <!-- Vị trí 4: bàn và hai ghế là các đối tượng riêng -->
+            <g class="interactive-item" filter="url(#softShadow)" data-id="ban-da-giac-4" transform="translate(172, 626)">
+              <use href="#polygon-table-icon" />
+            </g>
+            <g class="interactive-item" filter="url(#softShadow)" data-id="ghe-oval-da-giac-4" transform="translate(172, 626)">
+              <use href="#polygon-oval-chair-icon" />
+            </g>
+            <g class="interactive-item" filter="url(#softShadow)" data-id="ghe-vuong-da-giac-4" transform="translate(172, 626)">
+              <use href="#polygon-square-chair-icon" />
+            </g>
+            <!-- Vị trí 5: bàn và hai ghế là các đối tượng riêng -->
+            <g class="interactive-item" filter="url(#softShadow)" data-id="ban-da-giac-5" transform="translate(172, 716)">
+              <use href="#polygon-table-icon" />
+            </g>
+            <g class="interactive-item" filter="url(#softShadow)" data-id="ghe-oval-da-giac-5" transform="translate(172, 716)">
+              <use href="#polygon-oval-chair-icon" />
+            </g>
+            <g class="interactive-item" filter="url(#softShadow)" data-id="ghe-vuong-da-giac-5" transform="translate(172, 716)">
+              <use href="#polygon-square-chair-icon" />
+            </g>
+
+            <!-- Icon cụm ghế dự bị gồm 5 ghế không tựa xếp chồng gộp thành 1 khối ở góc dưới bên trái (sát mép khung Bảng mica trắng) -->
+            <g class="interactive-item" data-id="chong-ghe-vuong" transform="translate(80, 804)" filter="url(#softShadow)">
+              <use href="#stacked-chairs-icon" x="0" y="0" />
+            </g>
+          </g>
+
+          <!-- ===================================================================== -->
+          <!-- 2. DẢI PHÍA TRÊN (4 KỆ TRƯNG BÀY + CAMERA 1)                          -->
+          <!-- ===================================================================== -->
+          <g id="top-zone">
+            <!-- KỆ TRƯNG BÀY 4 -->
+            <g class="interactive-item" data-id="ke-4" transform="translate(345, 28)" filter="url(#softShadow)">
+              <rect x="0" y="0" width="265" height="62" rx="31" fill="url(#pillBtnGrad)" stroke="#285430" stroke-width="2.2" />
+              <use href="#brown-sofa-icon" x="22" y="17" />
+              <text x="154" y="37" fill="#17381e" font-size="18.5" font-weight="700" text-anchor="middle" letter-spacing="0.3">KỆ TRƯNG BÀY 4</text>
+            </g>
+
+            <!-- KỆ TRƯNG BÀY 3 -->
+            <g class="interactive-item" data-id="ke-3" transform="translate(626, 28)" filter="url(#softShadow)">
+              <rect x="0" y="0" width="265" height="62" rx="31" fill="url(#pillBtnGrad)" stroke="#285430" stroke-width="2.2" />
+              <use href="#brown-sofa-icon" x="22" y="17" />
+              <text x="154" y="37" fill="#17381e" font-size="18.5" font-weight="700" text-anchor="middle" letter-spacing="0.3">KỆ TRƯNG BÀY 3</text>
+            </g>
+
+            <!-- KỆ TRƯNG BÀY 2 -->
+            <g class="interactive-item" data-id="ke-2" transform="translate(907, 28)" filter="url(#softShadow)">
+              <rect x="0" y="0" width="265" height="62" rx="31" fill="url(#pillBtnGrad)" stroke="#285430" stroke-width="2.2" />
+              <use href="#brown-sofa-icon" x="22" y="17" />
+              <text x="154" y="37" fill="#17381e" font-size="18.5" font-weight="700" text-anchor="middle" letter-spacing="0.3">KỆ TRƯNG BÀY 2</text>
+            </g>
+
+            <!-- KỆ TRƯNG BÀY 1 -->
+            <g class="interactive-item" data-id="ke-1" transform="translate(1188, 28)" filter="url(#softShadow)">
+              <rect x="0" y="0" width="265" height="62" rx="31" fill="url(#pillBtnGrad)" stroke="#285430" stroke-width="2.2" />
+              <use href="#brown-sofa-icon" x="22" y="17" />
+              <text x="154" y="37" fill="#17381e" font-size="18.5" font-weight="700" text-anchor="middle" letter-spacing="0.3">KỆ TRƯNG BÀY 1</text>
+            </g>
+
+            <!-- CAMERA 1 (Góc trên phải - Kích thước chuẩn hóa đồng bộ CAMERA 2) -->
+            <g class="interactive-item" data-id="camera-1" transform="translate(1474, 24)" filter="url(#softShadow)">
+              <rect x="0" y="0" width="104" height="84" rx="16" fill="url(#pillBtnGrad)" stroke="#285430" stroke-width="2.2" />
+              <use href="#camera-video-icon" x="27" y="12" />
+              <text x="52" y="68" fill="#17381e" font-size="13.5" font-weight="800" text-anchor="middle" letter-spacing="0.4">CAMERA 1</text>
+            </g>
+          </g>
+
+          <!-- ===================================================================== -->
+          <!-- 3. KHU VỰC TRUNG TÂM (6 BÀN TRƯNG BÀY + BÀN TRÒN)                     -->
+          <!-- ===================================================================== -->
+          <g id="center-zone">
+            <!-- BÀN TRƯNG BÀY 5 (Trên cùng cụm trái - Mặc định đang bảo trì) -->
+            <g id="desk-ban-5" class="interactive-item" data-id="ban-5" transform="translate(508, 134)" filter="url(#softShadow)">
+              <rect class="desk-outer" x="0" y="0" width="142" height="270" rx="22" fill="url(#tableMaintGrad)" stroke="#285430" stroke-width="2.5" />
+              <rect class="desk-inner" x="7" y="7" width="128" height="256" rx="16" fill="none" stroke="#31663b" stroke-width="1.6" />
+              <!-- Chữ xoay dọc -90 độ -->
+              <text x="68" y="132" fill="#13331a" font-size="17" font-weight="800" text-anchor="middle" transform="rotate(-90, 68, 132)" letter-spacing="0.5">BÀN TRƯNG BÀY 5</text>
+              <!-- Icon ổ cắm/thiết bị cạnh dưới -->
+              <use href="#desk-outlet-icon" x="50" y="232" />
+            </g>
+
+            <!-- BÀN TRƯNG BÀY 6 (Hàng dưới bên trái) -->
+            <g id="desk-ban-6" class="interactive-item" data-id="ban-6" transform="translate(414, 466)" filter="url(#softShadow)">
+              <rect class="desk-outer" x="0" y="0" width="142" height="270" rx="22" fill="url(#tableGrad)" stroke="#285430" stroke-width="2.5" />
+              <rect class="desk-inner" x="7" y="7" width="128" height="256" rx="16" fill="none" stroke="#31663b" stroke-width="1.6" />
+              <text x="71" y="132" fill="#13331a" font-size="17" font-weight="800" text-anchor="middle" transform="rotate(-90, 71, 132)" letter-spacing="0.5">BÀN TRƯNG BÀY 6</text>
+              <use href="#desk-outlet-icon" x="50" y="232" />
+              <g class="maint-icon-group maint-badge hidden" transform="translate(82, 108)">
+                <use href="#maintenance-tools-icon" x="0" y="0" />
+              </g>
+            </g>
+
+            <!-- BÀN TRƯNG BÀY 4 (Hàng dưới bên phải của cụm trái) -->
+            <g id="desk-ban-4" class="interactive-item" data-id="ban-4" transform="translate(676, 466)" filter="url(#softShadow)">
+              <rect class="desk-outer" x="0" y="0" width="142" height="270" rx="22" fill="url(#tableGrad)" stroke="#285430" stroke-width="2.5" />
+              <rect class="desk-inner" x="7" y="7" width="128" height="256" rx="16" fill="none" stroke="#31663b" stroke-width="1.6" />
+              <text x="71" y="132" fill="#13331a" font-size="17" font-weight="800" text-anchor="middle" transform="rotate(-90, 71, 132)" letter-spacing="0.5">BÀN TRƯNG BÀY 4</text>
+              <use href="#desk-outlet-icon" x="50" y="232" />
+              <g class="maint-icon-group maint-badge hidden" transform="translate(82, 108)">
+                <use href="#maintenance-tools-icon" x="0" y="0" />
+              </g>
+            </g>
+
+            <!-- BÀN TRÒN (Hàng dưới cùng giữa Bàn 6 và Bàn 4) -->
+            <g class="interactive-item" data-id="ban-tron" transform="translate(616, 808)" filter="url(#softShadow)">
+              <circle cx="0" cy="0" r="68" fill="#6eb878" stroke="#285430" stroke-width="2.6" />
+              <!-- Hiệu ứng bóng sáng phía trên -->
+              <ellipse cx="-8" cy="-34" rx="34" ry="13" fill="#9be0a4" opacity="0.55" transform="rotate(-14, -8, -34)" />
+              <text x="0" y="6" fill="#13331a" font-size="17" font-weight="800" text-anchor="middle" letter-spacing="0.4">BÀN TRÒN</text>
+            </g>
+
+            <!-- BÀN TRƯNG BÀY 3 (Cột giữa bên phải - tầng trên) -->
+            <g id="desk-ban-3" class="interactive-item" data-id="ban-3" transform="translate(894, 152)" filter="url(#softShadow)">
+              <rect class="desk-outer" x="0" y="0" width="146" height="270" rx="22" fill="url(#tableGrad)" stroke="#285430" stroke-width="2.5" />
+              <rect class="desk-inner" x="7" y="7" width="132" height="256" rx="16" fill="none" stroke="#31663b" stroke-width="1.6" />
+              <text x="73" y="132" fill="#13331a" font-size="17" font-weight="800" text-anchor="middle" transform="rotate(-90, 73, 132)" letter-spacing="0.5">BÀN TRƯNG BÀY 3</text>
+              <use href="#desk-outlet-icon" x="52" y="232" />
+              <g class="maint-icon-group maint-badge hidden" transform="translate(84, 108)">
+                <use href="#maintenance-tools-icon" x="0" y="0" />
+              </g>
+            </g>
+
+            <!-- BÀN TRƯNG BÀY 2 (Cột giữa bên phải - tầng dưới lệch phải) -->
+            <g id="desk-ban-2" class="interactive-item" data-id="ban-2" transform="translate(1004, 474)" filter="url(#softShadow)">
+              <rect class="desk-outer" x="0" y="0" width="146" height="270" rx="22" fill="url(#tableGrad)" stroke="#285430" stroke-width="2.5" />
+              <rect class="desk-inner" x="7" y="7" width="132" height="256" rx="16" fill="none" stroke="#31663b" stroke-width="1.6" />
+              <text x="73" y="132" fill="#13331a" font-size="17" font-weight="800" text-anchor="middle" transform="rotate(-90, 73, 132)" letter-spacing="0.5">BÀN TRƯNG BÀY 2</text>
+              <use href="#desk-outlet-icon" x="52" y="232" />
+              <g class="maint-icon-group maint-badge hidden" transform="translate(84, 108)">
+                <use href="#maintenance-tools-icon" x="0" y="0" />
+              </g>
+            </g>
+
+            <!-- BÀN TRƯNG BÀY 1 (Tách biệt bên phải, ngay dưới Màn hình TV) -->
+            <g id="desk-ban-1" class="interactive-item" data-id="ban-1" transform="translate(1236, 268)" filter="url(#softShadow)">
+              <rect class="desk-outer" x="0" y="0" width="146" height="286" rx="22" fill="url(#tableGrad)" stroke="#285430" stroke-width="2.5" />
+              <rect class="desk-inner" x="7" y="7" width="132" height="272" rx="16" fill="none" stroke="#31663b" stroke-width="1.6" />
+              <text x="73" y="138" fill="#13331a" font-size="17.5" font-weight="800" text-anchor="middle" transform="rotate(-90, 73, 138)" letter-spacing="0.5">BÀN TRƯNG BÀY 1</text>
+              <use href="#desk-outlet-icon" x="52" y="246" />
+              <g class="maint-icon-group maint-badge hidden" transform="translate(84, 114)">
+                <use href="#maintenance-tools-icon" x="0" y="0" />
+              </g>
+            </g>
+          </g>
+
+          <!-- ===================================================================== -->
+          <!-- 4. DẢI BÊN PHẢI & GÓC DƯỚI CÙNG                                       -->
+          <!-- ===================================================================== -->
+          <g id="right-bottom-zone">
+            <!-- Màn hình TV (Phía trên Bàn trưng bày 1) -->
+            <g class="interactive-item neon-box" data-id="man-hinh-tv" transform="translate(1236, 146)">
+              <rect x="0" y="0" width="146" height="84" rx="6" fill="url(#neonScreenGrad)" stroke="#19a350" stroke-width="2.5" />
+              <rect x="4" y="4" width="138" height="76" rx="4" fill="none" stroke="#34eb77" stroke-width="1" opacity="0.6" />
+              <text x="73" y="47" fill="#3dff88" font-size="14.5" font-weight="700" text-anchor="middle" letter-spacing="0.3">Màn hình TV</text>
+            </g>
+
+            <!-- Bảng AI-Robotics Club (Sát mép phải) -->
+            <g class="interactive-item neon-box" data-id="bang-ai-robotics" transform="translate(1480, 250)">
+              <rect x="0" y="0" width="96" height="330" rx="8" fill="url(#neonScreenGrad)" stroke="#19a350" stroke-width="2.5" />
+              <rect x="4" y="4" width="88" height="322" rx="5" fill="none" stroke="#34eb77" stroke-width="1" opacity="0.65" />
+
+              <!-- Icon đầu robot cười màu xanh neon ở phía trên -->
+              <g transform="translate(22, 26)" stroke="#3dff88" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <!-- Ăng-ten trên đỉnh -->
+                <path d="M 19 8 C 19 2, 33 2, 33 8" />
+                <!-- Tai robot trái & phải -->
+                <rect x="2" y="22" width="5" height="14" rx="2.5" fill="#0b3b1e" />
+                <rect x="45" y="22" width="5" height="14" rx="2.5" fill="#0b3b1e" />
+                <!-- Khung đầu robot -->
+                <rect x="7" y="9" width="38" height="38" rx="14" fill="#082e17" />
+                <!-- Đôi mắt neon -->
+                <line x1="18" y1="22" x2="18" y2="27" stroke-width="3" />
+                <line x1="34" y1="22" x2="34" y2="27" stroke-width="3" />
+                <!-- Miệng cười neon -->
+                <path d="M 18 35 Q 26 42 34 35" stroke-width="2.5" />
+              </g>
+
+              <!-- Dòng chữ xoay dọc "AI-Robotics Club" -->
+              <text x="53" y="205" fill="#3dff88" font-size="18.5" font-weight="700" text-anchor="middle" transform="rotate(-90, 53, 205)" letter-spacing="0.8">AI-Robotics Club</text>
+            </g>
+
+            <!-- CỬA RA VÀO & Mũi tên nâu lớn chỉ sang phải -->
+            <g class="interactive-item" data-id="cua-ra-vao" transform="translate(918, 792)">
+              <text x="115" y="45" fill="#5e3a22" font-size="25" font-weight="800" text-anchor="middle" letter-spacing="0.6">CỬA RA VÀO</text>
+              <!-- Mũi tên lớn màu nâu chỉ hướng sang phải -->
+              <polygon points="238,24 306,24 306,8 340,36 306,64 306,48 238,48"
+                fill="#73492c" stroke="#472b18" stroke-width="1.5" stroke-linejoin="round" />
+            </g>
+
+            <!-- Thùng lưu trữ Robot UBTECH Cruzr - CRZ-BOX-001 (tài sản riêng, không thuộc nhóm HLP) -->
+            <g class="interactive-item" data-id="thung-ubtech" transform="translate(1288, 692)" filter="url(#softShadow)">
+              <!-- Tiêu đề phía trên -->
+              <text x="64" y="22" fill="#0f172a" font-size="17" font-weight="800" text-anchor="middle" letter-spacing="0.2">Thùng Cruzr</text>
+
+              <!-- Khối thùng/tủ đứng 3D màu xanh lá -->
+              <g transform="translate(14, 38)">
+                <!-- Nắp vát 3D phía trên -->
+                <polygon points="10,0 90,0 100,14 0,14" fill="#82c98b" stroke="#234d2b" stroke-width="2" stroke-linejoin="round" />
+                <!-- Thân thùng chính -->
+                <rect x="0" y="14" width="100" height="114" rx="10" fill="#68b372" stroke="#234d2b" stroke-width="2.2" />
+                <!-- Khung cửa tủ bên trong -->
+                <rect x="10" y="22" width="80" height="98" rx="6" fill="#46824e" stroke="#234d2b" stroke-width="1.6" />
+                <!-- Hai ô vuông nhỏ mặt trước -->
+                <rect x="22" y="34" width="18" height="14" rx="2.5" fill="#9cd6a4" stroke="#234d2b" stroke-width="1.4" />
+                <rect x="60" y="34" width="18" height="14" rx="2.5" fill="#9cd6a4" stroke="#234d2b" stroke-width="1.4" />
+              </g>
+            </g>
+
+            <!-- CAMERA 2 (Góc dưới phải - Kích thước chuẩn hóa đồng bộ CAMERA 1) -->
+            <g class="interactive-item" data-id="camera-2" transform="translate(1474, 792)" filter="url(#softShadow)">
+              <rect x="0" y="0" width="104" height="84" rx="16" fill="url(#pillBtnGrad)" stroke="#285430" stroke-width="2.2" />
+              <use href="#camera-video-icon" x="27" y="12" />
+              <text x="52" y="68" fill="#17381e" font-size="13.5" font-weight="800" text-anchor="middle" letter-spacing="0.4">CAMERA 2</text>
+            </g>
+          </g>
+        </svg>
+
+      </div>
+    </div>
+
+    <!-- POPOVER / THẺ THÔNG TIN CHI TIẾT KHI CLICK VÀO THIẾT BỊ -->
+    <div id="info-card"
+      class="hidden fixed bottom-5 right-5 z-40 w-[92vw] max-w-sm bg-white/95 backdrop-blur-md rounded-2xl shadow-2xl border border-slate-200 p-4 transition-all duration-200">
+      <div class="flex items-start justify-between gap-2 pb-2.5 border-b border-slate-100">
+        <div>
+          <span id="card-category" class="inline-block text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 mb-1">
+            Khu vực trưng bày
+          </span>
+          <h2 id="card-title" class="text-base font-extrabold text-slate-900 leading-tight">
+            BÀN TRƯNG BÀY 5
+          </h2>
+        </div>
+        <button id="btn-close-card" type="button" aria-label="Đóng"
+          class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-slate-800 flex items-center justify-center transition cursor-pointer">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+            <path d="M18 6 6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="py-3 space-y-2.5 text-sm">
+        <div class="flex items-center justify-between">
+          <span class="text-slate-500 font-medium">Trạng thái:</span>
+          <span id="card-status-badge" class="inline-flex items-center gap-1.5 font-semibold px-2.5 py-0.5 rounded-full text-xs bg-amber-100 text-amber-800">
+            <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+            Đang bảo trì
+          </span>
+        </div>
+        <p id="card-desc" class="text-xs text-slate-600 leading-relaxed bg-slate-50 p-2.5 rounded-xl border border-slate-100">
+          Khu vực bàn trưng bày sản phẩm AI &amp; IoT, tích hợp hộp nguồn điện và cổng kết nối mạng phía cạnh dưới.
+        </p>
+      </div>
+
+      <!-- Nút bật/tắt bảo trì (chỉ hiện đối với 6 Bàn trưng bày) -->
+      <div id="card-actions" class="pt-2 border-t border-slate-100 flex items-center justify-end gap-2">
+        <button id="btn-toggle-maint" type="button"
+          class="w-full py-2 px-3 rounded-xl text-xs font-bold transition cursor-pointer flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" />
+          </svg>
+          <span id="btn-toggle-maint-text">Hoàn tất bảo trì (Kích hoạt bàn)</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- MODAL DANH SÁCH "THIẾT BỊ CÒN LẠI" -->
+    <div id="remaining-modal" class="hidden fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-xs flex items-center justify-center p-4">
+      <div class="bg-white w-full max-w-xl rounded-2xl shadow-2xl border border-slate-200 overflow-hidden animate-[fadeIn_0.18s_ease-out]">
+        <!-- Header Modal -->
+        <div class="px-5 py-3.5 bg-gradient-to-r from-emerald-50 to-slate-50 border-b border-slate-200 flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-lg bg-emerald-600 text-white flex items-center justify-center shadow-2xs">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
+                <polyline points="3.27 6.96 12 12.01 20.73 6.96" />
+                <line x1="12" y1="22.08" x2="12" y2="12" />
+              </svg>
+            </div>
+            <div>
+              <h3 class="text-base font-extrabold text-slate-900">Danh sách thiết bị còn lại</h3>
+              <p class="text-xs text-slate-500">Vật tư &amp; thiết bị dự phòng tại phòng AI-HUB · DNTU</p>
+            </div>
+          </div>
+          <button id="btn-close-remaining" type="button" aria-label="Đóng danh sách"
+            class="w-8 h-8 rounded-lg bg-white hover:bg-slate-200 text-slate-500 hover:text-slate-800 border border-slate-200 flex items-center justify-center transition cursor-pointer">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+              <path d="M18 6 6 18M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Nội dung danh sách -->
+        <div class="p-4 max-h-[65vh] overflow-y-auto divide-y divide-slate-100 text-sm">
+          <div class="py-2.5 flex items-center justify-between gap-3">
+            <div>
+              <p class="font-bold text-slate-800">Bộ Kit phát triển AI &amp; Edge Computing (Jetson Nano / Orin)</p>
+              <p class="text-xs text-slate-500">Lưu trữ tại Kệ trưng bày 3 &amp; Kiện hàng góc Tây Bắc</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 shrink-0">04 bộ</span>
+          </div>
+
+          <div class="py-2.5 flex items-center justify-between gap-3">
+            <div>
+              <p class="font-bold text-slate-800">Cảm biến LiDAR 2D &amp; Camera chiều sâu Intel RealSense</p>
+              <p class="text-xs text-slate-500">Phụ kiện dự phòng cho Robot tự hành &amp; UBTECH Cruzr</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 shrink-0">03 bộ</span>
+          </div>
+
+          <div class="py-2.5 flex items-center justify-between gap-3">
+            <div>
+              <p class="font-bold text-slate-800">Cụm ghế đôn vuông dự phòng xếp chồng</p>
+              <p class="text-xs text-slate-500">Xếp gọn tại góc dưới bên trái sát khung Bảng mica trắng</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 shrink-0">05 ghế</span>
+          </div>
+
+          <div class="py-2.5 flex items-center justify-between gap-3">
+            <div>
+              <p class="font-bold text-slate-800">Ổ cắm điện công nghiệp &amp; Bộ chia mạng Switch 8-Port</p>
+              <p class="text-xs text-slate-500">Dự phòng thay thế cho các Bàn trưng bày 1–6</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 shrink-0">02 bộ</span>
+          </div>
+
+          <div class="py-2.5 flex items-center justify-between gap-3">
+            <div>
+              <p class="font-bold text-slate-800">Bộ sạc &amp; Pin dự phòng Robot UBTECH Cruzr - HLP02</p>
+              <p class="text-xs text-slate-500">Bảo quản bên trong Tủ UBTECH Cruzr góc Đông Nam</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 shrink-0">01 bộ</span>
+          </div>
+
+          <div class="py-2.5 flex items-center justify-between gap-3">
+            <div>
+              <p class="font-bold text-slate-800">Bút lông bảng từ, khăn lau &amp; nam châm bảng mica</p>
+              <p class="text-xs text-slate-500">Phục vụ thuyết trình tại khu vực Bảng mica trắng</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 shrink-0">02 hộp</span>
+          </div>
+        </div>
+
+        <!-- Footer Modal -->
+        <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between">
+          <span class="text-xs text-slate-500">Cập nhật lần cuối: AI-HUB · DNTU</span>
+          <button id="btn-ok-remaining" type="button"
+            class="px-4 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition cursor-pointer">
+            Đóng
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Trang chi tiết Kệ/Bàn trưng bày: mở bên trong iframe sơ đồ AI-HUB -->
+  <section id="shelf-detail-overlay" class="hidden fixed inset-0 z-[80] bg-[#f4f3ef]" aria-label="Chi tiết khu trưng bày">
+    <iframe id="shelf-detail-frame" title="Chi tiết khu trưng bày" src="/AIHUB/ke-trung-bay/ke-trung-bay-1.html"
+      class="w-full h-full border-0 block" loading="lazy"></iframe>
+  </section>
+
+  <script>
+    // Dữ liệu thông tin chi tiết cho từng khu vực/thiết bị trong phòng AI-HUB
+    const defaultRoomData = {
+      'storage-box-stack': {
+        title: 'Cụm hộp lưu trữ',
+        category: 'Khu vực lưu trữ · 20 hộp',
+        isTable: false,
+        maintenance: false,
+        broken: false,
+        desc: 'Cụm gồm 20 hộp lưu trữ AI-HUB (AI-HLT01–AI-HLT20). Di chuột để xem khu vực; nhấp để mở danh sách và chọn từng hộp.'
+      },
+      'ban-1': {
+        title: 'BÀN TRƯNG BÀY 1',
+        category: 'Bàn trưng bày trung tâm',
+        isTable: true,
+        maintenance: false,
+        desc: 'Bàn trưng bày độc lập khu vực phía Đông (ngay dưới Màn hình TV), trang bị sẵn ổ cắm nguồn và kết nối mạng tại cạnh dưới.'
+      },
+      'ban-2': {
+        title: 'BÀN TRƯNG BÀY 2',
+        category: 'Bàn trưng bày trung tâm',
+        isTable: true,
+        maintenance: false,
+        desc: 'Bàn trưng bày tầng dưới thuộc cụm giữa bên phải, thuận tiện cho khách tham quan tiếp cận từ hướng Cửa ra vào.'
+      },
+      'ban-3': {
+        title: 'BÀN TRƯNG BÀY 3',
+        category: 'Bàn trưng bày trung tâm',
+        isTable: true,
+        maintenance: false,
+        desc: 'Bàn trưng bày tầng trên thuộc cụm giữa bên phải, tích hợp hộp nguồn điện âm cạnh dưới.'
+      },
+      'ban-4': {
+        title: 'BÀN TRƯNG BÀY 4',
+        category: 'Bàn trưng bày trung tâm',
+        isTable: true,
+        maintenance: false,
+        desc: 'Bàn trưng bày hàng dưới bên phải của cụm Tây, kết nối trực tiếp với khu vực thảo luận Bàn tròn.'
+      },
+      'ban-5': {
+        title: 'BÀN TRƯNG BÀY 5',
+        category: 'Bàn trưng bày trung tâm',
+        isTable: true,
+        maintenance: false,
+        desc: 'Bàn trưng bày hàng trên của cụm Tây.'
+      },
+      'ban-6': {
+        title: 'BÀN TRƯNG BÀY 6',
+        category: 'Bàn trưng bày trung tâm',
+        isTable: true,
+        maintenance: false,
+        desc: 'Bàn trưng bày hàng dưới bên trái của cụm Tây, nằm cạnh lối đi khu vực bàn nhóm đa giác.'
+      },
+      'ban-tron': {
+        title: 'BÀN TRÒN',
+        category: 'Khu vực thảo luận nhanh',
+        isTable: false,
+        maintenance: false,
+        desc: 'Bàn tròn trao đổi ý tưởng và tư vấn dự án nằm giữa Bàn trưng bày 6 và Bàn trưng bày 4.'
+      },
+      'ke-1': {
+        title: 'KỆ TRƯNG BÀY 1',
+        category: 'Hệ thống kệ sát tường trên',
+        isTable: false,
+        maintenance: false,
+        desc: 'Kệ trưng bày mô hình, tài liệu và giải thưởng công nghệ số 1 (góc Đông Bắc, cạnh Camera 1).'
+      },
+      'ke-2': {
+        title: 'KỆ TRƯNG BÀY 2',
+        category: 'Hệ thống kệ sát tường trên',
+        isTable: false,
+        maintenance: false,
+        desc: 'Kệ trưng bày sản phẩm mẫu và linh kiện phần cứng số 2 dọc tường phía Bắc.'
+      },
+      'ke-3': {
+        title: 'KỆ TRƯNG BÀY 3',
+        category: 'Hệ thống kệ sát tường trên',
+        isTable: false,
+        maintenance: false,
+        desc: 'Kệ trưng bày thiết bị IoT, kit thực hành số 3 dọc tường phía Bắc.'
+      },
+      'ke-4': {
+        title: 'KỆ TRƯNG BÀY 4',
+        category: 'Hệ thống kệ sát tường trên',
+        isTable: false,
+        maintenance: false,
+        desc: 'Kệ trưng bày số 4 (góc Tây Bắc, tiếp giáp khu vực Bảng mica trắng).'
+      },
+      'camera-1': {
+        title: 'CAMERA 1',
+        category: 'Hệ thống giám sát an ninh',
+        isTable: false,
+        maintenance: false,
+        desc: 'Camera góc rộng đặt tại góc trên bên phải, bao quát toàn bộ khu vực kệ trưng bày và các bàn trung tâm.'
+      },
+      'camera-2': {
+        title: 'CAMERA 2',
+        category: 'Hệ thống giám sát an ninh',
+        isTable: false,
+        maintenance: false,
+        desc: 'Camera góc dưới bên phải, giám sát khu vực Cửa ra vào và trạm Robot UBTECH Cruzr.'
+      },
+      'man-hinh-tv': {
+        title: 'Màn hình TV',
+        category: 'Thiết bị trình chiếu',
+        isTable: false,
+        maintenance: false,
+        desc: 'Màn hình hiển thị thông tin, trình chiếu demo sản phẩm AI và điều phối sự kiện tại AI-HUB.'
+      },
+      'bang-ai-robotics': {
+        title: 'Bảng AI-Robotics Club',
+        category: 'Bảng nhận diện câu lạc bộ',
+        isTable: false,
+        maintenance: false,
+        desc: 'Bảng đèn LED nhận diện Câu lạc bộ AI-Robotics DNTU gắn dọc tường phía Đông.'
+      },
+      'thung-ubtech': {
+        title: 'Thùng Cruzr',
+        category: 'Thiết bị Robotics chuyên dụng',
+        isTable: false,
+        maintenance: false,
+        desc: 'Thùng lưu trữ chuyên dụng dành cho Robot UBTECH Cruzr (Mã tài sản CRZ-BOX-001), độc lập với 20 hộp lưu trữ HLP01–HLP20.'
+      },
+      'cua-ra-vao': {
+        title: 'CỬA RA VÀO',
+        category: 'Lối lưu thông chính',
+        isTable: false,
+        maintenance: false,
+        desc: 'Lối ra vào chính của phòng AI-HUB · DNTU hướng sang hành lang phía Đông.'
+      },
+      'bang-mica': {
+        title: 'Bảng mica trắng',
+        category: 'Không gian sáng tạo & ghi chú',
+        isTable: false,
+        maintenance: false,
+        desc: 'Hệ thống bảng mica trắng cỡ lớn dọc tường phía Tây phục vụ brainstorming, vẽ sơ đồ thuật toán và thuyết trình nhóm.'
+      },
+      'kien-hang-1': {
+        title: 'Hộp vật tư #1',
+        category: 'Kho lưu trữ tạm thời',
+        isTable: false,
+        maintenance: false,
+        desc: 'Hộp vật tư thứ 1 trong cụm ba hộp, đặt ở vị trí trên cùng tại góc trên bên trái.'
+      },
+      'kien-hang-2': {
+        title: 'Hộp vật tư #2',
+        category: 'Kho lưu trữ tạm thời',
+        isTable: false,
+        maintenance: false,
+        desc: 'Hộp vật tư thứ 2 trong cụm ba hộp, đặt ở vị trí giữa tại góc trên bên trái.'
+      },
+      'kien-hang-3': {
+        title: 'Hộp vật tư #3',
+        category: 'Kho lưu trữ tạm thời',
+        isTable: false,
+        maintenance: false,
+        desc: 'Hộp vật tư thứ 3 trong cụm ba hộp, đặt ở vị trí dưới cùng tại góc trên bên trái.'
+      },
+      'hop-luu-tru-01': {
+        title: 'Hộp lưu trữ #1',
+        category: 'Hộp lưu trữ',
+        isTable: false,
+        maintenance: false,
+        desc: 'Hộp lưu trữ số 1, ở hàng 1, cột 1 trong ma trận 5 hàng × 4 cột tại dải bên trái phòng AI-HUB.'
+      },
+      'hop-luu-tru-02': {
+        title: 'Hộp lưu trữ #2',
+        category: 'Hộp lưu trữ',
+        isTable: false,
+        maintenance: false,
+        desc: 'Hộp lưu trữ số 2, ở hàng 1, cột 2 trong ma trận 5 hàng × 4 cột tại dải bên trái phòng AI-HUB.'
+      },
+      'hop-luu-tru-03': {
+        title: 'Hộp lưu trữ #3',
+        category: 'Hộp lưu trữ',
+        isTable: false,
+        maintenance: false,
+        desc: 'Hộp lưu trữ số 3, ở hàng 1, cột 3 trong ma trận 5 hàng × 4 cột tại dải bên trái phòng AI-HUB.'
+      },
+      'hop-luu-tru-04': {
+        title: 'Hộp lưu trữ #4',
+        category: 'Hộp lưu trữ',
+        isTable: false,
+        maintenance: false,
+        desc: 'Hộp lưu trữ số 4, ở hàng 1, cột 4 trong ma trận 5 hàng × 4 cột tại dải bên trái phòng AI-HUB.'
+      },
+      'hop-luu-tru-05': {
+        title: 'Hộp lưu trữ #5',
+        category: 'Hộp lưu trữ',
+        isTable: false,
+        maintenance: false,
+        desc: 'Hộp lưu trữ số 5, ở hàng 2, cột 1 trong ma trận 5 hàng × 4 cột tại dải bên trái phòng AI-HUB.'
+      },
+      'hop-luu-tru-06': {
+        title: 'Hộp lưu trữ #6',
+        category: 'Hộp lưu trữ',
+        isTable: false,
+        maintenance: false,
+        desc: 'Hộp lưu trữ số 6, ở hàng 2, cột 2 trong ma trận 5 hàng × 4 cột tại dải bên trái phòng AI-HUB.'
+      },
+      'hop-luu-tru-07': {
+        title: 'Hộp lưu trữ #7',
+        category: 'Hộp lưu trữ',
+        isTable: false,
+        maintenance: false,
+        desc: 'Hộp lưu trữ số 7, ở hàng 2, cột 3 trong ma trận 5 hàng × 4 cột tại dải bên trái phòng AI-HUB.'
+      },
+      'hop-luu-tru-08': {
+        title: 'Hộp lưu trữ #8',
+        category: 'Hộp lưu trữ',
+        isTable: false,
+        maintenance: false,
+        desc: 'Hộp lưu trữ số 8, ở hàng 2, cột 4 trong ma trận 5 hàng × 4 cột tại dải bên trái phòng AI-HUB.'
+      },
+      'hop-luu-tru-09': {
+        title: 'Hộp lưu trữ #9',
+        category: 'Hộp lưu trữ',
+        isTable: false,
+        maintenance: false,
+        desc: 'Hộp lưu trữ số 9, ở hàng 3, cột 1 trong ma trận 5 hàng × 4 cột tại dải bên trái phòng AI-HUB.'
+      },
+      'hop-luu-tru-10': {
+        title: 'Hộp lưu trữ #10',
+        category: 'Hộp lưu trữ',
+        isTable: false,
+        maintenance: false,
+        desc: 'Hộp lưu trữ số 10, ở hàng 3, cột 2 trong ma trận 5 hàng × 4 cột tại dải bên trái phòng AI-HUB.'
+      },
+      'hop-luu-tru-11': {
+        title: 'Hộp lưu trữ #11',
+        category: 'Hộp lưu trữ',
+        isTable: false,
+        maintenance: false,
+        desc: 'Hộp lưu trữ số 11, ở hàng 3, cột 3 trong ma trận 5 hàng × 4 cột tại dải bên trái phòng AI-HUB.'
+      },
+      'hop-luu-tru-12': {
+        title: 'Hộp lưu trữ #12',
+        category: 'Hộp lưu trữ',
+        isTable: false,
+        maintenance: false,
+        desc: 'Hộp lưu trữ số 12, ở hàng 3, cột 4 trong ma trận 5 hàng × 4 cột tại dải bên trái phòng AI-HUB.'
+      },
+      'hop-luu-tru-13': {
+        title: 'Hộp lưu trữ #13',
+        category: 'Hộp lưu trữ',
+        isTable: false,
+        maintenance: false,
+        desc: 'Hộp lưu trữ số 13, ở hàng 4, cột 1 trong ma trận 5 hàng × 4 cột tại dải bên trái phòng AI-HUB.'
+      },
+      'hop-luu-tru-14': {
+        title: 'Hộp lưu trữ #14',
+        category: 'Hộp lưu trữ',
+        isTable: false,
+        maintenance: false,
+        desc: 'Hộp lưu trữ số 14, ở hàng 4, cột 2 trong ma trận 5 hàng × 4 cột tại dải bên trái phòng AI-HUB.'
+      },
+      'hop-luu-tru-15': {
+        title: 'Hộp lưu trữ #15',
+        category: 'Hộp lưu trữ',
+        isTable: false,
+        maintenance: false,
+        desc: 'Hộp lưu trữ số 15, ở hàng 4, cột 3 trong ma trận 5 hàng × 4 cột tại dải bên trái phòng AI-HUB.'
+      },
+      'hop-luu-tru-16': {
+        title: 'Hộp lưu trữ #16',
+        category: 'Hộp lưu trữ',
+        isTable: false,
+        maintenance: false,
+        desc: 'Hộp lưu trữ số 16, ở hàng 4, cột 4 trong ma trận 5 hàng × 4 cột tại dải bên trái phòng AI-HUB.'
+      },
+      'hop-luu-tru-17': {
+        title: 'Hộp lưu trữ #17',
+        category: 'Hộp lưu trữ',
+        isTable: false,
+        maintenance: false,
+        desc: 'Hộp lưu trữ số 17, ở hàng 5, cột 1 trong ma trận 5 hàng × 4 cột tại dải bên trái phòng AI-HUB.'
+      },
+      'hop-luu-tru-18': {
+        title: 'Hộp lưu trữ #18',
+        category: 'Hộp lưu trữ',
+        isTable: false,
+        maintenance: false,
+        desc: 'Hộp lưu trữ số 18, ở hàng 5, cột 2 trong ma trận 5 hàng × 4 cột tại dải bên trái phòng AI-HUB.'
+      },
+      'hop-luu-tru-19': {
+        title: 'Hộp lưu trữ #19',
+        category: 'Hộp lưu trữ',
+        isTable: false,
+        maintenance: false,
+        desc: 'Hộp lưu trữ số 19, ở hàng 5, cột 3 trong ma trận 5 hàng × 4 cột tại dải bên trái phòng AI-HUB.'
+      },
+      'hop-luu-tru-20': {
+        title: 'Hộp lưu trữ #20',
+        category: 'Hộp lưu trữ',
+        isTable: false,
+        maintenance: false,
+        desc: 'Hộp lưu trữ số 20, ở hàng 5, cột 4 trong ma trận 5 hàng × 4 cột tại dải bên trái phòng AI-HUB.'
+      },
+      'ban-da-giac-1': {
+        title: 'Bàn đa giác #1',
+        category: 'Bàn làm việc nhóm',
+        isTable: false,
+        maintenance: false,
+        desc: 'Bàn bát giác độc lập tại phía trên - vị trí 1, thuộc khu vực làm việc nhóm bên trái phòng.'
+      },
+      'ghe-oval-da-giac-1': {
+        title: 'Ghế tựa #1',
+        category: 'Ghế ngồi làm việc nhóm',
+        isTable: false,
+        maintenance: false,
+        desc: 'Ghế tựa đặt bên trái Bàn đa giác #1; có thể chọn và xem thông tin riêng.'
+      },
+      'ghe-vuong-da-giac-1': {
+        title: 'Ghế không tựa #1',
+        category: 'Ghế ngồi làm việc nhóm',
+        isTable: false,
+        maintenance: false,
+        desc: 'Ghế không tựa đặt bên phải Bàn đa giác #1; có thể chọn và xem thông tin riêng.'
+      },
+      'ban-da-giac-2': {
+        title: 'Bàn đa giác #2',
+        category: 'Bàn làm việc nhóm',
+        isTable: false,
+        maintenance: false,
+        desc: 'Bàn bát giác độc lập tại phía trên - vị trí 2, thuộc khu vực làm việc nhóm bên trái phòng.'
+      },
+      'ghe-oval-da-giac-2': {
+        title: 'Ghế tựa #2',
+        category: 'Ghế ngồi làm việc nhóm',
+        isTable: false,
+        maintenance: false,
+        desc: 'Ghế tựa đặt bên trái Bàn đa giác #2; có thể chọn và xem thông tin riêng.'
+      },
+      'ghe-vuong-da-giac-2': {
+        title: 'Ghế không tựa #2',
+        category: 'Ghế ngồi làm việc nhóm',
+        isTable: false,
+        maintenance: false,
+        desc: 'Ghế không tựa đặt bên phải Bàn đa giác #2; có thể chọn và xem thông tin riêng.'
+      },
+      'ban-da-giac-3': {
+        title: 'Bàn đa giác #3',
+        category: 'Bàn làm việc nhóm',
+        isTable: false,
+        maintenance: false,
+        desc: 'Bàn bát giác độc lập tại phía dưới - vị trí 1, thuộc khu vực làm việc nhóm bên trái phòng.'
+      },
+      'ghe-oval-da-giac-3': {
+        title: 'Ghế tựa #3',
+        category: 'Ghế ngồi làm việc nhóm',
+        isTable: false,
+        maintenance: false,
+        desc: 'Ghế tựa đặt bên trái Bàn đa giác #3; có thể chọn và xem thông tin riêng.'
+      },
+      'ghe-vuong-da-giac-3': {
+        title: 'Ghế không tựa #3',
+        category: 'Ghế ngồi làm việc nhóm',
+        isTable: false,
+        maintenance: false,
+        desc: 'Ghế không tựa đặt bên phải Bàn đa giác #3; có thể chọn và xem thông tin riêng.'
+      },
+      'ban-da-giac-4': {
+        title: 'Bàn đa giác #4',
+        category: 'Bàn làm việc nhóm',
+        isTable: false,
+        maintenance: false,
+        desc: 'Bàn bát giác độc lập tại phía dưới - vị trí 2, thuộc khu vực làm việc nhóm bên trái phòng.'
+      },
+      'ghe-oval-da-giac-4': {
+        title: 'Ghế tựa #4',
+        category: 'Ghế ngồi làm việc nhóm',
+        isTable: false,
+        maintenance: false,
+        desc: 'Ghế tựa đặt bên trái Bàn đa giác #4; có thể chọn và xem thông tin riêng.'
+      },
+      'ghe-vuong-da-giac-4': {
+        title: 'Ghế không tựa #4',
+        category: 'Ghế ngồi làm việc nhóm',
+        isTable: false,
+        maintenance: false,
+        desc: 'Ghế không tựa đặt bên phải Bàn đa giác #4; có thể chọn và xem thông tin riêng.'
+      },
+      'ban-da-giac-5': {
+        title: 'Bàn đa giác #5',
+        category: 'Bàn làm việc nhóm',
+        isTable: false,
+        maintenance: false,
+        desc: 'Bàn bát giác độc lập tại phía dưới - vị trí 3, thuộc khu vực làm việc nhóm bên trái phòng.'
+      },
+      'ghe-oval-da-giac-5': {
+        title: 'Ghế tựa #5',
+        category: 'Ghế ngồi làm việc nhóm',
+        isTable: false,
+        maintenance: false,
+        desc: 'Ghế tựa đặt bên trái Bàn đa giác #5; có thể chọn và xem thông tin riêng.'
+      },
+      'ghe-vuong-da-giac-5': {
+        title: 'Ghế không tựa #5',
+        category: 'Ghế ngồi làm việc nhóm',
+        isTable: false,
+        maintenance: false,
+        desc: 'Ghế không tựa đặt bên phải Bàn đa giác #5; có thể chọn và xem thông tin riêng.'
+      },
+      'chong-ghe-vuong': {
+        title: 'Cụm ghế dự bị',
+        category: 'Ghế ngồi bổ sung linh hoạt',
+        isTable: false,
+        maintenance: false,
+        desc: 'Cụm 5 ghế đôn/đệm vuông bo góc xếp gọn tại góc dưới bên trái, sẵn sàng bổ sung chỗ ngồi cho các nhóm thảo luận và sự kiện tại AI-HUB.'
+      }
+    };
+
+    // Tạo bản sao trạng thái làm việc
+    let roomState = JSON.parse(JSON.stringify(defaultRoomData));
+    let activeId = null;
+
+    const infoCard = document.getElementById('info-card');
+    const cardCategory = document.getElementById('card-category');
+    const cardTitle = document.getElementById('card-title');
+    const cardStatusBadge = document.getElementById('card-status-badge');
+    const cardDesc = document.getElementById('card-desc');
+    const cardActions = document.getElementById('card-actions');
+    const btnToggleMaint = document.getElementById('btn-toggle-maint');
+    const btnToggleMaintText = document.getElementById('btn-toggle-maint-text');
+    const maintCountEl = document.getElementById('maint-count');
+    const hoverTitle = document.getElementById('hover-title');
+    const hoverCategory = document.getElementById('hover-category');
+    const hoverDesc = document.getElementById('hover-desc');
+    const hoverStatus = document.getElementById('hover-status');
+
+    function getAreaStatusPresentation(state) {
+      return {
+        normal: {
+          text: 'Sẵn sàng hoạt động',
+          className: 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800'
+        },
+        usable: {
+          text: 'Có sự cố – Vẫn có thể sử dụng',
+          className: 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800'
+        },
+        unusable: {
+          text: 'Có sự cố – Không thể sử dụng',
+          className: 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-red-100 text-red-800'
+        }
+      }[state] || {
+        text: 'Sẵn sàng hoạt động',
+        className: 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800'
+      };
+    }
+
+    function showHoverInfo(id) {
+      const data = roomState[id];
+      if (!data) return;
+      hoverTitle.textContent = data.title;
+      hoverCategory.textContent = data.category;
+      hoverDesc.textContent = data.desc;
+      hoverStatus.classList.remove('hidden');
+
+      if (id === 'storage-box-stack' || id === 'ke-1') {
+        const areaElement = document.querySelector(`#room-map-svg [data-id="${id}"]`);
+        const state = id === 'storage-box-stack'
+          ? (areaElement?.dataset.clusterStatus || 'normal')
+          : (areaElement?.dataset.shelfUsability || 'normal');
+        const presentation = getAreaStatusPresentation(state);
+        hoverStatus.textContent = presentation.text;
+        hoverStatus.className = presentation.className;
+      } else if (data.broken) {
+        hoverStatus.textContent = 'Hỏng';
+        hoverStatus.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-red-100 text-red-800';
+      } else if (data.maintenance) {
+        hoverStatus.textContent = 'Đang bảo trì';
+        hoverStatus.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800';
+      } else {
+        hoverStatus.textContent = 'Sẵn sàng hoạt động';
+        hoverStatus.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
+      }
+    }
+
+    function resetHoverInfo() {
+      hoverTitle.textContent = 'Thông tin khu vực';
+      hoverCategory.textContent = 'Di chuột vào thiết bị';
+      hoverDesc.textContent = 'Di chuyển chuột lên các biểu tượng trong sơ đồ để xem thông tin tương ứng tại đây.';
+      hoverStatus.textContent = '';
+      hoverStatus.className = 'hidden text-[11px] font-semibold px-2 py-0.5 rounded-full';
+    }
+
+    // Cập nhật giao diện SVG cho tất cả các bàn dựa trên trạng thái bảo trì
+    function syncMapVisuals() {
+      let maintCount = 0;
+
+      Object.keys(roomState).forEach((id) => {
+        const item = roomState[id];
+        if (item.isTable) {
+          if (item.maintenance) maintCount++;
+          const deskGroup = document.getElementById(`desk-${id}`);
+          if (deskGroup) {
+            const outerRect = deskGroup.querySelector('.desk-outer');
+            const maintIcon = deskGroup.querySelector('.maint-icon-group');
+
+            // Một số bàn trong SVG không có đủ hai phần tử trang trí này.
+            // Kiểm tra null riêng từng phần tử để đồng bộ trạng thái không làm crash sơ đồ.
+            if (outerRect) {
+              outerRect.setAttribute(
+                'fill',
+                item.maintenance ? 'url(#tableMaintGrad)' : 'url(#tableGrad)'
+              );
+            }
+            if (maintIcon) {
+              maintIcon.classList.toggle('hidden', !item.maintenance);
+            }
+          }
+        }
+      });
+
+      if (maintCountEl) {
+        maintCountEl.textContent = maintCount;
+      }
+    }
+
+
+    // Tô màu trực tiếp các mặt SVG có màu xanh gốc; không đổi stroke, text,
+    // vùng trắng/băng keo, khe hở hoặc các chi tiết trang trí không thuộc palette.
+    const STATUS_FILL_PALETTE = {
+      '#82c98b': { broken: '#ff8585', maintenance: '#ffe078', ready: '#82d994' },
+      '#6bb475': { broken: '#f47777', maintenance: '#ffd052', ready: '#68c77d' },
+      '#52995c': { broken: '#df6262', maintenance: '#eabd45', ready: '#469d60' },
+      '#70b97a': { broken: '#ff7777', maintenance: '#ffd34f', ready: '#65d98a' },
+      '#bfe3c4': { broken: '#ffe0e0', maintenance: '#fff0bd', ready: '#c8f2d1' },
+      '#8ec796': { broken: '#ffaaaa', maintenance: '#ffe49a', ready: '#8be6a2' },
+      '#6eb878': { broken: '#ff7777', maintenance: '#ffd34f', ready: '#65d98a' },
+      '#9be0a4': { broken: '#ffb0b0', maintenance: '#fff0a8', ready: '#a6edb2' },
+      '#18914b': { broken: '#df5555', maintenance: '#d9a52c', ready: '#168e4b' },
+      '#76c280': { broken: '#ff8888', maintenance: '#ffe078', ready: '#75d88a' },
+      '#4f9458': { broken: '#d95b5b', maintenance: '#d8aa3c', ready: '#438e55' },
+      '#59a363': { broken: '#e96d6d', maintenance: '#e7bd4b', ready: '#58b873' },
+      '#63b06d': { broken: '#f47777', maintenance: '#f0c84e', ready: '#62c77b' },
+      '#6cb876': { broken: '#ff8585', maintenance: '#ffda61', ready: '#6bd184' },
+      '#357a44': { broken: '#d95b5b', maintenance: '#d4a532', ready: '#2e9850' },
+      '#59a868': { broken: '#f18b8b', maintenance: '#f4d16b', ready: '#65c982' },
+      '#7bc384': { broken: '#ff8989', maintenance: '#ffdf70', ready: '#78d992' },
+      '#64ae6e': { broken: '#ed7373', maintenance: '#f1c34d', ready: '#61c77d' },
+      '#88d8a8': { broken: '#ffaaaa', maintenance: '#ffe89a', ready: '#91e7b0' },
+      '#159e50': { broken: '#e45e5e', maintenance: '#e4b83e', ready: '#159e50' },
+      '#19b25b': { broken: '#f36b6b', maintenance: '#f0c344', ready: '#19b25b' },
+      '#118743': { broken: '#cf4f4f', maintenance: '#d2a52e', ready: '#118743' },
+      '#0b3b1e': { broken: '#7d2929', maintenance: '#80601b', ready: '#0b3b1e' },
+      '#062814': { broken: '#652222', maintenance: '#6f5318', ready: '#062814' },
+      '#052210': { broken: '#501b1b', maintenance: '#604814', ready: '#052210' },
+      '#082e17': { broken: '#702626', maintenance: '#755819', ready: '#082e17' }
+    };
+
+    function expandStatusUseElements(root) {
+      // Expand <use> references per-device so each icon can have its own status
+      // without recoloring the shared SVG symbol used by other devices.
+      const uses = Array.from(root.querySelectorAll('use'));
+      uses.forEach(useEl => {
+        const href = useEl.getAttribute('href') || useEl.getAttribute('xlink:href');
+        if (!href || !href.startsWith('#')) return;
+        const source = document.getElementById(href.slice(1));
+        if (!source) return;
+
+        const wrapper = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        Array.from(useEl.attributes).forEach(attr => {
+          if (attr.name === 'href' || attr.name === 'xlink:href' || attr.name === 'x' || attr.name === 'y') return;
+          wrapper.setAttribute(attr.name, attr.value);
+        });
+        const x = Number(useEl.getAttribute('x') || 0);
+        const y = Number(useEl.getAttribute('y') || 0);
+        const ownTransform = useEl.getAttribute('transform');
+        const transforms = [];
+        if (x || y) transforms.push(`translate(${x} ${y})`);
+        if (ownTransform) transforms.push(ownTransform);
+        if (transforms.length) wrapper.setAttribute('transform', transforms.join(' '));
+
+        Array.from(source.childNodes).forEach(node => wrapper.appendChild(node.cloneNode(true)));
+        useEl.replaceWith(wrapper);
+        expandStatusUseElements(wrapper);
+      });
+    }
+
+    function getStatusGradient(originalId, state) {
+      const newId = `${originalId}-${state}-device`;
+      let gradient = document.getElementById(newId);
+      if (gradient) return newId;
+      const original = document.getElementById(originalId);
+      if (!original) return originalId;
+
+      gradient = original.cloneNode(true);
+      gradient.setAttribute('id', newId);
+      gradient.querySelectorAll('stop').forEach(stop => {
+        const originalColor = (stop.getAttribute('stop-color') || '').toLowerCase();
+        const mapped = STATUS_FILL_PALETTE[originalColor]?.[state];
+        if (mapped) stop.setAttribute('stop-color', mapped);
+      });
+      original.parentNode.appendChild(gradient);
+      return newId;
+    }
+
+    function applyItemFillState(id, state) {
+      const target = document.querySelector(`#room-map-svg [data-id="${id}"]`);
+      if (!target) return;
+
+      expandStatusUseElements(target);
+      const shapes = [target, ...target.querySelectorAll('path, rect, circle, ellipse, polygon, polyline, line')];
+      shapes.forEach(shape => {
+        if (shape.tagName?.toLowerCase() === 'text') return;
+        if (!shape.hasAttribute('data-original-status-fill')) {
+          const fill = shape.getAttribute('fill');
+          if (fill !== null) shape.setAttribute('data-original-status-fill', fill);
+        }
+        const originalFill = shape.getAttribute('data-original-status-fill');
+        if (!originalFill) return;
+
+        const gradientMatch = originalFill.match(/^url\(#([^)]+)\)$/);
+        if (state === 'ready') {
+          shape.setAttribute('fill', originalFill);
+        } else if (gradientMatch) {
+          const gradientId = getStatusGradient(gradientMatch[1], state);
+          shape.setAttribute('fill', `url(#${gradientId})`);
+        } else {
+          const mapped = STATUS_FILL_PALETTE[originalFill.toLowerCase()]?.[state];
+          if (mapped) shape.setAttribute('fill', mapped);
+        }
+      });
+
+      target.classList.toggle('faulty-item', state === 'broken');
+      target.classList.toggle('maintenance-item', state === 'maintenance');
+    }
+
+    // Các vật dụng click trực tiếp để ghi nhận lỗi trên sơ đồ AI-HUB.
+    function isReportableFaultItem(id) {
+      return /^hop-luu-tru-\d{2}$/.test(id) ||
+        id === 'man-hinh-tv' ||
+        id === 'thung-ubtech' ||
+        id === 'camera-1' ||
+        id === 'camera-2' ||
+        id === 'bang-mica' ||
+        id === 'ban-tron' ||
+        id === 'bang-ai-robotics' ||
+        id === 'chong-ghe-vuong' ||
+        /^kien-hang-\d+$/.test(id) ||
+        /^ban-da-giac-\d+$/.test(id) ||
+        /^ghe-oval-da-giac-\d+$/.test(id) ||
+        /^ghe-vuong-da-giac-\d+$/.test(id);
+    }
+
+    function markItemAsBroken(id) {
+      if (!isReportableFaultItem(id)) return;
+      const data = roomState[id];
+      if (!data) return;
+
+      data.broken = true;
+      data.maintenance = false;
+      applyItemFillState(id, 'broken');
+    }
+
+    // Hiển thị thẻ thông tin cho phần tử được chọn
+    function openInfoCard(id) {
+      const data = roomState[id];
+      if (!data) return;
+
+      // Trạng thái Hỏng chỉ được cập nhật sau khi API Ticket xác nhận thành công.
+      // Click map gửi yêu cầu lên React parent; các mục chưa hỗ trợ vẫn chỉ xem thông tin.
+      // Xóa highlight cũ
+      document.querySelectorAll('.selected-item').forEach((el) => el.classList.remove('selected-item'));
+
+      // Highlight phần tử đang chọn
+      const targetEl = document.querySelector(`[data-id="${id}"]`);
+      if (targetEl) targetEl.classList.add('selected-item');
+
+      activeId = id;
+      cardCategory.textContent = data.category;
+      cardTitle.textContent = data.title;
+      cardDesc.textContent = data.desc;
+
+      if (data.broken) {
+        cardStatusBadge.className = 'inline-flex items-center gap-1.5 font-semibold px-2.5 py-0.5 rounded-full text-xs bg-red-100 text-red-800';
+        cardStatusBadge.innerHTML = '<span class="w-2 h-2 rounded-full bg-red-500"></span> Hỏng';
+      } else if (data.maintenance) {
+        cardStatusBadge.className = 'inline-flex items-center gap-1.5 font-semibold px-2.5 py-0.5 rounded-full text-xs bg-amber-100 text-amber-800';
+        cardStatusBadge.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span> Đang bảo trì';
+      } else {
+        cardStatusBadge.className = 'inline-flex items-center gap-1.5 font-semibold px-2.5 py-0.5 rounded-full text-xs bg-emerald-100 text-emerald-800';
+        cardStatusBadge.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500"></span> Sẵn sàng hoạt động';
+      }
+
+      if (data.isTable) {
+        cardActions.classList.remove('hidden');
+        if (data.maintenance) {
+          btnToggleMaint.className = 'w-full py-2 px-3 rounded-xl text-xs font-bold transition cursor-pointer flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs';
+          btnToggleMaintText.textContent = 'Hoàn tất bảo trì (Kích hoạt bàn)';
+        } else {
+          btnToggleMaint.className = 'w-full py-2 px-3 rounded-xl text-xs font-bold transition cursor-pointer flex items-center justify-center gap-2 bg-amber-500 hover:bg-amber-600 text-white shadow-xs';
+          btnToggleMaintText.textContent = 'Chuyển sang trạng thái bảo trì';
+        }
+      } else {
+        cardActions.classList.add('hidden');
+      }
+
+      infoCard.classList.remove('hidden');
+    }
+
+    function closeInfoCard() {
+      infoCard.classList.add('hidden');
+      document.querySelectorAll('.selected-item').forEach((el) => el.classList.remove('selected-item'));
+      activeId = null;
+    }
+
+    // Dùng event delegation để tránh các group/shape con làm hover chập chờn.
+    const roomMapSvg = document.getElementById('room-map-svg');
+    let hoveredItem = null;
+
+    roomMapSvg.addEventListener('pointerover', (e) => {
+      const item = e.target.closest?.('.interactive-item[data-id]');
+      if (!item || !roomMapSvg.contains(item)) return;
+      if (item === hoveredItem) return;
+      hoveredItem = item;
+      showHoverInfo(item.getAttribute('data-id'));
+    });
+
+    roomMapSvg.addEventListener('pointerout', (e) => {
+      const fromItem = e.target.closest?.('.interactive-item[data-id]');
+      const toItem = e.relatedTarget?.closest?.('.interactive-item[data-id]') || null;
+      // Chỉ reset khi con trỏ rời hẳn thiết bị hiện tại, không reset khi đi qua shape con.
+      if (fromItem && fromItem !== toItem && fromItem === hoveredItem) {
+        hoveredItem = toItem;
+        if (toItem && roomMapSvg.contains(toItem)) showHoverInfo(toItem.getAttribute('data-id'));
+        else resetHoverInfo();
+      }
+    });
+
+    // ƯU TIÊN tuyệt đối: click hộp lưu trữ chỉ mở trang chi tiết.
+    // Dùng capture phase để chặn các click handler bubble khác trước khi chúng
+    // mở info card hoặc gửi AIHUB_ITEM_CLICK lên Dashboard.
+    roomMapSvg.addEventListener('click', (e) => {
+      const item = e.target.closest?.('.interactive-item[data-id]');
+      if (!item || !roomMapSvg.contains(item)) return;
+
+      const storageId = String(item.getAttribute('data-id') || '');
+
+      // Cụm 20 hộp trên sơ đồ chính mở trang danh sách 5 cột x 4 hàng.
+      if (storageId === 'storage-box-stack') {
+        e.preventDefault();
+        e.stopPropagation();
+        e.stopImmediatePropagation();
+
+        const detailFrame = document.getElementById('shelf-detail-frame');
+        const overlay = document.getElementById('shelf-detail-overlay');
+        closeInfoCard();
+        if (!detailFrame || !overlay) {
+          console.error('[AI-HUB] Không tìm thấy iframe/overlay danh sách hộp lưu trữ.');
+          return;
+        }
+        detailFrame.src = new URL('/AIHUB/hop-luu-tru/hop-luu-tru-list.html', window.location.href).href;
+        detailFrame.title = 'Danh sách 20 hộp lưu trữ';
+        overlay.setAttribute('aria-label', 'Danh sách 20 hộp lưu trữ');
+        overlay.setAttribute('data-active-storage-id', 'storage-box-stack');
+        overlay.setAttribute('data-detail-return', 'map');
+        overlay.classList.remove('hidden');
+        return;
+      }
+
+      const storageMatch = storageId.match(/^hop-luu-tru-(\d{1,2})$/);
+      if (!storageMatch) return;
+
+      const boxNumber = Number(storageMatch[1]);
+      if (!Number.isInteger(boxNumber) || boxNumber < 1 || boxNumber > 20) return;
+
+      e.preventDefault();
+      e.stopPropagation();
+      e.stopImmediatePropagation();
+
+      const boxId = `HLT${String(boxNumber).padStart(2, '0')}`;
+      const detailFrame = document.getElementById('shelf-detail-frame');
+      const overlay = document.getElementById('shelf-detail-overlay');
+      closeInfoCard();
+
+      if (!detailFrame || !overlay) {
+        console.error('[AI-HUB] Không tìm thấy iframe/overlay chi tiết hộp lưu trữ.');
+        return;
+      }
+
+      // HLT01-HLT20 trên sơ đồ chính là các hộp độc lập, không liên quan đến HLT trong kệ.
+      detailFrame.src = new URL(`/AIHUB/hop-luu-tru/hop-luu-tru.html?id=${boxId}`, window.location.href).href;
+      detailFrame.title = `Chi tiết hộp lưu trữ ${boxId}`;
+      overlay.setAttribute('aria-label', `Chi tiết hộp lưu trữ ${boxId}`);
+      overlay.setAttribute('data-active-storage-id', storageId);
+      // Hộp được mở trực tiếp từ sơ đồ chính: nút Đóng phải quay về sơ đồ chính.
+      overlay.setAttribute('data-detail-return', 'map');
+      overlay.classList.remove('hidden');
+    }, true);
+
+    roomMapSvg.addEventListener('click', (e) => {
+      const item = e.target.closest?.('.interactive-item[data-id]');
+      if (!item || !roomMapSvg.contains(item)) return;
+      const id = item.getAttribute('data-id');
+      const detailPages = {
+        'ke-1': { url: '/AIHUB/ke-trung-bay/ke-trung-bay-1.html', title: 'Kệ trưng bày 1' },
+        'ke-2': { url: '/AIHUB/ke-trung-bay/ke-trung-bay-2.html', title: 'Kệ trưng bày 2' },
+        'ke-3': { url: '/AIHUB/ke-trung-bay/ke-trung-bay-3.html', title: 'Kệ trưng bày 3' },
+        'ke-4': { url: '/AIHUB/ke-trung-bay/ke-trung-bay-4.html', title: 'Kệ trưng bày 4' },
+        'ban-1': { url: '/AIHUB/ban-trung-bay/ban-trung-bay-1.html', title: 'Bàn trưng bày 1' },
+        'ban-2': { url: '/AIHUB/ban-trung-bay/ban-trung-bay-2.html', title: 'Bàn trưng bày 2' },
+        'ban-3': { url: '/AIHUB/ban-trung-bay/ban-trung-bay-3.html', title: 'Bàn trưng bày 3' },
+        'ban-4': { url: '/AIHUB/ban-trung-bay/ban-trung-bay-4.html', title: 'Bàn trưng bày 4' },
+        'ban-5': { url: '/AIHUB/ban-trung-bay/ban-trung-bay-5.html', title: 'Bàn trưng bày 5' },
+        'thung-ubtech': { url: '/AIHUB/thiet-bi/thung-ubtech-cruzr.html', title: 'Thùng Cruzr' },
+        'man-hinh-tv': { url: '/AIHUB/thiet-bi/man-hinh-tv.html', title: 'Màn hình TV' },
+        'camera-1': { url: '/AIHUB/thiet-bi/camera.html?id=1', title: 'Camera 1' },
+        'camera-2': { url: '/AIHUB/thiet-bi/camera.html?id=2', title: 'Camera 2' }
+      };
+      // HLT01-HLT20 trên sơ đồ chính đã được xử lý riêng ở capture handler phía trên.
+      // Không ánh xạ các hộp này sang HLP hoặc sang các hộp nằm trong kệ.
+      if (detailPages[id]) {
+        e.preventDefault();
+        e.stopPropagation();
+        closeInfoCard();
+        const detail = detailPages[id];
+        const detailFrame = document.getElementById('shelf-detail-frame');
+        const overlay = document.getElementById('shelf-detail-overlay');
+        if (!detailFrame || !overlay) {
+          console.error('[AI-HUB] Thiếu shelf-detail-frame hoặc shelf-detail-overlay');
+          return;
+        }
+        // Gán URL tuyệt đối và tải lại đúng mã hộp mỗi lần chọn để tránh giữ query cũ.
+        detailFrame.src = new URL(detail.url, window.location.href).href;
+        detailFrame.title = `Chi tiết ${detail.title}`;
+        overlay.setAttribute('aria-label', `Chi tiết ${detail.title}`);
+        overlay.classList.remove('hidden');
+        overlay.setAttribute('data-active-storage-id', id);
+        // Các trang mở từ khu trưng bày sẽ quay lại đúng giao diện kệ.
+        overlay.setAttribute('data-detail-return', 'shelf');
+        return;
+      }
+      openInfoCard(id);
+      if (isReportableFaultItem(id)) {
+        const data = roomState[id];
+        window.parent.postMessage({ type: 'AIHUB_ITEM_CLICK', mapId: id, title: data?.title || id, category: data?.category || 'Vật dụng AI-HUB' }, window.location.origin);
+      }
+    });
+
+    roomMapSvg.addEventListener('pointerleave', () => {
+      hoveredItem = null;
+      resetHoverInfo();
+    });
+
+    document.querySelectorAll('.interactive-item[tabindex]').forEach((el) => {
+      el.addEventListener('focus', () => showHoverInfo(el.getAttribute('data-id')));
+      el.addEventListener('blur', resetHoverInfo);
+    });
+
+    // Nút bật/tắt trạng thái bảo trì trên thẻ thông tin
+    btnToggleMaint.addEventListener('click', () => {
+      if (!activeId || !roomState[activeId] || !roomState[activeId].isTable) return;
+      roomState[activeId].maintenance = !roomState[activeId].maintenance;
+      syncMapVisuals();
+      openInfoCard(activeId);
+    });
+
+    // Đóng thẻ thông tin
+    document.getElementById('btn-close-card').addEventListener('click', closeInfoCard);
+
+    // Chỉ đóng thẻ khi click đúng vùng nền SVG; không đóng ngay sau khi chọn thiết bị.
+    roomMapSvg.addEventListener('click', (e) => {
+      if (e.target === roomMapSvg) closeInfoCard();
+    });
+
+    // Lưu trạng thái mới nhất để cấp lại cho Kệ trưng bày sau mỗi lần iframe tải lại.
+    let latestAIHubDeviceStatuses = [];
+    const shelfDetailFrame = document.getElementById('shelf-detail-frame');
+    function forwardStatusesToShelf() {
+      if (!shelfDetailFrame?.contentWindow || !latestAIHubDeviceStatuses.length) return;
+      let currentPath = '';
+      try { currentPath = new URL(shelfDetailFrame.src, window.location.href).pathname; } catch (_) {}
+      if (currentPath !== '/AIHUB/ke-trung-bay/ke-trung-bay-1.html') return;
+      shelfDetailFrame.contentWindow.postMessage({
+        type: 'AIHUB_SHELF_SYNC_STATUSES',
+        statuses: latestAIHubDeviceStatuses
+      }, window.location.origin);
+    }
+    shelfDetailFrame?.addEventListener('load', forwardStatusesToShelf);
+    shelfDetailFrame?.addEventListener('load', () => { forwardStatusesToStorageList(); });
+
+    // Nhận trạng thái thật từ React parent. Chỉ chuyển đỏ sau khi Ticket đã lưu thành công.
+    const mapCodeFromId = (id) => {
+      if (id === 'bang-mica') return 'AI-BM01';
+      if (id === 'ban-tron') return 'AI-BT01';
+      if (id === 'bang-ai-robotics') return 'AI-BAR01';
+      if (id === 'chong-ghe-vuong') return 'AI-GDB01';
+      if (id === 'thung-ubtech') return 'CRZ-001';
+      if (id === 'camera-1') return 'CAM-01';
+      if (id === 'camera-2') return 'CAM-02';
+      let m;
+      if ((m = id.match(/^shelf-mh-(\d{2})$/))) return `AI-MH${m[1]}`;
+      if ((m = id.match(/^shelf-stem-(\d{2})$/))) return `AI-STEM${m[1]}`;
+      if ((m = id.match(/^shelf-cabinet-(\d{2})$/))) return `AI-TU${m[1]}`;
+      if ((m = id.match(/^kien-hang-(\d+)$/))) return `AI-HVT${String(Number(m[1])).padStart(2,'0')}`;
+      if ((m = id.match(/^hop-luu-tru-ke-(\d+)$/))) return `AI-HLT-KE${String(Number(m[1])).padStart(2,'0')}`;
+      if ((m = id.match(/^hop-luu-tru-(\d+)$/))) return `AI-HLT${String(Number(m[1])).padStart(2,'0')}`;
+      if ((m = id.match(/^ban-da-giac-(\d+)$/))) return `AI-BDG${String(Number(m[1])).padStart(2,'0')}`;
+      if ((m = id.match(/^ghe-oval-da-giac-(\d+)$/))) return `AI-GT${String(Number(m[1])).padStart(2,'0')}`;
+      if ((m = id.match(/^ghe-vuong-da-giac-(\d+)$/))) return `AI-GK${String(Number(m[1])).padStart(2,'0')}`;
+      return null;
+    };
+    // Dùng chung một bộ phân loại và quy tắc tổng hợp cho Kệ trưng bày 1
+    // và Cụm hộp lưu trữ để hub01/ktv01 luôn hiển thị cùng màu theo Ticket.
+    // Xanh = không có Ticket đang mở; vàng = mọi Ticket đang mở đều mô tả
+    // thiết bị vẫn sử dụng được; đỏ = có ít nhất một Ticket không sử dụng được.
+    const normalizeAreaText = (value) => String(value || '')
+      .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .toLocaleLowerCase('vi').replace(/đ/g, 'd')
+      .replace(/[^a-z0-9]+/g, ' ').trim();
+
+    const classifyShelfTicketUsability = (ticket) => {
+      // API có thể trả nhiều tên trường khác nhau tùy DTO/phiên bản.
+      const text = normalizeAreaText([
+        ticket?.loaiLoi, ticket?.loiLoai, ticket?.tenLoaiLoi,
+        ticket?.loaiSuCo, ticket?.tenSuCo, ticket?.category,
+        ticket?.ghiChu, ticket?.moTa, ticket?.description,
+        ticket?.partName, ticket?.boPhan, ticket?.trangThai, ticket?.status
+      ].filter(Boolean).join(' '));
+
+      // Đỏ: xác nhận hỏng hoặc thiếu bộ phận thiết yếu khiến không thể vận hành.
+      const unusablePatterns = [
+        /\bkhong the su dung\b/, /\bkhong su dung duoc\b/,
+        /\bkhong hoat dong\b/, /\bngung hoat dong\b/,
+        /\bkhong len nguon\b/, /\bkhong khoi dong\b/,
+        /\bhu hoan toan\b/, /\bhong hoan toan\b/,
+        /\bbi chay\b/, /\bphat no\b/, /\bro dien\b/, /\bchap dien\b/,
+        /\bmat an toan\b/, /\bnguy hiem\b/, /\bvo man hinh\b/,
+        /\bbi gay\b/, /\bkhong the bat\b/, /\bthieu linh kien quan trong\b/,
+        /\bthieu bo phan bat buoc\b/, /\bkhong the van hanh\b/,
+        /\bthieu (day nguon|nguon dien|adapter|bo sac|pin|dong co|bo dieu khien)\b/
+      ];
+
+      // Vàng: thiếu linh kiện/chờ bổ sung nhưng chưa có bằng chứng mất chức năng chính.
+      const usablePatterns = [
+        /\bvan su dung duoc\b/, /\bvan su dung\b/,
+        /\bsu dung tam\b/, /\bsu dung tam duoc\b/,
+        /\bco the su dung\b/, /\bvan hoat dong\b/,
+        /\bcon hoat dong\b/, /\bloi nhe\b/, /\bchap chon\b/,
+        /\bluc duoc luc khong\b/, /\bkhong anh huong den viec su dung\b/,
+        /\bthieu linh kien\b/, /\bthieu phu kien\b/, /\bcho bo sung linh kien\b/,
+        /\bcho thay the linh kien\b/
+      ];
+
+      // Nếu mô tả có cả cụm thiếu linh kiện và xác nhận không thể dùng, đỏ ưu tiên.
+      if (unusablePatterns.some(pattern => pattern.test(text))) return 'unusable';
+      if (usablePatterns.some(pattern => pattern.test(text))) return 'usable';
+
+      // Trạng thái xử lý Ticket 'Đang bảo trì' cũng phải đóng góp màu vàng
+      // ngay cả khi DTO không gửi kèm ghi chú mô tả khả năng sử dụng.
+      const ticketStatus = normalizeAreaText(ticket?.trangThai || ticket?.status);
+      if (ticketStatus === 'dang bao tri' || ticketStatus === 'dang sua chua') return 'usable';
+
+      // Ticket loại Hỏng mà không có mô tả giảm nhẹ: mặc định đỏ.
+      if (/\bhong\b|\bhu hong\b|\bbi hu\b/.test(text)) return 'unusable';
+      return 'normal';
+    };
+
+    // Chỉ loại Ticket đã kết thúc; không phụ thuộc danh sách trạng thái đang mở cố định
+    // vì API có thể bổ sung trạng thái trung gian như Mới/Đã tiếp nhận.
+    const isOpenAreaTicket = (ticket) => {
+      const status = normalizeAreaText(ticket?.trangThai || ticket?.status);
+      if (!status) return true;
+      return !/(da khac phuc|da dong|da huy|da hoan tat|hoan thanh|cancelled|closed|resolved|completed)/.test(status);
+    };
+
+    const getAreaTicketAggregateState = (tickets, statuses = [], codes = []) => {
+      const codeSet = new Set(codes.map(code => String(code).trim().toUpperCase()));
+      const relevantTickets = (Array.isArray(tickets) ? tickets : [])
+        .filter(ticket => isOpenAreaTicket(ticket)
+          && codeSet.has(String(ticket?.maThietBi || ticket?.thietBi?.maThietBi || '').trim().toUpperCase()));
+      const relevantStatuses = (Array.isArray(statuses) ? statuses : [])
+        .filter(item => codeSet.has(String(item?.maThietBi || '').trim().toUpperCase()));
+
+      // Ticket đỏ luôn ưu tiên cao nhất, kế đến trạng thái thiết bị Hỏng.
+      if (relevantTickets.some(ticket => classifyShelfTicketUsability(ticket) === 'unusable')
+          || relevantStatuses.some(item => normalizeAreaText(item.trangThai) === 'hong')) return 'unusable';
+      // Vàng chỉ khi Ticket ghi rõ còn sử dụng được/sử dụng tạm hoặc thiết bị đang bảo trì.
+      if (relevantTickets.some(ticket => classifyShelfTicketUsability(ticket) === 'usable')
+          || relevantStatuses.some(item => normalizeAreaText(item.trangThai) === 'dang bao tri')) return 'usable';
+      return 'normal';
+    };
+
+    const applyShelfButtonStatus = (tickets, statuses = []) => {
+      const button = document.querySelector('#room-map-svg [data-id="ke-1"]');
+      if (!button) return;
+      const rect = button.querySelector('rect');
+      const label = button.querySelector('text');
+      const shelfCodes = [
+        ...Array.from({ length: 7 }, (_, index) => `AI-HLT-KE${String(index + 1).padStart(2, '0')}`),
+        ...Array.from({ length: 20 }, (_, index) => `AI-MH${String(index + 1).padStart(2, '0')}`),
+        ...Array.from({ length: 20 }, (_, index) => `AI-STEM${String(index + 1).padStart(2, '0')}`),
+        ...Array.from({ length: 20 }, (_, index) => `AI-TU${String(index + 1).padStart(2, '0')}`)
+      ];
+      const state = getAreaTicketAggregateState(tickets, statuses, shelfCodes);
+
+      const palette = {
+        normal: { fill: '#d9f3df', stroke: '#16803c', text: '#14532d', title: 'Sẵn sàng hoạt động' },
+        usable: { fill: '#fff0b8', stroke: '#d69e16', text: '#854d0e', title: 'Có sự cố – Vẫn có thể sử dụng' },
+        unusable: { fill: '#ffd6d6', stroke: '#dc2626', text: '#991b1b', title: 'Có sự cố – Không thể sử dụng' }
+      }[state];
+
+      if (rect) {
+        rect.setAttribute('fill', palette.fill);
+        rect.setAttribute('stroke', palette.stroke);
+        rect.setAttribute('stroke-width', '3');
+      }
+      if (label) label.setAttribute('fill', palette.text);
+      button.dataset.shelfUsability = state;
+      button.setAttribute('data-shelf-usability', state);
+      button.setAttribute('aria-label', `Kệ trưng bày 1: ${palette.title}`);
+      button.setAttribute('title', `Kệ trưng bày 1 – ${palette.title}`);
+    };
+
+
+    // Tổng hợp trạng thái 20 hộp HLT01-HLT20 cho cụm đại diện trên sơ đồ.
+    // Ưu tiên đỏ > vàng > xanh; mặc định xanh khi chưa có sự cố.
+    function applyStorageClusterStatus(statuses, tickets = []) {
+      const stack = document.querySelector('#room-map-svg [data-id="storage-box-stack"]');
+      if (!stack) return;
+      const boxCodes = Array.from({ length: 20 }, (_, index) =>
+        `AI-HLT${String(index + 1).padStart(2, '0')}`
+      );
+      // Chỉ xét Ticket đang mở thuộc đúng 20 hộp trong cụm.
+      // Không lấy trạng thái thiết bị độc lập để áp một quy tắc màu khác Kệ trưng bày 1.
+      const clusterTickets = (Array.isArray(tickets) ? tickets : []).filter(ticket =>
+        boxCodes.includes(String(ticket.maThietBi || '').trim().toUpperCase())
+      );
+      const state = getAreaTicketAggregateState(clusterTickets, statuses, boxCodes);
+      const palette = {
+        normal: { outer: '#70b97a', inner: '#bfe3c4', stroke: '#24522d', title: 'Sẵn sàng hoạt động' },
+        usable: { outer: '#f0bd4f', inner: '#ffe6a6', stroke: '#8a5b08', title: 'Có sự cố – Vẫn có thể sử dụng' },
+        unusable: { outer: '#e87979', inner: '#f8c5c5', stroke: '#8f2020', title: 'Có sự cố – Không thể sử dụng' }
+      }[state];
+      stack.querySelectorAll('.storage-box-cell').forEach(cell => {
+        cell.querySelectorAll('rect').forEach((rect, index) => {
+          rect.setAttribute('fill', index === 0 ? palette.outer : palette.inner);
+          rect.setAttribute('stroke', palette.stroke);
+        });
+      });
+      stack.dataset.clusterStatus = state;
+      stack.setAttribute('aria-label', 'Cụm hộp lưu trữ');
+      stack.setAttribute('title', `Cụm hộp lưu trữ – ${palette.title}`);
+      stack.setAttribute('title', 'Cụm hộp lưu trữ');
+    }
+
+    function forwardStatusesToStorageList() {
+      if (!shelfDetailFrame?.contentWindow || !latestAIHubDeviceStatuses.length) return;
+      let currentPath = '';
+      try { currentPath = new URL(shelfDetailFrame.src, window.location.href).pathname; } catch (_) {}
+      if (currentPath !== '/AIHUB/hop-luu-tru/hop-luu-tru-list.html') return;
+      shelfDetailFrame.contentWindow.postMessage({
+        type: 'AIHUB_HLT_SYNC_STATUSES',
+        statuses: latestAIHubDeviceStatuses
+      }, window.location.origin);
+    }
+
+    const applyMapDeviceStatuses = (statuses) => {
+      const byCode = new Map((statuses || []).map(x => [x.maThietBi, x.trangThai]));
+      const byMapId = new Map((statuses || []).filter(x => x.mapId).map(x => [x.mapId, x.trangThai]));
+      Object.keys(roomState).forEach(id => {
+        const code = mapCodeFromId(id);
+        const status = byMapId.get(id) || (code ? byCode.get(code) : undefined);
+        if (status === 'Hỏng' || status === 'Đang bảo trì' || status === 'Sẵn sàng') {
+          roomState[id].broken = status === 'Hỏng';
+          roomState[id].maintenance = status === 'Đang bảo trì';
+          const state = status === 'Hỏng' ? 'broken' : status === 'Đang bảo trì' ? 'maintenance' : 'ready';
+          applyItemFillState(id, state);
+        }
+      });
+      syncMapVisuals();
+      if (activeId) openInfoCard(activeId);
+    };
+    // Nhận yêu cầu lưu Ticket từ trang chi tiết hộp lưu trữ trong iframe.
+    window.addEventListener('message', (event) => {
+      if (event.origin !== window.location.origin) return;
+      const detailFrame = document.getElementById('shelf-detail-frame');
+      if (event.source !== detailFrame?.contentWindow) return;
+      if (event.data?.type === 'AIHUB_DETAIL_TICKET_SUBMIT' || event.data?.type === 'AIHUB_STORAGE_TICKET_SUBMIT') {
+        const payload = event.data;
+        const mapId = String(payload.mapId || '');
+        const detailFrame = document.getElementById('shelf-detail-frame');
+        if (event.source !== detailFrame?.contentWindow || !mapId) return;
+        window.parent.postMessage({
+          type: 'AIHUB_DETAIL_TICKET_SUBMIT',
+          mapId,
+          title: payload.title || roomState[mapId]?.title || mapId,
+          category: payload.category || roomState[mapId]?.category || 'Vật dụng AI-HUB',
+          maThietBi: payload.maThietBi || mapCodeFromId(mapId) || '',
+          ticketDraft: {
+            boxId: payload.boxId || '',
+            partName: payload.partName || '',
+            description: payload.description || '',
+            images: payload.images || []
+          }
+        }, window.location.origin);
+      }
+    });
+
+    window.addEventListener('message', (event) => {
+      if (event.origin !== window.location.origin) return;
+      const detailFrame = document.getElementById('shelf-detail-frame');
+
+      // STEM/TỦ trong Kệ trưng bày là thiết bị báo lỗi nhanh: chuyển click lên React parent để tạo Ticket.
+      if (event.source === detailFrame?.contentWindow
+          && event.data?.type === 'AIHUB_SHELF_CREATE_TICKET') {
+        const mapId = String(event.data.mapId || '');
+        const validShelfItem = /^shelf-(?:stem-\d{2}|cabinet-\d{2})$/.test(mapId);
+        if (!validShelfItem) return;
+        window.parent.postMessage({
+          type: 'AIHUB_ITEM_CLICK',
+          mapId,
+          category: event.data.category || (mapId.startsWith('shelf-stem-') ? 'STEM Kit' : 'Tủ lưu trữ')
+        }, window.location.origin);
+        return;
+      }
+
+      // Kệ trưng bày gửi mã HLT bên trong lên sơ đồ cha để mở đúng trang chi tiết.
+      if (event.source === detailFrame?.contentWindow
+          && event.data?.type === 'AIHUB_OPEN_HLT_DETAIL') {
+        const hltId = String(event.data.hltId || '').toUpperCase();
+        if (!/^HLT0[1-7]$/.test(hltId)) return;
+        detailFrame.src = new URL(`/AIHUB/hop-luu-tru/hop-luu-tru.html?id=${encodeURIComponent(hltId)}&source=shelf`, window.location.href).href;
+        detailFrame.title = `Chi tiết hộp lưu trữ ${hltId}`;
+        const overlay = document.getElementById('shelf-detail-overlay');
+        overlay?.setAttribute('aria-label', `Chi tiết hộp lưu trữ ${hltId}`);
+        // HLT nằm bên trong Kệ trưng bày 1: đóng chi tiết sẽ trở lại chính kệ.
+        overlay?.setAttribute('data-detail-return', 'shelf');
+        return;
+      }
+
+      if (event.source === detailFrame?.contentWindow
+          && event.data?.type === 'AIHUB_HLT_BACK') {
+        const overlay = document.getElementById('shelf-detail-overlay');
+        const returnTarget = overlay?.getAttribute('data-detail-return');
+
+        if (returnTarget === 'map') {
+          // HLT mở trực tiếp từ sơ đồ chính: đóng overlay để lộ lại sơ đồ chính.
+          overlay.classList.add('hidden');
+          overlay.removeAttribute('data-detail-return');
+          overlay.removeAttribute('data-active-storage-id');
+          return;
+        }
+
+        // HLT mở từ bên trong kệ: chỉ quay lại giao diện Kệ trưng bày 1.
+        detailFrame.src = new URL('/AIHUB/ke-trung-bay/ke-trung-bay-1.html', window.location.href).href;
+        detailFrame.title = 'Kệ trưng bày 1';
+        overlay?.setAttribute('aria-label', 'Kệ trưng bày 1');
+        overlay?.setAttribute('data-detail-return', 'shelf');
+        return;
+      }
+
+      // Kệ trưng bày yêu cầu mở trang chi tiết STEM01-STEM07 trong iframe.
+      if (event.source === detailFrame?.contentWindow
+          && event.data?.type === 'AIHUB_OPEN_STEM_DETAIL') {
+        const stemId = String(event.data.stemId || '').toUpperCase();
+        if (!/^STEM0[1-7]$/.test(stemId)) return;
+        detailFrame.src = new URL(`/AIHUB/thiet-bi/Stem%20Kit.html?id=${encodeURIComponent(stemId)}`, window.location.href).href;
+        detailFrame.title = `Chi tiết bộ STEM Kit ${stemId}`;
+        document.getElementById('shelf-detail-overlay')?.setAttribute('aria-label', `Chi tiết bộ STEM Kit ${stemId}`);
+        return;
+      }
+
+      // Từ trang chi tiết STEM Kit quay lại Kệ trưng bày 1.
+      if (event.source === detailFrame?.contentWindow
+          && event.data?.type === 'AIHUB_STEM_BACK') {
+        detailFrame.src = new URL('/AIHUB/ke-trung-bay/ke-trung-bay-1.html', window.location.href).href;
+        detailFrame.title = 'Kệ trưng bày 1';
+        document.getElementById('shelf-detail-overlay')?.setAttribute('aria-label', 'Kệ trưng bày 1');
+        return;
+      }
+
+      // Kệ trưng bày yêu cầu mở trang chi tiết MH01/MH02/MH03 trong iframe.
+      if (event.source === detailFrame?.contentWindow
+          && event.data?.type === 'AIHUB_OPEN_TABLET_DETAIL') {
+        const tabletId = String(event.data.tabletId || '').toUpperCase();
+        if (!['MH01', 'MH02', 'MH03'].includes(tabletId)) return;
+        detailFrame.src = new URL(`/AIHUB/thiet-bi/may-tinh-bang.html?id=${encodeURIComponent(tabletId)}`, window.location.href).href;
+        detailFrame.title = `Chi tiết máy tính bảng ${tabletId}`;
+        document.getElementById('shelf-detail-overlay')?.setAttribute('aria-label', `Chi tiết máy tính bảng ${tabletId}`);
+        return;
+      }
+
+      // Từ trang chi tiết máy tính bảng quay lại Kệ trưng bày 1.
+      if (event.source === detailFrame?.contentWindow
+          && event.data?.type === 'AIHUB_TABLET_BACK') {
+        detailFrame.src = new URL('/AIHUB/ke-trung-bay/ke-trung-bay-1.html', window.location.href).href;
+        detailFrame.title = 'Chi tiết Kệ trưng bày 1';
+        document.getElementById('shelf-detail-overlay')?.setAttribute('aria-label', 'Chi tiết Kệ trưng bày 1');
+        return;
+      }
+
+      if (event.source === detailFrame?.contentWindow
+          && ['AIHUB_SHELF_BACK', 'AIHUB_DETAIL_BACK'].includes(event.data?.type)) {
+        document.getElementById('shelf-detail-overlay').classList.add('hidden');
+        return;
+      }
+      // Trang danh sách 20 hộp nằm trong iframe trực tiếp này, nên phải xử lý
+      // yêu cầu trạng thái trước khi lọc các message chỉ đến từ window.parent.
+      if (event.source === shelfDetailFrame?.contentWindow
+          && event.data?.type === 'AIHUB_HLT_REQUEST_STATUSES') {
+        forwardStatusesToStorageList();
+        return;
+      }
+      if (event.source !== window.parent) return;
+      if (event.data?.type === 'AIHUB_SYNC_STATUSES') {
+        latestAIHubDeviceStatuses = Array.isArray(event.data.statuses) ? event.data.statuses : [];
+        applyMapDeviceStatuses(latestAIHubDeviceStatuses);
+        applyStorageClusterStatus(latestAIHubDeviceStatuses, event.data.shelfTickets || []);
+        applyShelfButtonStatus(event.data.shelfTickets || [], latestAIHubDeviceStatuses);
+        forwardStatusesToShelf();
+        forwardStatusesToStorageList();
+      }
+      if (event.data?.type === 'AIHUB_DETAIL_TICKET_CREATED' && event.data.mapId) {
+        const mapId = event.data.mapId;
+        if (roomState[mapId]) markItemAsBroken(mapId);
+
+        // Ticket vừa tạo thành công: cập nhật trạng thái đỏ ngay trong cache để Kệ
+        // trưng bày đổi màu tức thì, không phải đợi chu kỳ polling thiết bị tiếp theo.
+        const deviceCode = event.data.maThietBi || mapCodeFromId(mapId);
+        if (deviceCode) {
+          const normalizedCode = String(deviceCode).trim().toUpperCase();
+          const existing = latestAIHubDeviceStatuses.findIndex(
+            item => String(item.maThietBi || '').trim().toUpperCase() === normalizedCode
+          );
+          // Không suy đoán trạng thái thiết bị từ việc tạo Ticket.
+          // Chờ payload AIHUB_SYNC_STATUSES tiếp theo lấy trạng thái thật từ API.
+          if (existing >= 0) {
+            latestAIHubDeviceStatuses[existing] = {
+              ...latestAIHubDeviceStatuses[existing],
+              maThietBi: normalizedCode
+            };
+          }
+          forwardStatusesToShelf();
+        }
+
+        // Không tự ép cụm sang đỏ/xanh tại đây. Chờ React gửi lại danh sách Ticket
+        // mới nhất qua AIHUB_SYNC_STATUSES để cả Kệ và Cụm dùng cùng bộ phân loại.
+        forwardStatusesToStorageList();
+
+        const overlay = document.getElementById('shelf-detail-overlay');
+        const frame = document.getElementById('shelf-detail-frame');
+        // STEM và HLT mở từ Kệ: lưu Ticket xong quay lại Kệ trưng bày 1,
+        // không đóng toàn bộ overlay về sơ đồ AI-HUB.
+        if (/^shelf-stem-\d{2}$/.test(mapId) || /^hop-luu-tru-ke-\d+$/.test(mapId)) {
+          if (frame) {
+            frame.src = new URL('/AIHUB/ke-trung-bay/ke-trung-bay-1.html', window.location.href).href;
+            frame.title = 'Kệ trưng bày 1';
+          }
+          overlay?.classList.remove('hidden');
+          overlay?.setAttribute('data-detail-return', 'shelf');
+          overlay?.setAttribute('aria-label', 'Kệ trưng bày 1');
+          return;
+        }
+
+        // MH mở từ Kệ: lưu Ticket xong đóng trang chi tiết và quay lại đúng Kệ trưng bày 1.
+        if (/^shelf-mh-\d{2}$/.test(mapId)) {
+          if (frame) {
+            frame.src = new URL('/AIHUB/ke-trung-bay/ke-trung-bay-1.html', window.location.href).href;
+            frame.title = 'Kệ trưng bày 1';
+          }
+          overlay?.classList.remove('hidden');
+          overlay?.setAttribute('data-detail-return', 'shelf');
+          overlay?.setAttribute('aria-label', 'Chi tiết Kệ trưng bày 1');
+          return;
+        }
+        overlay?.classList.add('hidden');
+        frame?.contentWindow?.postMessage({
+          type: 'AIHUB_DETAIL_TICKET_RESULT',
+          success: true,
+          mapId,
+          message: event.data.message || 'Đã tạo Ticket thành công.',
+          maTicket: event.data.maTicket || ''
+        }, window.location.origin);
+      }
+      if (event.data?.type === 'AIHUB_DETAIL_TICKET_FAILED' && event.data.mapId) {
+        const frame = document.getElementById('shelf-detail-frame');
+        frame?.contentWindow?.postMessage({
+          type: 'AIHUB_DETAIL_TICKET_RESULT',
+          success: false,
+          message: event.data.message || 'Không thể tạo Ticket.',
+          mapId: event.data.mapId
+        }, window.location.origin);
+      }
+    });
+
+    // Khởi tạo hiển thị ban đầu
+    syncMapVisuals();
+
+    // Điều khiển Modal "Thiết bị còn lại"
+    const remainingModal = document.getElementById('remaining-modal');
+    const btnRemaining = document.getElementById('btn-remaining-devices');
+    const btnCloseRemaining = document.getElementById('btn-close-remaining');
+    const btnOkRemaining = document.getElementById('btn-ok-remaining');
+
+    function openRemainingModal() {
+      closeInfoCard();
+      remainingModal.classList.remove('hidden');
+    }
+
+    function closeRemainingModal() {
+      remainingModal.classList.add('hidden');
+    }
+
+    btnRemaining.addEventListener('click', openRemainingModal);
+    btnCloseRemaining.addEventListener('click', closeRemainingModal);
+    btnOkRemaining.addEventListener('click', closeRemainingModal);
+    remainingModal.addEventListener('click', (e) => {
+      if (e.target === remainingModal) closeRemainingModal();
+    });
+  </script>
+</body>
+
+  <script>
+    // Gửi chiều cao thực tế của toàn bộ sơ đồ về trang cha để iframe không cắt nội dung.
+    (() => {
+      let lastHeight = 0;
+      let scheduled = false;
+
+      const reportMapHeight = () => {
+        scheduled = false;
+        const body = document.body;
+        const root = document.documentElement;
+        const main = document.querySelector('main');
+        const height = Math.ceil(Math.max(
+          body?.scrollHeight || 0,
+          root?.scrollHeight || 0,
+          main?.getBoundingClientRect().height || 0
+        ));
+        if (!height || height === lastHeight) return;
+        lastHeight = height;
+        window.parent.postMessage(
+          { type: 'AIHUB_MAP_HEIGHT', height },
+          window.location.origin
+        );
+      };
+
+      const scheduleReport = () => {
+        if (scheduled) return;
+        scheduled = true;
+        requestAnimationFrame(reportMapHeight);
+      };
+
+      window.addEventListener('load', scheduleReport);
+      window.addEventListener('resize', scheduleReport);
+      if (document.fonts?.ready) document.fonts.ready.then(scheduleReport);
+
+      if ('ResizeObserver' in window) {
+        const observer = new ResizeObserver(scheduleReport);
+        observer.observe(document.documentElement);
+        if (document.body) observer.observe(document.body);
+        const main = document.querySelector('main');
+        if (main) observer.observe(main);
+      }
+
+      scheduleReport();
+      setTimeout(scheduleReport, 100);
+      setTimeout(scheduleReport, 500);
+    })();
+  </script>
+</html>

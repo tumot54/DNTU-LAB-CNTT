@@ -1,4 +1,4 @@
-using DntuLab.Api.Domain;
+﻿using DntuLab.Api.Domain;
 using Microsoft.EntityFrameworkCore;
 
 namespace DntuLab.Api.Data;
@@ -10,6 +10,7 @@ public class LabDbContext(DbContextOptions<LabDbContext> options) : DbContext(op
     public DbSet<ThietBi> ThietBis => Set<ThietBi>();
     public DbSet<LichDay> LichDays => Set<LichDay>();
     public DbSet<NhatKyCheckIn> NhatKys => Set<NhatKyCheckIn>();
+    public DbSet<NhatKyTrucAIHub> NhatKyTrucAIHubs => Set<NhatKyTrucAIHub>();
     public DbSet<TicketSuCo> Tickets => Set<TicketSuCo>();
     public DbSet<YeuCauDoiPhong> YeuCaus => Set<YeuCauDoiPhong>();
     public DbSet<ThongBao> ThongBaos => Set<ThongBao>();
@@ -27,7 +28,7 @@ public class LabDbContext(DbContextOptions<LabDbContext> options) : DbContext(op
     protected override void OnModelCreating(ModelBuilder b)
     {
         b.Entity<NguoiDung>().ToTable(t =>
-            t.HasCheckConstraint("CK_NguoiDung_VaiTro", In("VaiTro", Roles.GV, Roles.KTV, Roles.QL)));
+            t.HasCheckConstraint("CK_NguoiDung_VaiTro", In("VaiTro", Roles.GV, Roles.KTV, Roles.QL, Roles.AIHUB_SUPERVISOR)));
 
         b.Entity<Phong>().ToTable(t =>
         {
@@ -47,7 +48,7 @@ public class LabDbContext(DbContextOptions<LabDbContext> options) : DbContext(op
         {
             t.HasCheckConstraint(
                 "CK_ThietBi_Loai",
-                In("Loai", LoaiThietBi.PC, LoaiThietBi.TV, LoaiThietBi.WIFI, LoaiThietBi.TUSAC, LoaiThietBi.KIT));
+                In("Loai", LoaiThietBi.PC, LoaiThietBi.TV, LoaiThietBi.WIFI, LoaiThietBi.TUSAC, LoaiThietBi.KIT, LoaiThietBi.AIHUB));
 
             t.HasCheckConstraint(
                 "CK_ThietBi_TrangThai",
@@ -81,6 +82,25 @@ public class LabDbContext(DbContextOptions<LabDbContext> options) : DbContext(op
             e.HasOne(x => x.LichDay).WithOne(l => l.NhatKy).HasForeignKey<NhatKyCheckIn>(x => x.LichDayId);
         });
 
+        b.Entity<NhatKyTrucAIHub>(e =>
+        {
+            e.ToTable(t => t.HasCheckConstraint(
+                "CK_NhatKyTrucAIHub_Gio",
+                "\"ThoiGianCheckOut\" IS NULL OR \"ThoiGianCheckOut\" >= \"ThoiGianCheckIn\""));
+
+            // Mỗi tài khoản chỉ có tối đa một phiên trực chưa check-out.
+            e.HasIndex(x => x.NguoiDungId)
+                .IsUnique()
+                .HasDatabaseName("UX_NhatKyTrucAIHub_DangMo")
+                .HasFilter("\"ThoiGianCheckOut\" IS NULL");
+
+            e.HasOne(x => x.NguoiDung)
+                .WithMany()
+                .HasForeignKey(x => x.NguoiDungId)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
+
+
         b.Entity<TicketSuCo>(e =>
         {
             e.ToTable(t => t.HasCheckConstraint(
@@ -89,7 +109,14 @@ public class LabDbContext(DbContextOptions<LabDbContext> options) : DbContext(op
                     TrangThaiTicket.BaoCaoCapTren, TrangThaiTicket.DaKhacPhuc)));
 
             e.Property(x => x.MaTicket).HasComputedColumnSql(Code("TK"), stored: true);
+
+            // Mỗi thiết bị chỉ có tối đa một Ticket chưa khắc phục.
+            e.HasIndex(x => x.ThietBiId)
+                .IsUnique()
+                .HasDatabaseName("UX_Ticket_ThietBi_DangMo")
+                .HasFilter("\"TrangThai\" <> 'Đã khắc phục'");
         });
+
 
         b.Entity<YeuCauDoiPhong>(e =>
         {

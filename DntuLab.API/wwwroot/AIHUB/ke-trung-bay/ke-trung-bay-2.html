@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chi tiết Kệ trưng bày 2 - DNTU Khoa CNTT</title>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-page: #f4f3ef;
+      --blue-card-bg: #dce8fc;
+      --blue-card-border: #99b8eb;
+      --blue-text: #152b54;
+
+      --green-bg: #ccefd0;
+      --green-border: #76c880;
+      --green-dot: #38a149;
+
+      --yellow-bg: #fbe5ae;
+      --yellow-border: #e5b54f;
+      --yellow-dot: #e69d19;
+
+      --red-bg: #f6b9bc;
+      --red-border: #e06c73;
+      --red-dot: #d93843;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Be Vietnam Pro', sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-page);
+      color: #1e242b;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* TOP NAVBAR */
+    .navbar {
+      background: linear-gradient(90deg, #871618 0%, #6e1012 100%);
+      color: #ffffff;
+      height: 58px;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+    }
+
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-logo {
+      width: 32px;
+      height: 32px;
+      background: #fff;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+    }
+
+    .brand-text {
+      line-height: 1.1;
+    }
+
+    .brand-text strong {
+      display: block;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+    }
+
+    .brand-text span {
+      font-size: 11.5px;
+      opacity: 0.9;
+    }
+
+    .btn-back {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .btn-back:hover {
+      background: rgba(255, 255, 255, 0.18);
+    }
+
+    .breadcrumb {
+      font-size: 15px;
+      color: rgba(255, 255, 255, 0.85);
+    }
+
+    .breadcrumb strong {
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      font-size: 14px;
+    }
+
+    .user-info {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 500;
+    }
+
+    .legend-group {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 500;
+    }
+
+    .legend-box {
+      width: 15px;
+      height: 15px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+
+    .legend-box.green { background-color: #2fb344; }
+    .legend-box.red { background-color: #eb4d4b; }
+    .legend-box.yellow { background-color: #f39c12; }
+
+    /* MAIN CONTAINER */
+    .container {
+      max-width: 1400px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 16px 24px 28px;
+      flex: 1;
+    }
+
+    /* TOP INFO CARD */
+    .shelf-header-card {
+      width: 420px;
+      max-width: 100%;
+      background-color: var(--blue-card-bg);
+      border: 1.5px solid var(--blue-card-border);
+      border-radius: 12px;
+      padding: 10px 18px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.04);
+    }
+
+    .shelf-header-card .sub {
+      font-size: 14px;
+      color: #1f2d3d;
+      font-weight: 500;
+    }
+
+    .shelf-header-card .title {
+      font-size: 24px;
+      font-weight: 800;
+      color: #0b1320;
+      line-height: 1.2;
+      margin: 1px 0;
+    }
+
+    .shelf-header-card .zone {
+      font-size: 13.5px;
+      color: #1f2d3d;
+      font-weight: 500;
+    }
+
+    /* BANNER TITLE */
+    .section-banner {
+      background-color: var(--blue-card-bg);
+      border: 1.5px solid var(--blue-card-border);
+      border-radius: 12px;
+      text-align: center;
+      padding: 9px 16px;
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--blue-text);
+      letter-spacing: 0.4px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.04);
+    }
+
+    /* CATEGORY ROWS */
+    .category-row {
+      display: grid;
+      grid-template-columns: 205px 1fr;
+      gap: 14px;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    /* LEFT CATEGORY LABEL CARD */
+    .cat-label {
+      background: #f9f8f6;
+      border: 1px solid #dcd9d2;
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+      min-height: 86px;
+    }
+
+    .cat-icon {
+      width: 34px;
+      height: 34px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #1a1f24;
+    }
+
+    .cat-info h3 {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: #11161b;
+      line-height: 1.25;
+    }
+
+    .cat-info p {
+      font-size: 13px;
+      color: #3a4149;
+      margin-top: 2px;
+      font-weight: 500;
+    }
+
+    /* RIGHT ITEMS CONTAINER (DASHED BORDER) */
+    .items-zone {
+      border: 1.5px dashed #c4c1b8;
+      border-radius: 14px;
+      padding: 10px 14px;
+      background-color: rgba(255, 255, 255, 0.25);
+    }
+
+    .grid-5 {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 16px;
+    }
+
+    .grid-3-wide {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 28px;
+      padding: 0 24px;
+    }
+
+    .grid-2-wide {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 48px;
+      padding: 0 110px;
+    }
+
+    .grid-3-doc {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 26px;
+      padding: 0 16px;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
+      padding: 0 10px;
+    }
+
+    /* DEVICE ITEM CARD */
+    .device-card {
+      position: relative;
+      border-radius: 11px;
+      padding: 10px 8px 9px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .device-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+    }
+
+    .device-card.ready {
+      background-color: var(--green-bg);
+      border: 1.5px solid var(--green-border);
+    }
+
+    .device-card.maintenance {
+      background-color: var(--yellow-bg);
+      border: 1.5px solid var(--yellow-border);
+    }
+
+    .device-card.broken {
+      background-color: var(--red-bg);
+      border: 1.5px solid var(--red-border);
+    }
+
+    .device-visual {
+      height: 62px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 4px;
+    }
+
+    .cabinet-card .device-visual {
+      height: 52px;
+    }
+
+    .device-code {
+      font-size: 14px;
+      font-weight: 800;
+      color: #10161d;
+      margin-bottom: 5px;
+    }
+
+    /* STATUS PILL */
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 3px 11px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #1f2933;
+      white-space: nowrap;
+    }
+
+    .ready .status-pill {
+      background-color: #eef8ef;
+      border: 1px solid #9dd2a4;
+    }
+
+    .maintenance .status-pill {
+      background-color: #fdf6e2;
+      border: 1px solid #e6c373;
+    }
+
+    .broken .status-pill {
+      background-color: #fdebed;
+      border: 1px solid #e59398;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .ready .dot { background-color: var(--green-dot); }
+    .maintenance .dot { background-color: var(--yellow-dot); }
+    .broken .dot { background-color: var(--red-dot); }
+
+    /* RESPONSIVE */
+    @media (max-width: 1150px) {
+      .grid-5 { grid-template-columns: repeat(3, 1fr); }
+      .grid-2-wide, .grid-3-wide, .grid-3-doc { padding: 0; }
+    }
+
+    @media (max-width: 820px) {
+      .navbar {
+        flex-direction: column;
+        height: auto;
+        padding: 12px 16px;
+        gap: 10px;
+      }
+      .category-row {
+        grid-template-columns: 1fr;
+      }
+      .grid-2-wide, .grid-3-wide, .grid-3-doc, .grid-4, .grid-5 {
+        grid-template-columns: repeat(2, 1fr);
+        padding: 0;
+      }
+    }
+
+    /* Đồng bộ giao diện Kệ 1: một trang cố định, không cuộn */
+    html, body { width: 100%; height: 100%; min-height: 0; overflow: hidden; }
+    body { display: block; background: #f4f3ef; }
+    #fit-stage { position: fixed; inset: 0; overflow: hidden; }
+    #fit-content { position: absolute; top: 0; left: 0; width: 1180px; transform-origin: top left; }
+    #fit-content .container { width: 1180px; max-width: none; padding: 12px 14px; margin: 0; }
+    .category-row { grid-template-columns: 170px 1fr; gap: 10px; margin-bottom: 7px; }
+    .category-row:last-child { margin-bottom: 0; }
+    .cat-label { min-height: 68px; padding: 8px 10px; gap: 9px; }
+    .items-zone { padding: 5px 8px; }
+    .grid-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+    .grid-3-wide { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; padding: 0 28px; }
+    .grid-2-wide { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px; padding: 0 100px; }
+    .grid-3-doc { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; padding: 0 24px; }
+    .grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; padding: 0 12px; }
+    .device-card { padding: 6px 5px; min-width: 0; }
+    .device-visual { height: 48px; margin-bottom: 2px; }
+    .cabinet-card .device-visual { height: 44px; }
+    .device-visual svg { max-height: 100%; max-width: 100%; }
+    .device-code { font-size: 12px; margin-bottom: 2px; }
+    .status-pill { padding: 2px 7px; font-size: 10px; }
+    .floating-back { position: fixed; z-index: 10; right: 12px; top: 10px;
+      border: 1px solid #b8c7df; background: #fff; color: #24364c;
+      border-radius: 8px; padding: 7px 10px; font-weight: 700; cursor: pointer;
+      box-shadow: 0 2px 8px #0002; font-size: 12px; opacity: .88; }
+    .floating-back:hover { opacity: 1; background: #eaf0fb; }
+
+  </style>
+</head>
+<body>
+  <button class="floating-back" id="btn-back-map" type="button" title="Quay lại sơ đồ AI-HUB" aria-label="Quay lại sơ đồ AI-HUB">← Sơ đồ AI-HUB</button>
+  <div id="fit-stage"><div id="fit-content">
+<!-- MAIN CONTENT -->
+  <main class="container">
+    <!-- ROW 1: STEM KIT (ĐÁNH SỐ LẠI TỪ STEM01) -->
+    <section class="category-row">
+      <div class="cat-label">
+        <div class="cat-icon">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+            <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+            <line x1="12" y1="22.08" x2="12" y2="12"></line>
+          </svg>
+        </div>
+        <div class="cat-info">
+          <h3>STEM KIT</h3>
+          <p>(5 bộ)</p>
+        </div>
+      </div>
+
+      <div class="items-zone">
+        <div class="grid-5" id="stem-grid"></div>
+      </div>
+    </section>
+
+    <!-- ROW 2: GIẤY CHỨNG NHẬN / BẰNG KHEN -->
+    <section class="category-row">
+      <div class="cat-label">
+        <div class="cat-icon">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <circle cx="10" cy="11" r="2"></circle>
+            <path d="M16 17l-1.5-1-1.5 1V13h3v4z"></path>
+          </svg>
+        </div>
+        <div class="cat-info">
+          <h3>Giấy chứng nhận<br>Bằng khen</h3>
+          <p>(3 khung)</p>
+        </div>
+      </div>
+
+      <div class="items-zone">
+        <div class="grid-3-wide" id="cert-grid"></div>
+      </div>
+    </section>
+
+    <!-- ROW 3: CỜ LƯU NIỆM (BANNER) -->
+    <section class="category-row">
+      <div class="cat-label">
+        <div class="cat-icon">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 4h16"></path>
+            <path d="M6 4v12l6 5 6-5V4"></path>
+          </svg>
+        </div>
+        <div class="cat-info">
+          <h3>Cờ lưu niệm<br>(Banner)</h3>
+          <p>(2 cờ)</p>
+        </div>
+      </div>
+
+      <div class="items-zone">
+        <div class="grid-2-wide" id="banner-grid"></div>
+      </div>
+    </section>
+
+    <!-- ROW 4: SÁCH / TÀI LIỆU -->
+    <section class="category-row">
+      <div class="cat-label">
+        <div class="cat-icon">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+            <path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15z"></path>
+          </svg>
+        </div>
+        <div class="cat-info">
+          <h3>Sách / Tài liệu</h3>
+          <p>(Nhiều cuốn)</p>
+        </div>
+      </div>
+
+      <div class="items-zone">
+        <div class="grid-3-doc" id="doc-grid"></div>
+      </div>
+    </section>
+
+    <!-- ROW 5: TỦ LƯU TRỮ -->
+    <section class="category-row">
+      <div class="cat-label">
+        <div class="cat-icon">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+            <line x1="12" y1="4" x2="12" y2="20"></line>
+            <line x1="9" y1="11" x2="9" y2="13"></line>
+            <line x1="15" y1="11" x2="15" y2="13"></line>
+          </svg>
+        </div>
+        <div class="cat-info">
+          <h3>Tủ lưu trữ</h3>
+          <p>(4 ngăn)</p>
+        </div>
+      </div>
+
+      <div class="items-zone">
+        <div class="grid-4" id="cabinet-grid"></div>
+      </div>
+    </section>
+  </main>
+  </div></div>
+
+  <script>
+    function getStemKitSVG(index) {
+      const shirtColor = index === 3 ? '#fb923c' : '#38bdf8';
+      return `
+        <svg width="84" height="58" viewBox="0 0 84 58" fill="none">
+          <polygon points="8,16 44,7 66,15 30,25" fill="#ffffff" stroke="#0f172a" stroke-width="1.8" stroke-linejoin="round"/>
+          <polygon points="8,16 30,25 30,45 8,36" fill="#f1f5f9" stroke="#0f172a" stroke-width="1.8" stroke-linejoin="round"/>
+          <polygon points="30,25 66,15 66,35 30,45" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.8" stroke-linejoin="round"/>
+          <path d="M44 46 C44 37, 50 33, 58 33 C66 33, 72 37, 72 46 Z" fill="${shirtColor}" stroke="#0f172a" stroke-width="1.8"/>
+          <rect x="48" y="21" width="20" height="14" rx="7" fill="#38bdf8" stroke="#0f172a" stroke-width="1.8"/>
+          <rect x="51" y="24" width="14" height="8" rx="3.5" fill="#0f172a"/>
+          <circle cx="55.5" cy="28" r="1.8" fill="#ffffff"/>
+          <circle cx="60.5" cy="28" r="1.8" fill="#ffffff"/>
+          <circle cx="47" cy="28" r="2.2" fill="#facc15" stroke="#0f172a" stroke-width="1.3"/>
+          <circle cx="69" cy="28" r="2.2" fill="#facc15" stroke="#0f172a" stroke-width="1.3"/>
+        </svg>
+      `;
+    }
+
+    function getCertificateSVG() {
+      return `
+        <svg width="78" height="54" viewBox="0 0 78 54" fill="none">
+          <rect x="13" y="4" width="52" height="42" rx="2" fill="#d99b38" stroke="#4a2e0b" stroke-width="1.8"/>
+          <rect x="18" y="9" width="42" height="32" fill="#fefce8" stroke="#92400e" stroke-width="1.2"/>
+          <line x1="24" y1="16" x2="54" y2="16" stroke="#b45309" stroke-width="2" stroke-linecap="round"/>
+          <line x1="27" y1="22" x2="51" y2="22" stroke="#d97706" stroke-width="1.5" stroke-linecap="round"/>
+          <line x1="25" y1="27" x2="43" y2="27" stroke="#d97706" stroke-width="1.5" stroke-linecap="round"/>
+          <circle cx="51" cy="31" r="3.5" fill="#ea580c" stroke="#7c2d12" stroke-width="1.1"/>
+          <polygon points="49.5,34 48,40 51,38 54,40 52.5,34" fill="#ea580c"/>
+        </svg>
+      `;
+    }
+
+    function getBannerSVG(variant) {
+      const fillMain = variant === 0 ? '#facc15' : '#4ade80';
+      const fillBorder = variant === 0 ? '#ca8a04' : '#16a34a';
+      return `
+        <svg width="64" height="56" viewBox="0 0 64 56" fill="none">
+          <line x1="12" y1="7" x2="52" y2="7" stroke="#1e293b" stroke-width="2.4" stroke-linecap="round"/>
+          <circle cx="12" cy="7" r="2.5" fill="#ca8a04" stroke="#1e293b" stroke-width="1.2"/>
+          <circle cx="52" cy="7" r="2.5" fill="#ca8a04" stroke="#1e293b" stroke-width="1.2"/>
+          <polygon points="16,9 48,9 48,37 32,49 16,37" fill="${fillMain}" stroke="${fillBorder}" stroke-width="2" stroke-linejoin="round"/>
+          <polygon points="19,12 45,12 45,35.5 32,45.5 19,35.5" fill="none" stroke="#ffffff" stroke-opacity="0.65" stroke-width="1.2"/>
+          ${variant === 0 ? `
+            <polygon points="32,18 34.8,23.8 41.2,24.7 36.6,29.2 37.7,35.5 32,32.5 26.3,35.5 27.4,29.2 22.8,24.7 29.2,23.8" fill="#ffffff" stroke="#b45309" stroke-width="1.2"/>
+          ` : ''}
+        </svg>
+      `;
+    }
+
+    function getBookStackSVG() {
+      return `
+        <svg width="64" height="54" viewBox="0 0 64 54" fill="none">
+          <rect x="13" y="29" width="38" height="13" rx="3" fill="#2563eb" stroke="#0f172a" stroke-width="1.8"/>
+          <rect x="17" y="32" width="32" height="7" rx="1.5" fill="#f8fafc"/>
+          <line x1="22" y1="32" x2="22" y2="39" stroke="#cbd5e1" stroke-width="1.2"/>
+          <line x1="27" y1="32" x2="27" y2="39" stroke="#cbd5e1" stroke-width="1.2"/>
+          <rect x="15" y="14" width="35" height="13" rx="3" fill="#3b82f6" stroke="#0f172a" stroke-width="1.8"/>
+          <rect x="19" y="17" width="29" height="7" rx="1.5" fill="#ffffff"/>
+          <line x1="24" y1="17" x2="24" y2="24" stroke="#cbd5e1" stroke-width="1.2"/>
+          <line x1="29" y1="17" x2="29" y2="24" stroke="#cbd5e1" stroke-width="1.2"/>
+        </svg>
+      `;
+    }
+
+    function getCabinetSVG() {
+      return `
+        <svg width="82" height="50" viewBox="0 0 82 50" fill="none">
+          <rect x="6" y="3" width="70" height="44" rx="4" fill="#f3c69f" stroke="#1e293b" stroke-width="2"/>
+          <line x1="41" y1="3" x2="41" y2="47" stroke="#1e293b" stroke-width="1.8"/>
+          <line x1="36" y1="21" x2="36" y2="28" stroke="#1e293b" stroke-width="2.2" stroke-linecap="round"/>
+          <line x1="46" y1="21" x2="46" y2="28" stroke="#1e293b" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>
+      `;
+    }
+
+    // Đánh số lại từ STEM01 đến STEM05 cho Kệ trưng bày 2
+    const stemData = Array.from({ length: 5 }, (_, i) => ({
+      code: `STEM0${i + 1}`,
+      status: 'ready',
+      label: 'Sẵn sàng'
+    }));
+
+    const certData = Array.from({ length: 3 }, (_, i) => ({
+      code: `CN0${i + 1}`,
+      status: 'ready',
+      label: 'Sẵn sàng'
+    }));
+
+    const bannerData = Array.from({ length: 2 }, (_, i) => ({
+      code: `CỜ0${i + 1}`,
+      status: 'ready',
+      label: 'Sẵn sàng'
+    }));
+
+    const docData = Array.from({ length: 3 }, (_, i) => ({
+      code: `TL0${i + 1}`,
+      status: 'ready',
+      label: 'Sẵn sàng'
+    }));
+
+    const cabinetData = Array.from({ length: 4 }, (_, i) => ({
+      code: `TỦ0${i + 1}`,
+      status: 'ready',
+      label: 'Sẵn sàng'
+    }));
+
+    function renderCards(containerId, items, svgGenerator, extraClass = '') {
+      const container = document.getElementById(containerId);
+      container.innerHTML = items.map((item, idx) => `
+        <div class="device-card ${item.status} ${extraClass}">
+          <div class="device-visual">${svgGenerator(idx)}</div>
+          <div class="device-code">${item.code}</div>
+          <div class="status-pill">
+            <span class="dot"></span>
+            <span>${item.label}</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    renderCards('stem-grid', stemData, getStemKitSVG);
+    renderCards('cert-grid', certData, getCertificateSVG);
+    renderCards('banner-grid', bannerData, getBannerSVG);
+    renderCards('doc-grid', docData, getBookStackSVG);
+    renderCards('cabinet-grid', cabinetData, getCabinetSVG, 'cabinet-card');
+
+    function fitShelfToViewport() {
+      const stage = document.getElementById('fit-stage');
+      const content = document.getElementById('fit-content');
+      const naturalWidth = 1180;
+      const naturalHeight = content.scrollHeight;
+      const scale = Math.min((stage.clientWidth - 8) / naturalWidth, (stage.clientHeight - 8) / naturalHeight, 1);
+      content.style.transform = `scale(${scale})`;
+      content.style.left = `${Math.max(0, (stage.clientWidth - naturalWidth * scale) / 2)}px`;
+      content.style.top = `${Math.max(0, (stage.clientHeight - naturalHeight * scale) / 2)}px`;
+    }
+    window.addEventListener('resize', fitShelfToViewport);
+    requestAnimationFrame(fitShelfToViewport);
+    window.addEventListener('load', fitShelfToViewport);
+    document.getElementById('btn-back-map')?.addEventListener('click', () => {
+      window.parent.postMessage({ type: 'AIHUB_SHELF_BACK' }, window.location.origin);
+    });
+  </script>
+</body>
+</html>

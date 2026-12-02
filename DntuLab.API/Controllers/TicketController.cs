@@ -11,7 +11,7 @@ namespace DntuLab.Api.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-[Authorize(Roles = "KTV,QL,GV")]
+[Authorize(Roles = "KTV,QL,GV,AIHUB_SUPERVISOR")]
 public class TicketController : ControllerBase
 {
     private readonly LabDbContext _context;
@@ -21,9 +21,50 @@ public class TicketController : ControllerBase
         _context = context;
     }
 
+    // Phân loại màu ban đầu theo nội dung Ticket để không đánh dấu mọi sự cố là Hỏng.
+    // Thiếu linh kiện thông thường/hỏng nhẹ vẫn có thể sử dụng: Đang bảo trì (vàng).
+    // Hỏng rõ ràng hoặc thiếu bộ phận thiết yếu khiến không thể vận hành: Hỏng (đỏ).
+    private static string GetInitialDeviceStatus(string? loaiLoi, string? ghiChu)
+    {
+        var text = $"{loaiLoi} {ghiChu}".Trim().ToLowerInvariant();
+
+        var usableIndicators = new[]
+        {
+            "hỏng nhẹ", "hư hỏng nhẹ", "vẫn hoạt động", "vẫn sử dụng",
+            "sử dụng tạm", "thiếu linh kiện", "thiếu phụ kiện",
+            "chờ bổ sung linh kiện", "chờ thay thế linh kiện"
+        };
+
+        var criticalIndicators = new[]
+        {
+            "không thể sử dụng", "không sử dụng được", "không hoạt động",
+            "ngừng hoạt động", "không lên nguồn", "không khởi động",
+            "không thể vận hành", "thiếu linh kiện quan trọng",
+            "thiếu bộ phận bắt buộc", "thiếu dây nguồn", "thiếu nguồn điện",
+            "thiếu adapter", "thiếu bộ sạc", "thiếu pin", "thiếu động cơ",
+            "thiếu bộ điều khiển", "bị cháy", "rò điện", "chập điện",
+            "mất an toàn", "nguy hiểm", "vỡ màn hình"
+        };
+
+        // Tình huống không thể sử dụng luôn ưu tiên đỏ, kể cả có chữ thiếu linh kiện.
+        if (criticalIndicators.Any(text.Contains))
+            return TrangThaiThietBi.Hong;
+
+        // Có bằng chứng rõ vẫn dùng được hoặc chỉ thiếu linh kiện thông thường: vàng.
+        if (usableIndicators.Any(text.Contains))
+            return TrangThaiThietBi.DangBaoTri;
+
+        // Ticket ghi nhận hỏng/hư hỏng mà không có dấu hiệu giảm nhẹ: đỏ.
+        if (text.Contains("hỏng") || text.Contains("hư hỏng") || text.Contains("bị hư"))
+            return TrangThaiThietBi.Hong;
+
+        // Giữ hành vi an toàn cũ cho loại sự cố không đủ thông tin: đỏ.
+        return TrangThaiThietBi.Hong;
+    }
+
     // Giang vien chi xem Ticket thuoc phong dang thao tac; KTV/QL co the xem tuong tu.
     [HttpGet("phong/{maPhong}")]
-    [Authorize(Roles = "GV,KTV,QL")]
+    [Authorize(Roles = "GV,KTV,QL,AIHUB_SUPERVISOR")]
     public async Task<IActionResult> GetByRoom(string maPhong)
     {
         if (string.IsNullOrWhiteSpace(maPhong))
@@ -59,8 +100,8 @@ public class TicketController : ControllerBase
                 x.KtvXuLyId,
                 x.ThoiGianCapNhat,
                 x.ThoiGianHoanTat,
-                DaSuDungQuyenHoanTac = x.ThietBi.DaSuDungQuyenHoanTac,
-                CoTheHoanTac = !x.ThietBi.DaSuDungQuyenHoanTac && x.TrangThai == TrangThaiTicket.ChoXuLy
+                DaSuDungQuyenHoanTac = x.DaSuDungQuyenHoanTac,
+                CoTheHoanTac = !x.DaSuDungQuyenHoanTac && x.TrangThai == TrangThaiTicket.ChoXuLy
             })
             .ToListAsync();
 
@@ -179,8 +220,8 @@ public class TicketController : ControllerBase
                 x.KtvXuLyId,
                 x.ThoiGianCapNhat,
                 x.ThoiGianHoanTat,
-                DaSuDungQuyenHoanTac = x.ThietBi.DaSuDungQuyenHoanTac,
-                CoTheHoanTac = !x.ThietBi.DaSuDungQuyenHoanTac && x.TrangThai == TrangThaiTicket.ChoXuLy
+                DaSuDungQuyenHoanTac = x.DaSuDungQuyenHoanTac,
+                CoTheHoanTac = !x.DaSuDungQuyenHoanTac && x.TrangThai == TrangThaiTicket.ChoXuLy
             })
             .ToListAsync();
 
@@ -193,7 +234,7 @@ public class TicketController : ControllerBase
     }
 
     [HttpPost]
-    [Authorize(Roles = "KTV,QL,GV")]
+    [Authorize(Roles = "KTV,QL,GV,AIHUB_SUPERVISOR")]
     public async Task<IActionResult> Tao(
         [FromBody] TaoTicketRequest request)
     {
@@ -225,24 +266,45 @@ public class TicketController : ControllerBase
         if (User.IsInRole(Roles.KTV) && thietBi.TrangThai == TrangThaiThietBi.SanSang)
             return Conflict(new { success = false, message = "KTV chỉ được thao tác trên thiết bị màu đỏ hoặc vàng. Thiết bị màu xanh không thể tạo Ticket từ tài khoản KTV." });
 
-        var ticketDangMo = await _context.Tickets.AnyAsync(x =>
-            x.ThietBiId == request.ThietBiId && x.TrangThai != TrangThaiTicket.DaKhacPhuc);
-        if (ticketDangMo)
-            return Conflict(new { success = false, message = "Thiết bị đã có Ticket chưa hoàn tất. Không tạo Ticket trùng." });
+        var ticket = await _context.Tickets
+            .Where(x => x.ThietBiId == thietBi.Id && x.DaSuDungQuyenHoanTac &&
+                        x.TrangThai == TrangThaiTicket.DaKhacPhuc)
+            .OrderByDescending(x => x.Id)
+            .FirstOrDefaultAsync();
 
-        var ticket = new TicketSuCo
+        if (ticket == null)
         {
-            ThietBiId = thietBi.Id,
-            ThietBi = thietBi,
-            LoaiLoi = request.LoaiLoi,
-            GhiChu = request.GhiChu,
-            NguoiBaoId = nguoiBaoId,
-            ThoiGianTao = DateTime.Now,
-            TrangThai = TrangThaiTicket.ChoXuLy
-        };
+            var ticketDangMo = await _context.Tickets.AnyAsync(x =>
+                x.ThietBiId == request.ThietBiId && x.TrangThai != TrangThaiTicket.DaKhacPhuc);
+            if (ticketDangMo)
+                return Conflict(new { success = false, message = "Thiết bị đã có Ticket chưa hoàn tất. Không tạo Ticket trùng." });
 
-        _context.Tickets.Add(ticket);
-        thietBi.TrangThai = TrangThaiThietBi.Hong;
+            ticket = new TicketSuCo
+            {
+                ThietBiId = thietBi.Id,
+                ThietBi = thietBi,
+                LoaiLoi = request.LoaiLoi,
+                GhiChu = request.GhiChu,
+                NguoiBaoId = nguoiBaoId,
+                ThoiGianTao = DateTime.Now,
+                TrangThai = TrangThaiTicket.ChoXuLy
+            };
+            _context.Tickets.Add(ticket);
+        }
+        else
+        {
+            // Kích hoạt lại chính Ticket đã gỡ; giữ nguyên cờ đã dùng quyền hoàn tác.
+            ticket.LoaiLoi = request.LoaiLoi;
+            ticket.GhiChu = request.GhiChu;
+            ticket.NguoiBaoId = nguoiBaoId;
+            ticket.ThoiGianTao = DateTime.Now;
+            ticket.TrangThai = TrangThaiTicket.ChoXuLy;
+            ticket.KtvXuLyId = null;
+            ticket.ThoiGianCapNhat = null;
+            ticket.ThoiGianHoanTat = null;
+        }
+        // Trạng thái thiết bị phải phản ánh mức độ sự cố, không mặc định mọi Ticket là đỏ.
+        thietBi.TrangThai = GetInitialDeviceStatus(ticket.LoaiLoi, ticket.GhiChu);
         await _context.SaveChangesAsync();
 
         return CreatedAtAction(
@@ -256,8 +318,8 @@ public class TicketController : ControllerBase
                 thietBiId = ticket.ThietBiId,
                 maThietBi = ticket.ThietBi.MaThietBi,
                 trangThai = ticket.TrangThai,
-                daSuDungQuyenHoanTac = thietBi.DaSuDungQuyenHoanTac,
-                coTheHoanTac = !thietBi.DaSuDungQuyenHoanTac
+                daSuDungQuyenHoanTac = ticket.DaSuDungQuyenHoanTac,
+                coTheHoanTac = !ticket.DaSuDungQuyenHoanTac
             });
     }
 
@@ -371,9 +433,9 @@ public class TicketController : ControllerBase
         });
     }
 
-    // Hoàn tác Ticket vừa tạo: xóa hẳn Ticket, trả thiết bị về Sẵn sàng và khóa quyền hoàn tác cho thiết bị này.
+    // Hoàn tác Ticket: ẩn khỏi danh sách đang xử lý, giữ nguyên bản ghi và khóa quyền gỡ trên chính Ticket.
     [HttpPost("{id:int}/hoan-tac")]
-    [Authorize(Roles = "GV,KTV,QL")]
+    [Authorize(Roles = "GV,KTV,QL,AIHUB_SUPERVISOR")]
     public async Task<IActionResult> HoanTac(int id)
     {
         var userIdValue = User.FindFirstValue(ClaimTypes.NameIdentifier);
@@ -400,25 +462,27 @@ public class TicketController : ControllerBase
             if (device == null)
                 return NotFound(new { success = false, message = "Không tìm thấy thiết bị của Ticket." });
 
-            if (device.DaSuDungQuyenHoanTac)
-                return Conflict(new { success = false, message = "Thiết bị đã sử dụng quyền hoàn tác. Không thể hoàn tác thêm lần nữa." });
+            if (ticket.DaSuDungQuyenHoanTac)
+                return Conflict(new { success = false, message = "Ticket đã sử dụng quyền hoàn tác. Vui lòng liên hệ Kỹ thuật viên (KTV) để được hỗ trợ xử lý sự cố." });
 
             if (ticket.TrangThai != TrangThaiTicket.ChoXuLy)
                 return Conflict(new { success = false, message = "Chỉ Ticket mới ở trạng thái Chờ xử lý mới được hoàn tác." });
 
 
-            device.DaSuDungQuyenHoanTac = true;
+            ticket.DaSuDungQuyenHoanTac = true;
+            ticket.TrangThai = TrangThaiTicket.DaKhacPhuc;
+            ticket.ThoiGianHoanTat = DateTime.Now;
+            ticket.ThoiGianCapNhat = DateTime.Now;
             device.TrangThai = TrangThaiThietBi.SanSang;
-            _context.Tickets.Remove(ticket);
             await _context.SaveChangesAsync();
             await transaction.CommitAsync();
 
             return Ok(new
             {
                 success = true,
-                message = "Đã hoàn tác và xóa Ticket. Thiết bị đã sử dụng quyền hoàn tác.",
+                message = "Đã gỡ Ticket. Ticket đã sử dụng quyền hoàn tác.",
                 thietBiId = device.Id,
-                daSuDungQuyenHoanTac = true
+                daSuDungQuyenHoanTac = ticket.DaSuDungQuyenHoanTac
             });
         });
     }
@@ -458,8 +522,8 @@ public class TicketController : ControllerBase
 
                 x.ThoiGianCapNhat,
                 x.ThoiGianHoanTat,
-                DaSuDungQuyenHoanTac = x.ThietBi.DaSuDungQuyenHoanTac,
-                CoTheHoanTac = !x.ThietBi.DaSuDungQuyenHoanTac && x.TrangThai == TrangThaiTicket.ChoXuLy
+                DaSuDungQuyenHoanTac = x.DaSuDungQuyenHoanTac,
+                CoTheHoanTac = !x.DaSuDungQuyenHoanTac && x.TrangThai == TrangThaiTicket.ChoXuLy
             })
             .FirstOrDefaultAsync();
 

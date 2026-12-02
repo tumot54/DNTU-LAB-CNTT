@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Danh sách 20 hộp lưu trữ - AI-HUB</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:"Segoe UI",Arial,sans-serif;background:#f3f6fb;color:#172b4d}
+body{padding:18px}.panel{max-width:1050px;margin:0 auto;background:#fff;border:1px solid #d5e0ef;border-radius:14px;box-shadow:0 8px 24px rgba(15,35,65,.10);overflow:hidden}
+.header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 20px;border-bottom:1px solid #dce5f1}
+h1{font-size:20px;margin:0}.sub{font-size:13px;color:#667085;margin-top:4px}
+.close{border:0;background:#eef3fb;color:#344054;border-radius:8px;padding:9px 13px;font-weight:600;cursor:pointer}
+.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;padding:18px}
+.box-item{min-height:108px;border:1px solid #b8d9bf;border-radius:10px;background:#dcf3df;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;cursor:pointer;transition:.15s}
+.box-item:hover{transform:translateY(-2px);box-shadow:0 5px 14px rgba(15,35,65,.12);border-color:#4e9b5e}
+.box-item svg{width:74px;height:54px;flex-shrink:0}.box-item span{font-size:14px;font-weight:700;color:#173c22}
+.status{font-size:11px;color:#475467;background:#fff;padding:2px 8px;border-radius:99px}
+.detail-layer{position:fixed;inset:0;background:rgba(16,24,40,.45);display:none;align-items:center;justify-content:center;padding:16px;z-index:5}
+.detail-layer.show{display:flex}.detail-frame{width:min(1240px,100%);height:min(900px,96vh);border:0;border-radius:14px;background:#fff;box-shadow:0 18px 50px rgba(0,0,0,.25)}
+@media(max-width:700px){body{padding:8px}.grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:10px}.box-item{min-height:92px}.box-item svg{width:60px;height:auto}.header{padding:12px}.detail-frame{height:96vh}}
+@media(max-width:480px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}h1{font-size:17px}}
+
+.box-item.ready{background:#dcf3df;border-color:#b8d9bf}
+.box-item.maintenance{background:#fff0b8;border-color:#e5b54f}
+.box-item.broken{background:#f6b9bc;border-color:#e06c73}
+.box-item .status{display:none}
+
+</style>
+</head>
+<body>
+<main class="panel">
+  <header class="header">
+    <div><h1>20 hộp lưu trữ AI-HUB</h1><div class="sub">Chọn một hộp để xem thông tin và ghi nhận sự cố</div></div>
+    <button class="close" type="button" onclick="closeList()">← Quay lại sơ đồ</button>
+  </header>
+  <section class="grid" aria-label="Danh sách 20 hộp lưu trữ">
+
+      <button class="box-item" type="button" data-box-id="HLT01" aria-label="Mở hộp lưu trữ HLT01">
+        <svg width="74" height="54" viewBox="0 0 74 54" fill="none" aria-hidden="true">
+          <!-- Container Body -->
+          <polygon points="13,18 61,18 57,46 17,46" fill="#67e8f9" stroke="#0f172a" stroke-width="1.8" stroke-linejoin="round"/>
+          <polygon points="15,27 59,27 57,46 17,46" fill="#22d3ee"/>
+          <!-- Lid -->
+          <rect x="10" y="11" width="54" height="7" rx="2" fill="#a5f3fc" stroke="#0f172a" stroke-width="1.8"/>
+          <!-- Side Latches -->
+          <rect x="8" y="13" width="4" height="7" rx="1" fill="#0284c7" stroke="#0f172a" stroke-width="1.3"/>
+          <rect x="62" y="13" width="4" height="7" rx="1" fill="#0284c7" stroke="#0f172a" stroke-width="1.3"/>
+        </svg>
+        <span>HLT01</span>
+        <small class="status" data-status-for="HLT01"></small>
+      </button>
+
+      <button class="box-item" type="button" data-box-id="HLT02" aria-label="Mở hộp lưu trữ HLT02">
+        <svg width="74" height="54" viewBox="0 0 74 54" fill="none" aria-hidden="true">
+          <!-- Container Body -->
+          <polygon points="13,18 61,18 57,46 17,46" fill="#67e8f9" stroke="#0f172a" stroke-width="1.8" stroke-linejoin="round"/>
+          <polygon points="15,27 59,27 57,46 17,46" fill="#22d3ee"/>
+          <!-- Lid -->
+          <rect x="10" y="11" width="54" height="7" rx="2" fill="#a5f3fc" stroke="#0f172a" stroke-width="1.8"/>
+          <!-- Side Latches -->
+          <rect x="8" y="13" width="4" height="7" rx="1" fill="#0284c7" stroke="#0f172a" stroke-width="1.3"/>
+          <rect x="62" y="13" width="4" height="7" rx="1" fill="#0284c7" stroke="#0f172a" stroke-width="1.3"/>
+        </svg>
+        <span>HLT02</span>
+        <small class="status" data-status-for="HLT02"></small>
+      </button>
+
+      <button class="box-item" type="button" data-box-id="HLT03" aria-label="Mở hộp lưu trữ HLT03">
+        <svg width="74" height="54" viewBox="0 0 74 54" fill="none" aria-hidden="true">
+          <!-- Container Body -->
+          <polygon points="13,18 61,18 57,46 17,46" fill="#67e8f9" stroke="#0f172a" stroke-width="1.8" stroke-linejoin="round"/>
+          <polygon points="15,27 59,27 57,46 17,46" fill="#22d3ee"/>
+          <!-- Lid -->
+          <rect x="10" y="11" width="54" height="7" rx="2" fill="#a5f3fc" stroke="#0f172a" stroke-width="1.8"/>
+          <!-- Side Latches -->
+          <rect x="8" y="13" width="4" height="7" rx="1" fill="#0284c7" stroke="#0f172a" stroke-width="1.3"/>
+          <rect x="62" y="13" width="4" height="7" rx="1" fill="#0284c7" stroke="#0f172a" stroke-width="1.3"/>
+        </svg>
+        <span>HLT03</span>
+        <small class="status" data-status-for="HLT03"></small>
+      </button>
+
+      <button class="box-item" type="button" data-box-id="HLT04" aria-label="Mở hộp lưu trữ HLT04">
+        <svg width="74" height="54" viewBox="0 0 74 54" fill="none" aria-hidden="true">
+          <!-- Container Body -->
+          <polygon points="13,18 61,18 57,46 17,46" fill="#67e8f9" stroke="#0f172a" stroke-width="1.8" stroke-linejoin="round"/>
+          <polygon points="15,27 59,27 57,46 17,46" fill="#22d3ee"/>
+          <!-- Lid -->
+          <rect x="10" y="11" width="54" height="7" rx="2" fill="#a5f3fc" stroke="#0f172a" stroke-width="1.8"/>
+          <!-- Side Latches -->
+          <rect x="8" y="13" width="4" height="7" rx="1" fill="#0284c7" stroke="#0f172a" stroke-width="1.3"/>
+          <rect x="62" y="13" width="4" height="7" rx="1" fill="#0284c7" stroke="#0f172a" stroke-width="1.3"/>
+        </svg>
+        <span>HLT04</span>
+        <small class="status" data-status-for="HLT04"></small>
+      </button>
+
+      <button class="box-item" type="button" data-box-id="HLT05" aria-label="Mở hộp lưu trữ HLT05">
+        <svg width="74" height="54" viewBox="0 0 74 54" fill="none" aria-hidden="true">
+          <!-- Container Body -->
+          <polygon points="13,18 61,18 57,46 17,46" fill="#67e8f9" stroke="#0f172a" stroke-width="1.8" stroke-linejoin="round"/>
+          <polygon points="15,27 59,27 57,46 17,46" fill="#22d3ee"/>
+          <!-- Lid -->
+          <rect x="10" y="11" width="54" height="7" rx="2" fill="#a5f3fc" stroke="#0f172a" stroke-width="1.8"/>
+          <!-- Side Latches -->
+          <rect x="8" y="13" width="4" height="7" rx="1" fill="#0284c7" stroke="#0f172a" stroke-width="1.3"/>
+          <rect x="62" y="13" width="4" height="7" rx="1" fill="#0284c7" stroke="#0f172a" stroke-width="1.3"/>
+        </svg>
+        <span>HLT05</span>
+        <small class="status" data-status-for="HLT05"></small>
+      </button>
+
+      <button class="box-item" type="button" data-box-id="HLT06" aria-label="Mở hộp lưu trữ HLT06">
+        <svg width="74" height="54" viewBox="0 0 74 54" fill="none" aria-hidden="true">
+          <!-- Container Body -->
+          <polygon points="13,18 61,18 57,46 17,46" fill="#67e8f9" stroke="#0f172a" stroke-width="1.8" stroke-linejoin="round"/>
+          <polygon points="15,27 59,27 57,46 17,46" fill="#22d3ee"/>
+          <!-- Lid -->
+          <rect x="10" y="11" width="54" height="7" rx="2" fill="#a5f3fc" stroke="#0f172a" stroke-width="1.8"/>
+          <!-- Side Latches -->
+          <rect x="8" y="13" width="4" height="7" rx="1" fill="#0284c7" stroke="#0f172a" stroke-width="1.3"/>
+          <rect x="62" y="13" width="4" height="7" rx="1" fill="#0284c7" stroke="#0f172a" stroke-width="1.3"/>
+        </svg>
+        <span>HLT06</span>
+        <small class="status" data-status-for="HLT06"></small>
+      </button>
+
+      <button class="box-item" type="button" data-box-id="HLT07" aria-label="Mở hộp lưu trữ HLT07">
+        <svg width="74" height="54" viewBox="0 0 74 54" fill="none" aria-hidden="true">
+          <!-- Container Body -->
+          <polygon points="13,18 61,18 57,46 17,46" fill="#67e8f9" stroke="#0f172a" stroke-width="1.8" stroke-linejoin="round"/>
+          <polygon points="15,27 59,27 57,46 17,46" fill="#22d3ee"/>
+          <!-- Lid -->
+          <rect x="10" y="11" width="54" height="7" rx="2" fill="#a5f3fc" stroke="#0f172a" stroke-width="1.8"/>
+          <!-- Side Latches -->
+          <rect x="8" y="13" width="4" height="7" rx="1" fill="#0284c7" stroke="#0f172a" stroke-width="1.3"/>
+          <rect x="62" y="13" width="4" height="7" rx="1" fill="#0284c7" stroke="#0f172a" stroke-width="1.3"/>
+        </svg>
+        <span>HLT07</span>
+        <small class="status" data-status-for="HLT07"></small>
+      </button>
+
+      <button class="box-item" type="button" data-box-id="HLT08" aria-label="Mở hộp lưu trữ HLT08">
+        <svg width="74" height="54" viewBox="0 0 74 54" fill="none" aria-hidden="true">
+          <!-- Container Body -->
+          <polygon points="13,18 61,18 57,46 17,46" fill="#67e8f9" stroke="#0f172a" stroke-width="1.8" stroke-linejoin="round"/>
+          <polygon points="15,27 59,27 57,46 17,46" fill="#22d3ee"/>
+          <!-- Lid -->
+          <rect x="10" y="11" width="54" height="7" rx="2" fill="#a5f3fc" stroke="#0f172a" stroke-width="1.8"/>
+          <!-- Side Latches -->
+          <rect x="8" y="13" width="4" height="7" rx="1" fill="#0284c7" stroke="#0f172a" stroke-width="1.3"/>
+          <rect x="62" y="13" width="4" height="7" rx="1" fill="#0284c7" stroke="#0f172a" stroke-width="1.3"/>
+        </svg>
+        <span>HLT08</span>
+        <small class="status" data-status-for="HLT08"></small>
+      </button>
+
+      <button class="box-item" type="button" data-box-id="HLT09" aria-label="Mở hộp lưu trữ HLT09">
+        <svg width="74" height="54" viewBox="0 0 74 54" fill="none" aria-hidden="true">
+          <!-- Container Body -->
+          <polygon points="13,18 61,18 57,46 17,46" fill="#67e8f9" stroke="#0f172a" stroke-width="1.8" stroke-linejoin="round"/>
+          <polygon points="15,27 59,27 57,46 17,46" fill="#22d3ee"/>
+          <!-- Lid -->
+          <rect x="10" y="11" width="54" height="7" rx="2" fill="#a5f3fc" stroke="#0f172a" stroke-width="1.8"/>
+          <!-- Side Latches -->
+          <rect x="8" y="13" width="4" height="7" rx="1" fill="#0284c7" stroke="#0f172a" stroke-width="1.3"/>
+          <rect x="62" y="13" width="4" height="7" rx="1" fill="#0284c7" stroke="#0f172a" stroke-width="1.3"/>
+        </svg>
+        <span>HLT09</span>
+        <small class="status" data-status-for="HLT09"></small>
+      </button>
+
+      <button class="box-item" type="button" data-box-id="HLT10" aria-label="Mở hộp lưu trữ HLT10">
+        <svg width="74" height="54" viewBox="0 0 74 54" fill="none" aria-hidden="true">
+          <!-- Container Body -->
+          <polygon points="13,18 61,18 57,46 17,46" fill="#67e8f9" stroke="#0f172a" stroke-width="1.8" stroke-linejoin="round"/>
+          <polygon points="15,27 59,27 57,46 17,46" fill="#22d3ee"/>
+          <!-- Lid -->
+          <rect x="10" y="11" width="54" height="7" rx="2" fill="#a5f3fc" stroke="#0f172a" stroke-width="1.8"/>
+          <!-- Side Latches -->
+          <rect x="8" y="13" width="4" height="7" rx="1" fill="#0284c7" stroke="#0f172a" stroke-width="1.3"/>
+          <rect x="62" y="13" width="4" height="7" rx="1" fill="#0284c7" stroke="#0f172a" stroke-width="1.3"/>
+        </svg>
+        <span>HLT10</span>
+        <small class="status" data-status-for="HLT10"></small>
+      </button>
+
+      <button class="box-item" type="button" data-box-id="HLT11" aria-label="Mở hộp lưu trữ HLT11">
+        <svg width="74" height="54" viewBox="0 0 74 54" fill="none" aria-hidden="true">
+          <!-- Container Body -->
+          <polygon points="13,18 61,18 57,46 17,46" fill="#67e8f9" stroke="#0f172a" stroke-width="1.8" stroke-linejoin="round"/>
+          <polygon points="15,27 59,27 57,46 17,46" fill="#22d3ee"/>
+          <!-- Lid -->
+          <rect x="10" y="11" width="54" height="7" rx="2" fill="#a5f3fc" stroke="#0f172a" stroke-width="1.8"/>
+          <!-- Side Latches -->
+          <rect x="8" y="13" width="4" height="7" rx="1" fill="#0284c7" stroke="#0f172a" stroke-width="1.3"/>
+          <rect x="62" y="13" width="4" height="7" rx="1" fill="#0284c7" stroke="#0f172a" stroke-width="1.3"/>
+        </svg>
+        <span>HLT11</span>
+        <small class="status" data-status-for="HLT11"></small>
+      </button>
+
+      <button class="box-item" type="button" data-box-id="HLT12" aria-label="Mở hộp lưu trữ HLT12">
+        <svg width="74" height="54" viewBox="0 0 74 54" fill="none" aria-hidden="true">
+          <!-- Container Body -->
+          <polygon points="13,18 61,18 57,46 17,46" fill="#67e8f9" stroke="#0f172a" stroke-width="1.8" stroke-linejoin="round"/>
+          <polygon points="15,27 59,27 57,46 17,46" fill="#22d3ee"/>
+          <!-- Lid -->
+          <rect x="10" y="11" width="54" height="7" rx="2" fill="#a5f3fc" stroke="#0f172a" stroke-width="1.8"/>
+          <!-- Side Latches -->
+          <rect x="8" y="13" width="4" height="7" rx="1" fill="#0284c7" stroke="#0f172a" stroke-width="1.3"/>
+          <rect x="62" y="13" width="4" height="7" rx="1" fill="#0284c7" stroke="#0f172a" stroke-width="1.3"/>
+        </svg>
+        <span>HLT12</span>
+        <small class="status" data-status-for="HLT12"></small>
+      </button>
+
+      <button class="box-item" type="button" data-box-id="HLT13" aria-label="Mở hộp lưu trữ HLT13">
+        <svg width="74" height="54" viewBox="0 0 74 54" fill="none" aria-hidden="true">
+          <!-- Container Body -->
+          <polygon points="13,18 61,18 57,46 17,46" fill="#67e8f9" stroke="#0f172a" stroke-width="1.8" stroke-linejoin="round"/>
+          <polygon points="15,27 59,27 57,46 17,46" fill="#22d3ee"/>
+          <!-- Lid -->
+          <rect x="10" y="11" width="54" height="7" rx="2" fill="#a5f3fc" stroke="#0f172a" stroke-width="1.8"/>
+          <!-- Side Latches -->
+          <rect x="8" y="13" width="4" height="7" rx="1" fill="#0284c7" stroke="#0f172a" stroke-width="1.3"/>
+          <rect x="62" y="13" width="4" height="7" rx="1" fill="#0284c7" stroke="#0f172a" stroke-width="1.3"/>
+        </svg>
+        <span>HLT13</span>
+        <small class="status" data-status-for="HLT13"></small>
+      </button>
+
+      <button class="box-item" type="button" data-box-id="HLT14" aria-label="Mở hộp lưu trữ HLT14">
+        <svg width="74" height="54" viewBox="0 0 74 54" fill="none" aria-hidden="true">
+          <!-- Container Body -->
+          <polygon points="13,18 61,18 57,46 17,46" fill="#67e8f9" stroke="#0f172a" stroke-width="1.8" stroke-linejoin="round"/>
+          <polygon points="15,27 59,27 57,46 17,46" fill="#22d3ee"/>
+          <!-- Lid -->
+          <rect x="10" y="11" width="54" height="7" rx="2" fill="#a5f3fc" stroke="#0f172a" stroke-width="1.8"/>
+          <!-- Side Latches -->
+          <rect x="8" y="13" width="4" height="7" rx="1" fill="#0284c7" stroke="#0f172a" stroke-width="1.3"/>
+          <rect x="62" y="13" width="4" height="7" rx="1" fill="#0284c7" stroke="#0f172a" stroke-width="1.3"/>
+        </svg>
+        <span>HLT14</span>
+        <small class="status" data-status-for="HLT14"></small>
+      </button>
+
+      <button class="box-item" type="button" data-box-id="HLT15" aria-label="Mở hộp lưu trữ HLT15">
+        <svg width="74" height="54" viewBox="0 0 74 54" fill="none" aria-hidden="true">
+          <!-- Container Body -->
+          <polygon points="13,18 61,18 57,46 17,46" fill="#67e8f9" stroke="#0f172a" stroke-width="1.8" stroke-linejoin="round"/>
+          <polygon points="15,27 59,27 57,46 17,46" fill="#22d3ee"/>
+          <!-- Lid -->
+          <rect x="10" y="11" width="54" height="7" rx="2" fill="#a5f3fc" stroke="#0f172a" stroke-width="1.8"/>
+          <!-- Side Latches -->
+          <rect x="8" y="13" width="4" height="7" rx="1" fill="#0284c7" stroke="#0f172a" stroke-width="1.3"/>
+          <rect x="62" y="13" width="4" height="7" rx="1" fill="#0284c7" stroke="#0f172a" stroke-width="1.3"/>
+        </svg>
+        <span>HLT15</span>
+        <small class="status" data-status-for="HLT15"></small>
+      </button>
+
+      <button class="box-item" type="button" data-box-id="HLT16" aria-label="Mở hộp lưu trữ HLT16">
+        <svg width="74" height="54" viewBox="0 0 74 54" fill="none" aria-hidden="true">
+          <!-- Container Body -->
+          <polygon points="13,18 61,18 57,46 17,46" fill="#67e8f9" stroke="#0f172a" stroke-width="1.8" stroke-linejoin="round"/>
+          <polygon points="15,27 59,27 57,46 17,46" fill="#22d3ee"/>
+          <!-- Lid -->
+          <rect x="10" y="11" width="54" height="7" rx="2" fill="#a5f3fc" stroke="#0f172a" stroke-width="1.8"/>
+          <!-- Side Latches -->
+          <rect x="8" y="13" width="4" height="7" rx="1" fill="#0284c7" stroke="#0f172a" stroke-width="1.3"/>
+          <rect x="62" y="13" width="4" height="7" rx="1" fill="#0284c7" stroke="#0f172a" stroke-width="1.3"/>
+        </svg>
+        <span>HLT16</span>
+        <small class="status" data-status-for="HLT16"></small>
+      </button>
+
+      <button class="box-item" type="button" data-box-id="HLT17" aria-label="Mở hộp lưu trữ HLT17">
+        <svg width="74" height="54" viewBox="0 0 74 54" fill="none" aria-hidden="true">
+          <!-- Container Body -->
+          <polygon points="13,18 61,18 57,46 17,46" fill="#67e8f9" stroke="#0f172a" stroke-width="1.8" stroke-linejoin="round"/>
+          <polygon points="15,27 59,27 57,46 17,46" fill="#22d3ee"/>
+          <!-- Lid -->
+          <rect x="10" y="11" width="54" height="7" rx="2" fill="#a5f3fc" stroke="#0f172a" stroke-width="1.8"/>
+          <!-- Side Latches -->
+          <rect x="8" y="13" width="4" height="7" rx="1" fill="#0284c7" stroke="#0f172a" stroke-width="1.3"/>
+          <rect x="62" y="13" width="4" height="7" rx="1" fill="#0284c7" stroke="#0f172a" stroke-width="1.3"/>
+        </svg>
+        <span>HLT17</span>
+        <small class="status" data-status-for="HLT17"></small>
+      </button>
+
+      <button class="box-item" type="button" data-box-id="HLT18" aria-label="Mở hộp lưu trữ HLT18">
+        <svg width="74" height="54" viewBox="0 0 74 54" fill="none" aria-hidden="true">
+          <!-- Container Body -->
+          <polygon points="13,18 61,18 57,46 17,46" fill="#67e8f9" stroke="#0f172a" stroke-width="1.8" stroke-linejoin="round"/>
+          <polygon points="15,27 59,27 57,46 17,46" fill="#22d3ee"/>
+          <!-- Lid -->
+          <rect x="10" y="11" width="54" height="7" rx="2" fill="#a5f3fc" stroke="#0f172a" stroke-width="1.8"/>
+          <!-- Side Latches -->
+          <rect x="8" y="13" width="4" height="7" rx="1" fill="#0284c7" stroke="#0f172a" stroke-width="1.3"/>
+          <rect x="62" y="13" width="4" height="7" rx="1" fill="#0284c7" stroke="#0f172a" stroke-width="1.3"/>
+        </svg>
+        <span>HLT18</span>
+        <small class="status" data-status-for="HLT18"></small>
+      </button>
+
+      <button class="box-item" type="button" data-box-id="HLT19" aria-label="Mở hộp lưu trữ HLT19">
+        <svg width="74" height="54" viewBox="0 0 74 54" fill="none" aria-hidden="true">
+          <!-- Container Body -->
+          <polygon points="13,18 61,18 57,46 17,46" fill="#67e8f9" stroke="#0f172a" stroke-width="1.8" stroke-linejoin="round"/>
+          <polygon points="15,27 59,27 57,46 17,46" fill="#22d3ee"/>
+          <!-- Lid -->
+          <rect x="10" y="11" width="54" height="7" rx="2" fill="#a5f3fc" stroke="#0f172a" stroke-width="1.8"/>
+          <!-- Side Latches -->
+          <rect x="8" y="13" width="4" height="7" rx="1" fill="#0284c7" stroke="#0f172a" stroke-width="1.3"/>
+          <rect x="62" y="13" width="4" height="7" rx="1" fill="#0284c7" stroke="#0f172a" stroke-width="1.3"/>
+        </svg>
+        <span>HLT19</span>
+        <small class="status" data-status-for="HLT19"></small>
+      </button>
+
+      <button class="box-item" type="button" data-box-id="HLT20" aria-label="Mở hộp lưu trữ HLT20">
+        <svg width="74" height="54" viewBox="0 0 74 54" fill="none" aria-hidden="true">
+          <!-- Container Body -->
+          <polygon points="13,18 61,18 57,46 17,46" fill="#67e8f9" stroke="#0f172a" stroke-width="1.8" stroke-linejoin="round"/>
+          <polygon points="15,27 59,27 57,46 17,46" fill="#22d3ee"/>
+          <!-- Lid -->
+          <rect x="10" y="11" width="54" height="7" rx="2" fill="#a5f3fc" stroke="#0f172a" stroke-width="1.8"/>
+          <!-- Side Latches -->
+          <rect x="8" y="13" width="4" height="7" rx="1" fill="#0284c7" stroke="#0f172a" stroke-width="1.3"/>
+          <rect x="62" y="13" width="4" height="7" rx="1" fill="#0284c7" stroke="#0f172a" stroke-width="1.3"/>
+        </svg>
+        <span>HLT20</span>
+        <small class="status" data-status-for="HLT20"></small>
+      </button>
+  </section>
+</main>
+<div class="detail-layer" id="detailLayer">
+  <iframe class="detail-frame" id="detailFrame" title="Chi tiết hộp lưu trữ"></iframe>
+</div>
+<script>
+const detailLayer=document.getElementById('detailLayer');
+const detailFrame=document.getElementById('detailFrame');
+
+function applyStorageStatuses(statuses){
+  const byCode=new Map((statuses||[]).map(item=>[
+    String(item.maThietBi||'').trim().toUpperCase(),
+    String(item.trangThai||'').trim()
+  ]));
+  document.querySelectorAll('.box-item[data-box-id]').forEach(card=>{
+    const id=String(card.dataset.boxId||'').toUpperCase();
+    const status=byCode.get(`AI-${id}`)||'Sẵn sàng';
+    const state=status==='Hỏng'?'broken':status==='Đang bảo trì'?'maintenance':'ready';
+    card.classList.remove('ready','maintenance','broken');
+    card.classList.add(state);
+    card.dataset.deviceStatus=status;
+    card.setAttribute('aria-label',`${id}: ${status}; mở chi tiết`);
+  });
+}
+
+document.querySelectorAll('.box-item').forEach(button=>{
+  button.addEventListener('click',()=>{
+    const id=button.dataset.boxId;
+    detailFrame.src='/AIHUB/hop-luu-tru/hop-luu-tru.html?id='+encodeURIComponent(id)+'&source=map';
+    detailFrame.title='Chi tiết hộp lưu trữ '+id;
+    detailLayer.classList.add('show');
+  });
+});
+
+function closeList(){
+  window.parent.postMessage({type:'AIHUB_HLT_BACK'},window.location.origin);
+}
+
+window.addEventListener('load',()=>{
+  window.parent.postMessage({type:'AIHUB_HLT_REQUEST_STATUSES'},window.location.origin);
+});
+
+window.addEventListener('message',event=>{
+  if(event.origin!==window.location.origin)return;
+  const data=event.data||{};
+  if(data.type==='AIHUB_HLT_BACK'){
+    detailLayer.classList.remove('show');
+    detailFrame.src='about:blank';
+    return;
+  }
+  if(data.type==='AIHUB_HLT_SYNC_STATUSES'){
+    applyStorageStatuses(data.statuses||[]);
+    return;
+  }
+  if(data.type==='AIHUB_DETAIL_TICKET_SUBMIT'||data.type==='AIHUB_STORAGE_TICKET_SUBMIT'){
+    window.parent.postMessage(data,window.location.origin);
+    return;
+  }
+  if(data.type==='AIHUB_DETAIL_TICKET_RESULT' && detailFrame.contentWindow){
+    detailFrame.contentWindow.postMessage(data,window.location.origin);
+  }
+});
+</script>
+</body>
+</html>

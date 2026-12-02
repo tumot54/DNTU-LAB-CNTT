@@ -1,0 +1,1861 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>STEM01 – Kệ trưng bày 1 | Thông tin chi tiết & Ghi nhận sự cố</title>
+  <style>
+    :root {
+      --bg-page: #dbe4f0;
+      --bg-modal: #f3f6fb;
+      --bg-card: #ffffff;
+      --bg-header-tint: linear-gradient(90deg, #e6eefb 0%, #f2f6fd 100%);
+      --border-color: #d5e0ef;
+      --border-strong: #bfd0e8;
+      --primary: #155eef;
+      --primary-hover: #0e4bce;
+      --primary-soft: #e8f0fe;
+      --text-main: #101828;
+      --text-secondary: #344054;
+      --text-muted: #667085;
+      --success-bg: #dcfce7;
+      --success-text: #15803d;
+      --success-icon: #16a34a;
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 8px;
+      --shadow-modal: 0 20px 45px rgba(15, 23, 42, 0.14);
+      --shadow-card: 0 1px 3px rgba(16, 24, 40, 0.04);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background: var(--bg-page);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    /* Modal Container */
+    .modal-shell {
+      width: 100%;
+      max-width: 1240px;
+      background: var(--bg-modal);
+      border-radius: 16px;
+      border: 1px solid #c9d7ea;
+      box-shadow: var(--shadow-modal);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Top Header */
+    .modal-header {
+      background: #ffffff;
+      padding: 14px 22px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 19px;
+      font-weight: 700;
+      color: #0f294a;
+    }
+
+    .modal-title svg {
+      color: var(--primary);
+      flex-shrink: 0;
+    }
+
+    .btn-close-top {
+      background: transparent;
+      border: none;
+      color: #475467;
+      cursor: pointer;
+      padding: 6px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s;
+    }
+
+    .btn-close-top:hover {
+      background: #f2f4f7;
+      color: #101828;
+    }
+
+    /* Main Grid */
+    .modal-body {
+      display: grid;
+      grid-template-columns: 440px 1fr;
+      gap: 16px;
+      padding: 16px 20px;
+    }
+
+    .left-col,
+    .right-col {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Card Base */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+    }
+
+    .card-header {
+      background: var(--bg-header-tint);
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 15px;
+      font-weight: 700;
+      color: #14366b;
+    }
+
+    .card-header-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-header svg {
+      color: var(--primary);
+      flex-shrink: 0;
+    }
+
+    .header-sub-hint {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    /* Top Left: Equipment Summary */
+    .equip-overview {
+      padding: 14px;
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+    }
+
+    .equip-photo {
+      width: 156px;
+      height: 156px;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+      background: linear-gradient(180deg, #e2e8f0 0%, #cbd5e1 100%);
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .equip-meta {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .equip-code-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 2px;
+    }
+
+    .equip-code {
+      font-size: 20px;
+      font-weight: 800;
+      color: #0f172a;
+      letter-spacing: -0.3px;
+    }
+
+    .badge-status {
+      background: var(--success-bg);
+      color: var(--success-text);
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 1px solid #bbf7d0;
+    }
+
+    .meta-line {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .meta-line svg {
+      color: var(--primary);
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+    }
+
+    .meta-line strong {
+      font-weight: 600;
+      color: #1e293b;
+    }
+
+    /* Tree Structure */
+    .tree-container {
+      padding: 10px 12px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .tree-section {
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      background: #f8fafc;
+      overflow: hidden;
+    }
+
+    .tree-root {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 10px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      border: 1px solid transparent;
+    }
+
+    .tree-root:hover {
+      background: #f1f5fd;
+    }
+
+    .tree-root.active {
+      background: #e3eeff;
+      border-color: #b6d1fc;
+    }
+
+    .tree-root-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 13.5px;
+      color: #0f294a;
+    }
+
+    .tree-sub-caption {
+      padding: 5px 12px 7px 34px;
+      font-size: 12px;
+      color: #475467;
+      background: #ffffff;
+      border-top: 1px solid #edf2f7;
+    }
+
+    .tree-chevron {
+      transition: transform 0.2s ease;
+      color: #475467;
+    }
+
+    .tree-chevron.collapsed {
+      transform: rotate(-90deg);
+    }
+
+    .tree-children {
+      list-style: none;
+      margin-left: 18px;
+      padding: 6px 10px 8px 14px;
+      border-left: 1.5px solid #cbd5e1;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      background: #ffffff;
+      border-top: 1px solid #edf2f7;
+    }
+
+    .tree-children.hidden {
+      display: none;
+    }
+
+    .tree-item {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6.5px 10px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      font-size: 13px;
+      color: #1e293b;
+      transition: all 0.15s ease;
+      border: 1px solid transparent;
+      gap: 8px;
+    }
+
+    .tree-item::before {
+      content: "";
+      position: absolute;
+      left: -14px;
+      top: 50%;
+      width: 12px;
+      height: 1.5px;
+      background: #cbd5e1;
+    }
+
+    .tree-item:hover {
+      background: #f1f5fd;
+    }
+
+    .tree-item.active {
+      background: #e3eeff;
+      border-color: #b6d1fc;
+      font-weight: 600;
+      color: #0f294a;
+    }
+
+    .tree-item-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .tree-item-left span {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tree-item-left svg {
+      color: #334155;
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+
+    .tree-item.active .tree-item-left svg {
+      color: var(--primary);
+    }
+
+    .tree-item-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .check-circle {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--success-icon);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* Component Detail Card */
+    .detail-card-header {
+      background: var(--bg-header-tint);
+      padding: 9px 14px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .detail-card-title {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 13.5px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+      color: #14366b;
+      text-transform: uppercase;
+    }
+
+    .detail-hint {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .component-detail-body {
+      padding: 12px 14px;
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      animation: fadeSlide 0.2s ease;
+    }
+
+    @keyframes fadeSlide {
+      from {
+        opacity: 0.5;
+        transform: translateY(3px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .comp-thumb {
+      width: 96px;
+      height: 86px;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+      background: #f8fafc;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      padding: 8px;
+    }
+
+    .comp-specs {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .comp-name {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 2px;
+    }
+
+    .spec-row {
+      display: grid;
+      grid-template-columns: 92px 1fr;
+      font-size: 12.5px;
+      line-height: 1.4;
+    }
+
+    .spec-label {
+      color: var(--text-muted);
+    }
+
+    .spec-val {
+      color: #1e293b;
+      font-weight: 600;
+    }
+
+    .pill-good {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--success-bg);
+      color: var(--success-text);
+      padding: 1px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      width: fit-content;
+    }
+
+    /* Notes Card */
+    .notes-list {
+      padding: 11px 16px 13px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 13px;
+      color: #1e293b;
+      line-height: 1.45;
+    }
+
+    /* Right Column: Incident Form */
+    .incident-card {
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      height: 100%;
+    }
+
+    .incident-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .incident-heading {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 19px;
+      font-weight: 700;
+      color: #14366b;
+    }
+
+    .badge-temp-report {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #e6effd;
+      color: #1447a6;
+      border: 1px solid #c3d7fa;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .selected-part-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 14px;
+      font-weight: 700;
+      color: #1e293b;
+    }
+
+    .selected-part-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: #e8f0fe;
+      color: #1447a6;
+      border: 1px solid #c5d9fc;
+      padding: 5px 13px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      font-weight: 700;
+    }
+
+    /* Suggestions Box */
+    .suggestions-box {
+      background: #edf3fc;
+      border: 1px solid #d5e2f6;
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+
+    .suggestions-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .suggestions-title {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #14366b;
+    }
+
+    .suggestions-sub {
+      font-size: 12px;
+      color: #475467;
+    }
+
+    .chips-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #ffffff;
+      color: #1e293b;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .chip-btn:hover {
+      border-color: var(--primary);
+      background: #f8fbff;
+    }
+
+    .chip-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+
+    /* Form Controls */
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .form-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #1e293b;
+    }
+
+    .req {
+      color: #dc2626;
+    }
+
+    .char-counter {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .textarea-desc {
+      width: 100%;
+      min-height: 150px;
+      resize: vertical;
+      padding: 11px 13px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      font-size: 13.5px;
+      color: #0f172a;
+      line-height: 1.55;
+      outline: none;
+    }
+
+    .textarea-desc::placeholder {
+      color: #667085;
+      font-style: italic;
+    }
+
+    .textarea-desc:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(21, 94, 239, 0.12);
+    }
+
+    /* Evidence Upload Grid */
+    .upload-sub {
+      font-weight: 400;
+      color: var(--text-muted);
+      font-size: 12.5px;
+    }
+
+    .upload-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+      margin-top: 2px;
+    }
+
+    .upload-box {
+      height: 108px;
+      border-radius: 10px;
+      border: 1.5px dashed #93b4e6;
+      background: #f5f9ff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      cursor: pointer;
+      color: var(--primary);
+      font-size: 12.5px;
+      font-weight: 600;
+      text-align: center;
+      padding: 6px;
+      transition: all 0.15s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .upload-box:hover {
+      background: #eaf2ff;
+      border-color: var(--primary);
+    }
+
+    .upload-box.empty-slot {
+      border-color: #cbd5e1;
+      background: #f8fafc;
+      color: #94a3b8;
+      cursor: default;
+    }
+
+    .upload-box.has-image {
+      border-style: solid;
+      border-color: #cbd5e1;
+      padding: 0;
+    }
+
+    .upload-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .remove-img-btn {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: rgba(220, 38, 38, 0.9);
+      color: #fff;
+      border: none;
+      font-size: 12px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Footer */
+    .modal-footer {
+      background: #ffffff;
+      padding: 12px 22px;
+      border-top: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .guide-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      color: #1447a6;
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+
+    .footer-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 9px 16px;
+      border-radius: 9px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-outline-blue {
+      background: #eff5ff;
+      color: #1447a6;
+      border: 1px solid #b6d1fc;
+    }
+
+    .btn-outline-blue:hover {
+      background: #e1ecff;
+    }
+
+    .btn-secondary {
+      background: #f8fafc;
+      color: #1e293b;
+      border: 1px solid #cbd5e1;
+    }
+
+    .btn-secondary:hover {
+      background: #f1f5f9;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+      border: 1px solid var(--primary);
+      padding: 9px 20px;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #0f294a;
+      color: #ffffff;
+      padding: 12px 18px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 500;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.25);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 100;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 980px) {
+      .modal-body {
+        grid-template-columns: 1fr;
+      }
+    }
+  
+
+    /* ================================================================
+       AI-HUB DETAIL VIEW — MATCH BAN-TRUNG-BAY-1 FRAME
+       Fixed viewport frame; content columns scroll independently.
+       ================================================================ */
+    html, body {
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      overflow: hidden;
+    }
+    body {
+      min-height: 0 !important;
+      height: 100dvh;
+      display: block !important;
+      padding: 0 !important;
+      overflow: hidden !important;
+      background: #f4f3ef;
+    }
+    .modal-shell {
+      width: min(100%, 1040px) !important;
+      max-width: 1040px !important;
+      height: calc(100dvh - 42px) !important;
+      max-height: calc(100dvh - 42px) !important;
+      min-height: 0 !important;
+      margin: 42px auto 0 !important;
+      border-radius: 22px !important;
+      border: 3px solid #0a2463 !important;
+      box-shadow: 0 6px 18px rgba(10, 36, 99, 0.12) !important;
+      display: flex !important;
+      flex-direction: column !important;
+      overflow: hidden !important;
+      background: #e9ecf0 !important;
+    }
+    .modal-header,
+    .modal-footer {
+      flex: 0 0 auto !important;
+      min-height: 0;
+    }
+    .modal-header {
+      padding: 10px 16px !important;
+    }
+    .modal-title {
+      min-width: 0;
+      font-size: clamp(14px, 1.45vw, 19px) !important;
+    }
+    .modal-body {
+      flex: 1 1 auto !important;
+      min-height: 0 !important;
+      overflow: hidden !important;
+      display: grid !important;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+      grid-template-rows: minmax(0, 1fr) !important;
+      gap: 10px !important;
+      padding: 10px !important;
+      align-items: stretch !important;
+      background: #e9ecf0;
+    }
+    .left-col,
+    .right-col {
+      min-width: 0 !important;
+      min-height: 0 !important;
+      height: auto !important;
+      max-height: 100% !important;
+      overflow-x: hidden !important;
+      overflow-y: auto !important;
+      overscroll-behavior: contain;
+      align-self: stretch !important;
+      scrollbar-gutter: stable;
+      padding-right: 3px;
+      gap: 10px !important;
+      align-self: stretch;
+    }
+    .left-col > *,
+    .right-col > * {
+      flex: 0 0 auto;
+      min-width: 0;
+    }
+    .left-col::-webkit-scrollbar,
+    .right-col::-webkit-scrollbar { width: 7px; }
+    .left-col::-webkit-scrollbar-thumb,
+    .right-col::-webkit-scrollbar-thumb {
+      background: #a8b7ca;
+      border-radius: 10px;
+      border: 1px solid #e9ecf0;
+    }
+    .left-col::-webkit-scrollbar-track,
+    .right-col::-webkit-scrollbar-track { background: transparent; }
+    .card { min-width: 0; }
+    .tree-container,
+    .upload-grid,
+    .equip-overview { min-width: 0; }
+    .modal-footer { padding: 9px 14px !important; }
+
+    @media (max-width: 820px) {
+      .modal-shell {
+        width: 100% !important;
+        height: calc(100dvh - 42px) !important;
+        margin-top: 42px !important;
+        border-radius: 14px !important;
+        border-width: 2px !important;
+      }
+      .modal-body {
+        grid-template-columns: minmax(0, 1fr) !important;
+        grid-template-rows: minmax(0, 1fr) minmax(0, 1fr) !important;
+        overflow: hidden !important;
+        gap: 8px !important;
+        padding: 8px !important;
+      }
+      .left-col, .right-col {
+        height: auto !important;
+        max-height: 100% !important;
+        min-height: 0 !important;
+        overflow-x: hidden !important;
+        overflow-y: auto !important;
+        align-self: stretch !important;
+      }
+      .modal-header { padding: 8px 10px !important; }
+      .modal-title { font-size: 13px !important; }
+      .modal-footer { padding: 8px 10px !important; }
+    }
+    @media (max-height: 620px) and (min-width: 821px) {
+      .modal-header { padding-top: 6px !important; padding-bottom: 6px !important; }
+      .modal-body { padding: 7px !important; gap: 7px !important; }
+      .left-col, .right-col { gap: 7px !important; }
+      .modal-footer { padding-top: 6px !important; padding-bottom: 6px !important; }
+    }
+
+  
+    /* FIX: allow the whole right incident form (including image uploads) to scroll */
+    .right-col {
+      display: block !important;
+      height: 100% !important;
+      min-height: 0 !important;
+      overflow-x: hidden !important;
+      overflow-y: auto !important;
+      padding-bottom: 8px !important;
+    }
+    .right-col > .incident-card {
+      display: flex !important;
+      flex-direction: column !important;
+      width: 100% !important;
+      height: auto !important;
+      min-height: max-content !important;
+      max-height: none !important;
+      flex: 0 0 auto !important;
+      overflow: visible !important;
+    }
+    .right-col .upload-grid,
+    .right-col .form-group {
+      flex-shrink: 0 !important;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="modal-shell">
+    <!-- HEADER -->
+    <header class="modal-header">
+      <div class="modal-title">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="2" y="3" width="20" height="14" rx="2" ry="2"/>
+          <line x1="8" y1="21" x2="16" y2="21"/>
+          <line x1="12" y1="17" x2="12" y2="21"/>
+        </svg>
+        <span>STEM01 – Kệ trưng bày 1 | Thông tin chi tiết &amp; Ghi nhận sự cố</span>
+      </div>
+      <button class="btn-close-top" title="Đóng" onclick="window.parent.postMessage({ type: 'AIHUB_STEM_BACK' }, window.location.origin)">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </button>
+    </header>
+
+    <!-- BODY -->
+    <div class="modal-body">
+      <!-- LEFT COLUMN -->
+      <div class="left-col">
+        <!-- 1. Thông tin tổng quan Bộ STEM Kit -->
+        <section class="card">
+          <div class="equip-overview">
+            <div class="equip-photo" title="Bộ STEM Kit – UBTECH Jimu ScoreBot Kit (STEM01)">
+              <!-- Minh họa hộp sản phẩm UBTECH Jimu Robot ScoreBot Kit giống ảnh thực tế -->
+              <svg width="124" height="138" viewBox="0 0 130 144" fill="none">
+                <defs>
+                  <linearGradient id="stemBoxGrad" x1="18" y1="10" x2="112" y2="136" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#D8EEF2"/>
+                    <stop offset="60%" stop-color="#B8DCE3"/>
+                    <stop offset="100%" stop-color="#87BDC8"/>
+                  </linearGradient>
+                </defs>
+                <!-- Hộp giấy cứng đứng -->
+                <rect x="18" y="8" width="94" height="128" rx="5" fill="url(#stemBoxGrad)" stroke="#648B96" stroke-width="2"/>
+                <!-- Logo góc trên -->
+                <text x="26" y="22" fill="#334155" font-size="6.5" font-weight="700" font-family="sans-serif">UBTECH</text>
+                <text x="104" y="22" fill="#E11D48" font-size="8" font-weight="800" text-anchor="end" font-family="sans-serif">Jimu</text>
+                <text x="104" y="28" fill="#475569" font-size="5" font-weight="700" text-anchor="end" font-family="sans-serif">ROBOT</text>
+                <!-- Tiêu đề ScoreBot Kit -->
+                <text x="65" y="45" fill="#1E3A8A" font-size="14" font-weight="900" text-anchor="middle" font-family="sans-serif" transform="rotate(-7 65 45)">ScoreBot</text>
+                <text x="95" y="55" fill="#0284C7" font-size="10" font-weight="800" text-anchor="middle" font-family="sans-serif" transform="rotate(-7 95 55)">Kit</text>
+                <!-- Minh họa Robot đá bóng & trái bóng ở trung tâm hộp -->
+                <ellipse cx="65" cy="112" rx="34" ry="8" fill="#475569" opacity="0.25"/>
+                <!-- Thân robot trắng xanh -->
+                <rect x="52" y="72" width="26" height="24" rx="4" fill="#F8FAFC" stroke="#1E3A8A" stroke-width="1.8"/>
+                <rect x="56" y="60" width="18" height="12" rx="3" fill="#1E3A8A"/>
+                <circle cx="61" cy="66" r="2" fill="#38BDF8"/>
+                <circle cx="69" cy="66" r="2" fill="#38BDF8"/>
+                <!-- Bánh xe robot -->
+                <circle cx="51" cy="100" r="8" fill="#1E293B" stroke="#94A3B8" stroke-width="1.5"/>
+                <circle cx="79" cy="100" r="8" fill="#1E293B" stroke="#94A3B8" stroke-width="1.5"/>
+                <!-- Quả bóng đá nhỏ -->
+                <circle cx="38" cy="96" r="7" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.5"/>
+                <circle cx="38" cy="96" r="2.2" fill="#1E293B"/>
+                <!-- Dải chân hộp màu xanh ngọc đậm -->
+                <rect x="18" y="124" width="94" height="12" rx="2" fill="#3B8C9E"/>
+              </svg>
+            </div>
+
+            <div class="equip-meta">
+              <div class="equip-code-row">
+                <span class="equip-code">STEM01</span>
+                <span class="badge-status">Đang hoạt động</span>
+              </div>
+
+              <div class="meta-line">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>
+                </svg>
+                <span><strong>Phòng:</strong> Kệ trưng bày 1 (AIBOT)</span>
+              </div>
+
+              <div class="meta-line">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/>
+                </svg>
+                <span><strong>Loại:</strong> Bộ STEM Kit</span>
+              </div>
+
+              <div class="meta-line">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M3 5v14M8 5v14M12 5v14M17 5v14M21 5v14"/>
+                </svg>
+                <span><strong>Mã tài sản:</strong> STEM-KT01-001</span>
+              </div>
+
+              <div class="meta-line">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+                </svg>
+                <span><strong>Ngày đưa vào:</strong> 15/08/2024</span>
+              </div>
+
+              <div class="meta-line">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/>
+                </svg>
+                <span><strong>Bảo hành:</strong> 15/08/2027</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. Cấu trúc thiết bị -->
+        <section class="card">
+          <div class="card-header">
+            <div class="card-header-left">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+                <polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/>
+              </svg>
+              <span>Cấu trúc thiết bị</span>
+            </div>
+            <span class="header-sub-hint">(Chọn bộ phận để báo lỗi)</span>
+          </div>
+
+          <div class="tree-container">
+            <!-- Nhóm 1: Bộ STEM Kit - STEM01 -->
+            <div class="tree-section">
+              <div class="tree-root active" data-part="root" onclick="selectPart('root', this)">
+                <div class="tree-root-left">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#155eef" stroke-width="2">
+                    <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+                    <polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/>
+                  </svg>
+                  <span>Bộ STEM Kit - STEM01</span>
+                </div>
+                <span class="check-circle">
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                    <polyline points="20 6 9 17 4 12"/>
+                  </svg>
+                </span>
+              </div>
+              <div class="tree-sub-caption">Loại: Kit Robot giáo dục &nbsp;|&nbsp; Kích thước: Trung bình</div>
+            </div>
+
+            <!-- Nhóm 2: Linh kiện & Động cơ (4 thành phần con) -->
+            <div class="tree-section">
+              <div class="tree-root" data-part="components_group" onclick="selectPart('components_group', this)">
+                <div class="tree-root-left">
+                  <svg class="tree-chevron" id="treeChevron" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" onclick="toggleTree(event)">
+                    <polyline points="6 9 12 15 18 9"/>
+                  </svg>
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#155eef" stroke-width="2">
+                    <circle cx="12" cy="12" r="3"/>
+                    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                  </svg>
+                  <span>Linh kiện &amp; Động cơ</span>
+                </div>
+                <span class="check-circle">
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                    <polyline points="20 6 9 17 4 12"/>
+                  </svg>
+                </span>
+              </div>
+
+              <ul class="tree-children" id="treeChildren">
+                <li class="tree-item" data-part="main_controller" onclick="selectPart('main_controller', this)">
+                  <div class="tree-item-left">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+                    </svg>
+                    <span>Bộ điều khiển chính (Main Controller)</span>
+                  </div>
+                  <div class="tree-item-right">
+                    <span class="check-circle"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
+                  </div>
+                </li>
+
+                <li class="tree-item" data-part="servo_motors" onclick="selectPart('servo_motors', this)">
+                  <div class="tree-item-left">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M19.439 7.85c-.049.322.059.648.289.878l1.568 1.568c.47.47.706 1.087.706 1.704s-.235 1.233-.706 1.704l-1.611 1.611a.98.98 0 0 1-.837.276c-.47-.07-.802-.48-.968-.925a2.501 2.501 0 1 0-3.214 3.214c.446.166.855.497.925.968a.979.979 0 0 1-.276.837l-1.61 1.61a2.404 2.404 0 0 1-1.705.707 2.402 2.402 0 0 1-1.704-.706l-1.568-1.568a1.026 1.026 0 0 0-.877-.29c-.493.074-.84.504-1.02.968a2.5 2.5 0 1 1-3.237-3.24c.464-.18.894-.527.967-1.02a1.026 1.026 0 0 0-.289-.877l-1.568-1.568A2.402 2.402 0 0 1 1.998 12c0-.617.236-1.234.706-1.704L4.23 8.77c.24-.24.581-.353.917-.303.515.077.877.528 1.073 1.01a2.5 2.5 0 1 0 3.259-3.259c-.482-.196-.933-.558-1.01-1.073-.05-.336.062-.676.303-.917l1.525-1.525A2.402 2.402 0 0 1 12 1.998c.617 0 1.234.236 1.704.706l1.568 1.568c.23.23.556.338.877.29.493-.074.84-.504 1.02-.968a2.5 2.5 0 1 1 3.237 3.24c-.464.18-.894.527-.967 1.02Z"/>
+                    </svg>
+                    <span>Động cơ Servo (x5 Servo Motors)</span>
+                  </div>
+                  <div class="tree-item-right">
+                    <span class="check-circle"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
+                  </div>
+                </li>
+
+                <li class="tree-item" data-part="ultrasonic_sensor" onclick="selectPart('ultrasonic_sensor', this)">
+                  <div class="tree-item-left">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/>
+                    </svg>
+                    <span>Cảm biến siêu âm (Ultrasonic Sensor)</span>
+                  </div>
+                  <div class="tree-item-right">
+                    <span class="check-circle"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
+                  </div>
+                </li>
+
+                <li class="tree-item" data-part="cables_charger" onclick="selectPart('cables_charger', this)">
+                  <div class="tree-item-left">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/>
+                      <path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/>
+                    </svg>
+                    <span>Cáp nối &amp; Sạc (Cables &amp; Charger)</span>
+                  </div>
+                  <div class="tree-item-right">
+                    <span class="check-circle"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
+                  </div>
+                </li>
+              </ul>
+            </div>
+
+            <!-- Nhóm 3: Phụ kiện đi kèm -->
+            <div class="tree-section">
+              <div class="tree-root" data-part="accessories" onclick="selectPart('accessories', this)">
+                <div class="tree-root-left">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#155eef" stroke-width="2">
+                    <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+                    <polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/>
+                  </svg>
+                  <span>Phụ kiện đi kèm</span>
+                </div>
+                <span class="check-circle">
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                    <polyline points="20 6 9 17 4 12"/>
+                  </svg>
+                </span>
+              </div>
+              <div class="tree-sub-caption">Vỏ hộp &amp; Khay đựng &nbsp;|&nbsp; Tình trạng: Bình thường</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. CHI TIẾT THÀNH PHẦN -->
+        <section class="card" id="componentDetailCard">
+          <div class="detail-card-header">
+            <div class="detail-card-title">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#155eef" stroke-width="2.2">
+                <circle cx="12" cy="12" r="3"/>
+                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+              </svg>
+              <span>Chi tiết thành phần</span>
+            </div>
+            <span class="detail-hint">Bấm mục trên để xem</span>
+          </div>
+
+          <div class="component-detail-body" id="componentDetailBody"></div>
+        </section>
+
+        <!-- 4. Ghi chú -->
+        <section class="card">
+          <div class="card-header">
+            <div class="card-header-left">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                <polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>
+              </svg>
+              <span>Ghi chú</span>
+            </div>
+          </div>
+          <ul class="notes-list">
+            <li>Bộ kit lắp ráp Robot giáo dục UBTECH Jimu ScoreBot trưng bày tại AIBOT.</li>
+            <li>Kiểm đếm đủ 5 động cơ Servo, cảm biến siêu âm và dây nối sau ca thực hành.</li>
+            <li>Sạc đầy pin bộ điều khiển chính trước khi cất vào khay định hình.</li>
+          </ul>
+        </section>
+      </div>
+
+      <!-- RIGHT COLUMN: GHI NHẬN SỰ CỐ -->
+      <div class="right-col">
+        <section class="card incident-card">
+          <div class="incident-top">
+            <div class="incident-heading">
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#155eef" stroke-width="2.2">
+                <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+              </svg>
+              <span>Ghi nhận sự cố</span>
+            </div>
+
+            <div class="badge-temp-report">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>
+              </svg>
+              <span>Báo lỗi tạm (theo ca học)</span>
+            </div>
+          </div>
+
+          <!-- Bộ phận đang chọn -->
+          <div class="selected-part-row">
+            <span>Bộ phận đang chọn:</span>
+            <div class="selected-part-pill" id="selectedPartPill">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+                <polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/>
+              </svg>
+              <span id="selectedPartText">Bộ STEM Kit - STEM01</span>
+            </div>
+          </div>
+
+          <!-- Gợi ý lỗi thường gặp (thay đổi động theo mục bên trái) -->
+          <div class="suggestions-box">
+            <div class="suggestions-header">
+              <div class="suggestions-title">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#155eef" stroke-width="2.2">
+                  <path d="M12 3l1.9 5.8a2 2 0 0 0 1.3 1.3L21 12l-5.8 1.9a2 2 0 0 0-1.3 1.3L12 21l-1.9-5.8a2 2 0 0 0-1.3-1.3L3 12l5.8-1.9a2 2 0 0 0 1.3-1.3L12 3z"/>
+                </svg>
+                <span id="suggestionsHeading">Gợi ý lỗi thường gặp (Bộ STEM Kit - STEM01)</span>
+              </div>
+              <span class="suggestions-sub">Bấm chọn để tự động điền mô tả</span>
+            </div>
+
+            <div class="chips-wrap" id="chipsContainer"></div>
+          </div>
+
+          <!-- Mô tả chi tiết sự cố -->
+          <div class="form-group">
+            <div class="form-label-row">
+              <label class="form-label" for="descInput">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#155eef" stroke-width="2">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                  <polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>
+                </svg>
+                <span>Mô tả chi tiết sự cố</span>
+                <span class="req">*</span>
+              </label>
+              <span class="char-counter" id="charCounter">0 / 500</span>
+            </div>
+            <textarea
+              id="descInput"
+              class="textarea-desc"
+              maxlength="500"
+              placeholder="Bấm vào gợi ý lỗi ở trên để tự động điền hoặc nhập mô tả chi tiết sự cố..."
+              oninput="updateCharCount()"
+            ></textarea>
+          </div>
+
+          <!-- Đính kèm ảnh minh chứng -->
+          <div class="form-group">
+            <div class="form-label-row">
+              <label class="form-label">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#155eef" stroke-width="2">
+                  <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+                  <circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/>
+                </svg>
+                <span>Đính kèm ảnh minh chứng</span>
+                <span class="upload-sub">(Tối đa 5 ảnh, JPG/PNG, ≤ 10MB/ảnh)</span>
+              </label>
+              <span class="char-counter" id="imageCounter">Đã chọn: 0 / 5</span>
+            </div>
+
+            <input type="file" id="imageInput" accept="image/jpeg,image/png" multiple hidden onchange="handleImageUpload(event)" />
+
+            <div class="upload-grid" id="uploadGrid"></div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="modal-footer">
+      <a class="guide-link" onclick="showToast('Mở tài liệu hướng dẫn quy trình ghi nhận sự cố theo ca học')">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>
+        </svg>
+        <span>Hướng dẫn ghi nhận sự cố</span>
+      </a>
+
+      <div class="footer-actions">
+        <button type="button" class="btn btn-outline-blue" onclick="showToast('Đang chuyển hướng sang trang Quản lý thiết bị...')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+          <span>Chuyển đến quản lý thiết bị</span>
+        </button>
+
+        <button type="button" class="btn btn-secondary" onclick="closeStemDetail()">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+          <span>Đóng</span>
+        </button>
+
+        <button type="button" class="btn btn-primary" onclick="submitTempReport()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+            <polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/>
+          </svg>
+          <span>Gửi Ticket báo lỗi</span>
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // Dữ liệu chi tiết + gợi ý lỗi thường gặp cho từng mục trong Bộ STEM Kit (STEM01)
+    const COMPONENT_DETAILS = {
+      root: {
+        name: "Bộ STEM Kit - STEM01",
+        shortLabel: "Bộ STEM Kit - STEM01",
+        brand: "UBTECH Jimu Robot (ScoreBot Kit)",
+        quantity: "1 bộ hoàn chỉnh (261 chi tiết lắp ghép)",
+        spec: "Kit Robot giáo dục lập trình kéo thả / Python, Bluetooth 4.0",
+        status: "Tốt (Đủ bộ)",
+        svg: `
+          <svg width="68" height="76" viewBox="0 0 130 144" fill="none">
+            <rect x="18" y="8" width="94" height="128" rx="5" fill="#B8DCE3" stroke="#648B96" stroke-width="2.5"/>
+            <text x="65" y="45" fill="#1E3A8A" font-size="14" font-weight="900" text-anchor="middle" font-family="sans-serif">ScoreBot</text>
+            <rect x="52" y="70" width="26" height="24" rx="4" fill="#F8FAFC" stroke="#1E3A8A" stroke-width="2"/>
+            <circle cx="51" cy="98" r="8" fill="#1E293B"/>
+            <circle cx="79" cy="98" r="8" fill="#1E293B"/>
+          </svg>`,
+        errors: [
+          { icon: "📦", label: "Thiếu chi tiết lắp ráp", desc: "Bộ STEM Kit thiếu mảnh ghép hoặc chốt nối so với bảng kiểm kê chuẩn." },
+          { icon: "⚙️", label: "Lỗi linh kiện điện tử", desc: "Phát hiện động cơ Servo hoặc cảm biến trong bộ hoạt động không ổn định." },
+          { icon: "🔀", label: "Lẫn chi tiết với bộ khác", desc: "Các mảnh ghép bị lẫn lộn với bộ STEM Kit khác trên kệ trưng bày." },
+          { icon: "+", label: "Khác...", desc: "" }
+        ]
+      },
+      components_group: {
+        name: "Linh kiện & Động cơ",
+        shortLabel: "Linh kiện & Động cơ",
+        brand: "UBTECH Jimu Electronic Modules",
+        quantity: "1 Main Controller + 5 Servo + 1 Cảm biến siêu âm",
+        spec: "Hệ thống bus nối tiếp 3-pin chuyên dụng cho Jimu Robot",
+        status: "Tốt",
+        svg: `
+          <svg width="72" height="66" viewBox="0 0 80 75" fill="none">
+            <rect x="12" y="14" width="56" height="46" rx="6" fill="#1E3A8A" stroke="#0F172A" stroke-width="2"/>
+            <rect x="22" y="24" width="16" height="26" rx="2" fill="#38BDF8"/>
+            <circle cx="54" cy="30" r="7" fill="#E2E8F0"/>
+            <circle cx="54" cy="48" r="7" fill="#E2E8F0"/>
+          </svg>`,
+        errors: [
+          { icon: "🔌", label: "Không nhận linh kiện trên Bus", desc: "Ứng dụng Jimu không nhận diện được đủ các mô-đun điện tử đã kết nối." },
+          { icon: "⚡", label: "Mất nguồn cụm động cơ", desc: "Cụm động cơ và cảm biến không có điện áp cấp từ bộ điều khiển chính." },
+          { icon: "+", label: "Khác...", desc: "" }
+        ]
+      },
+      main_controller: {
+        name: "Bộ điều khiển chính (Main Controller)",
+        shortLabel: "Main Controller",
+        brand: "UBTECH Jimu Main Control Box",
+        quantity: "1 bộ (Tích hợp pin Lithium 1200mAh)",
+        spec: "8 cổng kết nối Servo/Sensor, Bluetooth BLE, sạc DC 6.8V–9.6V",
+        status: "Tốt",
+        svg: `
+          <svg width="72" height="66" viewBox="0 0 80 75" fill="none">
+            <rect x="14" y="12" width="52" height="50" rx="7" fill="#F8FAFC" stroke="#2563EB" stroke-width="2.5"/>
+            <rect x="24" y="20" width="32" height="16" rx="3" fill="#1E3A8A"/>
+            <circle cx="40" cy="48" r="6" fill="#22C55E"/>
+            <line x1="22" y1="48" x2="29" y2="48" stroke="#64748B" stroke-width="2.5"/>
+            <line x1="51" y1="48" x2="58" y2="48" stroke="#64748B" stroke-width="2.5"/>
+          </svg>`,
+        errors: [
+          { icon: "🔌", label: "Không lên nguồn", desc: "Nhấn nút nguồn trên Main Controller nhưng đèn báo không sáng." },
+          { icon: "📶", label: "Không kết nối được Bluetooth", desc: "Máy tính bảng không tìm thấy tín hiệu Bluetooth từ bộ điều khiển chính." },
+          { icon: "⚡", label: "Hỏng cổng cắm 3-pin", desc: "Cổng cắm dây tín hiệu trên Main Controller bị lỏng hoặc gãy chân nhựa." },
+          { icon: "🔋", label: "Pin tích hợp tụt nhanh", desc: "Pin bên trong bộ điều khiển sập nguồn nhanh dù vừa sạc đầy." },
+          { icon: "+", label: "Khác...", desc: "" }
+        ]
+      },
+      servo_motors: {
+        name: "Động cơ Servo (x5 Servo Motors)",
+        shortLabel: "Động cơ Servo",
+        brand: "UBTECH Digital Robotic Servo",
+        quantity: "5 động cơ Servo kỹ thuật số",
+        spec: "Góc quay 360° liên tục / chế độ góc ±118°, có định danh ID 1–5",
+        status: "Tốt",
+        svg: `
+          <svg width="72" height="66" viewBox="0 0 80 75" fill="none">
+            <rect x="16" y="15" width="48" height="44" rx="6" fill="#E2E8F0" stroke="#334155" stroke-width="2"/>
+            <circle cx="40" cy="37" r="14" fill="#2563EB" stroke="#1E3A8A" stroke-width="2"/>
+            <circle cx="40" cy="37" r="5" fill="#FFFFFF"/>
+            <line x1="40" y1="23" x2="40" y2="28" stroke="#FFFFFF" stroke-width="2"/>
+            <line x1="40" y1="46" x2="40" y2="51" stroke="#FFFFFF" stroke-width="2"/>
+          </svg>`,
+        errors: [
+          { icon: "⚙️", label: "Kẹt trục / không quay", desc: "Động cơ Servo bị kẹt bánh răng, không quay khi chạy lệnh điều khiển." },
+          { icon: "🔢", label: "Trùng / mất ID động cơ", desc: "Một động cơ trong chuỗi x5 Servo không nhận đúng ID nên không điều khiển được." },
+          { icon: "🔊", label: "Kêu rẹt rẹt bất thường", desc: "Động cơ phát tiếng kêu lạch cạch bất thường bên trong hộp số khi tải nhẹ." },
+          { icon: "📉", label: "Thiếu động cơ trong bộ", desc: "Kiểm đếm không đủ 5 động cơ Servo theo danh mục chuẩn của bộ kit." },
+          { icon: "+", label: "Khác...", desc: "" }
+        ]
+      },
+      ultrasonic_sensor: {
+        name: "Cảm biến siêu âm (Ultrasonic Sensor)",
+        shortLabel: "Cảm biến siêu âm",
+        brand: "UBTECH Ultrasonic Distance Sensor",
+        quantity: "1 cảm biến (Kèm đèn LED mắt tích hợp)",
+        spec: "Phạm vi đo 3cm – 400cm, giao tiếp Bus 3-pin",
+        status: "Tốt",
+        svg: `
+          <svg width="76" height="64" viewBox="0 0 90 70" fill="none">
+            <rect x="10" y="14" width="70" height="36" rx="6" fill="#1D4ED8" stroke="#1E3A8A" stroke-width="2"/>
+            <circle cx="30" cy="32" r="12" fill="#E2E8F0" stroke="#334155" stroke-width="2"/>
+            <circle cx="30" cy="32" r="6" fill="#0F172A"/>
+            <circle cx="60" cy="32" r="12" fill="#E2E8F0" stroke="#334155" stroke-width="2"/>
+            <circle cx="60" cy="32" r="6" fill="#0F172A"/>
+            <rect x="36" y="50" width="18" height="8" fill="#94A3B8"/>
+          </svg>`,
+        errors: [
+          { icon: "✓", label: "Không nhận cảm biến", desc: "Robot đang chạy thì cảm biến siêu âm không nhận diện được vật cản, liên tục đâm vào tường. Đã thử cắm lại dây kết nối nhưng vẫn không nhận dữ liệu." },
+          { icon: "📢", label: "Không phản hồi (không đo khoảng cách)", desc: "Cảm biến siêu âm đã kết nối nhưng giá trị khoảng cách trả về luôn bằng 0 hoặc không thay đổi." },
+          { icon: "📏", label: "Sai lệch thông số", desc: "Cảm biến đo khoảng cách tới vật cản bị sai lệch lớn so với thực tế." },
+          { icon: "🔄", label: "Lỗi kết nối vật lý", desc: "Chân cắm 3-pin trên cảm biến siêu âm bị lỏng hoặc móp lưới loa thu phát." },
+          { icon: "+", label: "Khác...", desc: "" }
+        ]
+      },
+      cables_charger: {
+        name: "Cáp nối & Sạc (Cables & Charger)",
+        shortLabel: "Cáp nối & Sạc",
+        brand: "UBTECH Official",
+        quantity: "1 bộ (Adapter sạc + 8 dây Bus 3-pin)",
+        spec: "Adapter nguồn 9.6V-1A, dây kết nối 3-pin nhiều độ dài",
+        status: "Tốt",
+        svg: `
+          <svg width="72" height="66" viewBox="0 0 80 75" fill="none">
+            <path d="M22 50C22 26 58 46 58 22" stroke="#2563EB" stroke-width="4" stroke-linecap="round"/>
+            <rect x="16" y="46" width="12" height="12" rx="2" fill="#1E293B"/>
+            <rect x="52" y="12" width="12" height="12" rx="2" fill="#1E293B"/>
+          </svg>`,
+        errors: [
+          { icon: "⚡", label: "Adapter sạc không vào điện", desc: "Cắm bộ sạc vào Main Controller nhưng đèn báo sạc không sáng." },
+          { icon: "✂️", label: "Đứt ngầm / gãy lẫy dây 3-pin", desc: "Dây nối 3-pin bị gãy lẫy khóa hoặc đứt ngầm làm mất tín hiệu." },
+          { icon: "📉", label: "Thiếu dây cáp nối", desc: "Không đủ số lượng dây nối 3-pin để lắp hoàn chỉnh mô hình." },
+          { icon: "+", label: "Khác...", desc: "" }
+        ]
+      },
+      accessories: {
+        name: "Phụ kiện đi kèm",
+        shortLabel: "Phụ kiện đi kèm",
+        brand: "UBTECH Jimu Packaging",
+        quantity: "1 vỏ hộp cứng + khay phân ngăn + sách hướng dẫn",
+        spec: "Khay nhựa định hình chống sốc, kèm quả bóng nhựa thực hành",
+        status: "Bình thường",
+        svg: `
+          <svg width="72" height="66" viewBox="0 0 80 75" fill="none">
+            <rect x="14" y="16" width="52" height="44" rx="5" fill="#E0F2FE" stroke="#0284C7" stroke-width="2"/>
+            <line x1="40" y1="16" x2="40" y2="60" stroke="#7DD3FC" stroke-width="2"/>
+            <line x1="14" y1="38" x2="66" y2="38" stroke="#7DD3FC" stroke-width="2"/>
+            <circle cx="53" cy="49" r="6" fill="#FFFFFF" stroke="#334155" stroke-width="1.5"/>
+          </svg>`,
+        errors: [
+          { icon: "📦", label: "Rách / móp vỏ hộp đựng", desc: "Vỏ hộp giấy hoặc khay nhựa phân ngăn bên trong bị nứt vỡ." },
+          { icon: "⚽", label: "Thiếu phụ kiện bóng / chốt tháo", desc: "Thiếu quả bóng thực hành ScoreBot hoặc dụng cụ tháo chốt nhựa." },
+          { icon: "+", label: "Khác...", desc: "" }
+        ]
+      }
+    };
+
+    let uploadedImages = [];
+
+    // Chọn một mục trong cây cấu trúc thiết bị
+    function selectPart(partKey, element) {
+      document.querySelectorAll(".tree-root, .tree-item").forEach(el => el.classList.remove("active"));
+      element.classList.add("active");
+
+      const data = COMPONENT_DETAILS[partKey];
+      if (!data) return;
+
+      // 1. Cập nhật "Bộ phận đang chọn" bên cột phải
+      document.getElementById("selectedPartText").textContent = data.name;
+
+      // 2. Cập nhật khối "CHI TIẾT THÀNH PHẦN" bên cột trái
+      const detailBody = document.getElementById("componentDetailBody");
+      detailBody.style.animation = "none";
+      void detailBody.offsetWidth;
+      detailBody.style.animation = "fadeSlide 0.2s ease";
+
+      detailBody.innerHTML = `
+        <div class="comp-thumb">${data.svg}</div>
+        <div class="comp-specs">
+          <div class="comp-name">${data.name}</div>
+          <div class="spec-row">
+            <span class="spec-label">Hãng / Mẫu:</span>
+            <span class="spec-val">${data.brand}</span>
+          </div>
+          <div class="spec-row">
+            <span class="spec-label">Số lượng:</span>
+            <span class="spec-val">${data.quantity}</span>
+          </div>
+          <div class="spec-row">
+            <span class="spec-label">Thông số:</span>
+            <span class="spec-val">${data.spec}</span>
+          </div>
+          <div class="spec-row" style="margin-top: 2px;">
+            <span class="spec-label">Tình trạng:</span>
+            <span class="pill-good">✓ ${data.status}</span>
+          </div>
+        </div>
+      `;
+
+      // 3. Cập nhật tiêu đề & danh sách "Gợi ý lỗi thường gặp" tương ứng với mục vừa chọn
+      document.getElementById("suggestionsHeading").textContent = `Gợi ý lỗi thường gặp (${data.shortLabel})`;
+      renderErrorChips(data.errors);
+    }
+
+    // Render các nút gợi ý lỗi thường gặp theo từng thành phần
+    function renderErrorChips(errors) {
+      const container = document.getElementById("chipsContainer");
+      container.innerHTML = "";
+
+      errors.forEach(err => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "chip-btn";
+        btn.dataset.desc = err.desc;
+        btn.textContent = `${err.icon} ${err.label}`;
+        btn.onclick = () => handleChipClick(btn);
+        container.appendChild(btn);
+      });
+    }
+
+    // Khi bấm vào nút gợi ý lỗi -> tự động điền hoặc gỡ câu mô tả tương ứng
+    function handleChipClick(btn) {
+      const textarea = document.getElementById("descInput");
+      const descText = btn.dataset.desc || "";
+
+      if (!descText) {
+        btn.classList.toggle("active");
+        textarea.focus();
+        return;
+      }
+
+      const isActivating = !btn.classList.contains("active");
+      btn.classList.toggle("active");
+
+      let currentVal = textarea.value;
+
+      if (isActivating) {
+        if (!currentVal.includes(descText)) {
+          textarea.value = currentVal.trim()
+            ? `${currentVal.trim()}\n${descText}`
+            : descText;
+        }
+      } else {
+        const lines = currentVal
+          .split("\n")
+          .map(line => line.trim())
+          .filter(line => line && line !== descText);
+        textarea.value = lines.join("\n");
+      }
+
+      updateCharCount();
+    }
+
+    // Thu gọn / mở rộng nhóm Linh kiện & Động cơ
+    function toggleTree(event) {
+      event.stopPropagation();
+      const children = document.getElementById("treeChildren");
+      const chevron = document.getElementById("treeChevron");
+      children.classList.toggle("hidden");
+      chevron.classList.toggle("collapsed");
+    }
+
+    // Đếm ký tự mô tả sự cố
+    function updateCharCount() {
+      const val = document.getElementById("descInput").value;
+      document.getElementById("charCounter").textContent = `${val.length} / 500`;
+    }
+
+    // Render 5 ô ảnh minh chứng
+    function renderUploadGrid() {
+      const grid = document.getElementById("uploadGrid");
+      const counter = document.getElementById("imageCounter");
+      counter.textContent = `Đã chọn: ${uploadedImages.length} / 5`;
+      grid.innerHTML = "";
+
+      uploadedImages.forEach((src, index) => {
+        const box = document.createElement("div");
+        box.className = "upload-box has-image";
+        box.innerHTML = `
+          <img src="${src}" alt="Ảnh minh chứng ${index + 1}" />
+          <button type="button" class="remove-img-btn" title="Xóa ảnh" onclick="removeImage(${index})">✕</button>
+        `;
+        grid.appendChild(box);
+      });
+
+      if (uploadedImages.length < 5) {
+        const camBox = document.createElement("div");
+        camBox.className = "upload-box";
+        camBox.onclick = () => document.getElementById("imageInput").click();
+        camBox.innerHTML = `
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M9 3L7.17 5H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2h-3.17L15 3H9zm3 15c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.65 0-3 1.35-3 3s1.35 3 3 3 3-1.35 3-3-1.35-3-3-3z"/>
+          </svg>
+          <span>Chụp ảnh mới</span>
+        `;
+        grid.appendChild(camBox);
+      }
+
+      if (uploadedImages.length < 4) {
+        const upBox = document.createElement("div");
+        upBox.className = "upload-box";
+        upBox.onclick = () => document.getElementById("imageInput").click();
+        upBox.innerHTML = `
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
+          </svg>
+          <span>Tải ảnh lên</span>
+        `;
+        grid.appendChild(upBox);
+      }
+
+      while (grid.children.length < 5) {
+        const emptyBox = document.createElement("div");
+        emptyBox.className = "upload-box empty-slot";
+        emptyBox.innerHTML = `
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+            <rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/>
+            <polyline points="21 15 16 10 5 21"/>
+          </svg>
+        `;
+        grid.appendChild(emptyBox);
+      }
+    }
+
+    function handleImageUpload(event) {
+      const files = Array.from(event.target.files);
+      const remaining = 5 - uploadedImages.length;
+      files.slice(0, remaining).forEach(file => {
+        const reader = new FileReader();
+        reader.onload = e => {
+          uploadedImages.push(e.target.result);
+          renderUploadGrid();
+        };
+        reader.readAsDataURL(file);
+      });
+      event.target.value = "";
+    }
+
+    function removeImage(index) {
+      uploadedImages.splice(index, 1);
+      renderUploadGrid();
+    }
+
+    let stemTicketPending = false;
+
+    function submitTempReport() {
+      const partName = document.getElementById("selectedPartText").textContent.trim();
+      const desc = document.getElementById("descInput").value.trim();
+
+      if (!desc) {
+        showToast("Vui lòng chọn gợi ý lỗi hoặc nhập mô tả chi tiết sự cố!");
+        document.getElementById("descInput").focus();
+        return;
+      }
+      if (stemTicketPending) return;
+
+      const match = activeStemId.match(/^STEM(\d{2})$/);
+      if (!match) {
+        showToast("Không xác định được mã STEM. Vui lòng đóng và mở lại thiết bị.");
+        return;
+      }
+
+      const mapId = `shelf-stem-${match[1]}`;
+      const saveButton = document.querySelector(".btn-primary");
+      stemTicketPending = true;
+      if (saveButton) {
+        saveButton.disabled = true;
+        saveButton.dataset.originalText = saveButton.innerText;
+        saveButton.innerText = "Đang gửi Ticket...";
+      }
+
+      if (!window.parent || window.parent === window) {
+        stemTicketPending = false;
+        if (saveButton) {
+          saveButton.disabled = false;
+          saveButton.innerText = saveButton.dataset.originalText || "Lưu ghi nhận tạm";
+        }
+        showToast("Hãy mở STEM từ Kệ trưng bày 1 để gửi Ticket.");
+        return;
+      }
+
+      window.parent.postMessage({
+        type: "AIHUB_DETAIL_TICKET_SUBMIT",
+        mapId,
+        title: `Bộ STEM Kit ${activeStemId}`,
+        category: "STEM Kit",
+        partName,
+        description: desc,
+        images: uploadedImages
+      }, window.location.origin);
+
+      showToast(`Đang gửi Ticket cho ${activeStemId}...`);
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.classList.add("show");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => toast.classList.remove("show"), 3000);
+    }
+
+    // Nhận mã STEM01-STEM07 được truyền từ thẻ trên Kệ trưng bày 1.
+    const requestedStemId = new URLSearchParams(window.location.search).get('id') || 'STEM01';
+    const activeStemId = /^STEM0[1-7]$/i.test(requestedStemId) ? requestedStemId.toUpperCase() : 'STEM01';
+
+    // COMPONENT_DETAILS.root là mẫu STEM01; thay mã trước khi render để không bị lệch STEM03/STEM01.
+    COMPONENT_DETAILS.root.name = `Bộ STEM Kit - ${activeStemId}`;
+    COMPONENT_DETAILS.root.shortLabel = `Bộ STEM Kit - ${activeStemId}`;
+
+    document.title = `${activeStemId} – Kệ trưng bày | Thông tin chi tiết & Ghi nhận sự cố`;
+    document.querySelectorAll('span, strong, title').forEach((el) => {
+      if (el.children.length === 0 && el.textContent.includes('STEM01')) {
+        el.textContent = el.textContent.replaceAll('STEM01', activeStemId);
+      }
+    });
+    document.querySelectorAll('[title]').forEach((el) => {
+      if (el.title.includes('STEM01')) el.title = el.title.replaceAll('STEM01', activeStemId);
+    });
+
+    // Nhận kết quả tạo Ticket từ AI-HUB. Thành công thì trang cha tự đưa về Kệ trưng bày 1.
+    window.addEventListener("message", (event) => {
+      if (event.origin !== window.location.origin || event.source !== window.parent) return;
+      const data = event.data || {};
+      if (data.type !== "AIHUB_DETAIL_TICKET_RESULT" || data.mapId !== `shelf-stem-${activeStemId.slice(-2)}`) return;
+
+      stemTicketPending = false;
+      const saveButton = document.querySelector(".btn-primary");
+      if (saveButton) {
+        saveButton.disabled = false;
+        saveButton.innerText = saveButton.dataset.originalText || "Lưu ghi nhận tạm";
+      }
+      if (data.success === false) {
+        showToast(data.message || "Không thể tạo Ticket. Vui lòng thử lại.");
+      }
+    });
+
+    function closeStemDetail() {
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: "AIHUB_STEM_BACK" }, window.location.origin);
+      } else {
+        window.location.href = "/AIHUB/ke-trung-bay/ke-trung-bay-1.html";
+      }
+    }
+
+    // Khởi tạo ban đầu
+    selectPart("root", document.querySelector('.tree-root[data-part="root"]'));
+    renderUploadGrid();
+  </script>
+</body>
+</html>

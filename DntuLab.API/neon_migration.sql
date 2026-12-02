@@ -450,3 +450,21 @@ BEGIN
 END $EF$;
 COMMIT;
 
+
+
+-- AI-HUB: thêm loại vật dụng chung và chuyển quyền hoàn tác từ thiết bị sang Ticket.
+START TRANSACTION;
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261127193000_AihubTypesAndTicketUndoLifecycle') THEN
+        ALTER TABLE "ThietBi" DROP CONSTRAINT IF EXISTS "CK_ThietBi_Loai";
+        ALTER TABLE "ThietBi" ADD CONSTRAINT "CK_ThietBi_Loai" CHECK ("Loai" IN ('PC', 'TV', 'WIFI', 'TUSAC', 'KIT', 'AIHUB'));
+        ALTER TABLE "TicketSuCo" ADD COLUMN "DaSuDungQuyenHoanTac" boolean NOT NULL DEFAULT FALSE;
+        UPDATE "TicketSuCo" AS t SET "DaSuDungQuyenHoanTac" = d."DaSuDungQuyenHoanTac"
+        FROM "ThietBi" AS d WHERE d."Id" = t."ThietBiId";
+        ALTER TABLE "ThietBi" DROP COLUMN IF EXISTS "DaSuDungQuyenHoanTac";
+        INSERT INTO "__EFMigrationsHistory" ("MigrationId", "ProductVersion")
+        VALUES ('20261127193000_AihubTypesAndTicketUndoLifecycle', '8.0.11');
+    END IF;
+END $EF$;
+COMMIT;

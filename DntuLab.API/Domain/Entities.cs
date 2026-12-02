@@ -1,10 +1,10 @@
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using Microsoft.EntityFrameworkCore;
 
 namespace DntuLab.Api.Domain;
 
-/// <summary>Tài khoản đăng nhập (GV / KTV / QL).</summary>
+/// <summary>Tài khoản đăng nhập (GV / KTV / QL / Phụ trách AI-HUB).</summary>
 [Table("NguoiDung")]
 [Index(nameof(TenDangNhap), IsUnique = true, Name = "UQ_NguoiDung_TenDangNhap")]
 public class NguoiDung
@@ -22,8 +22,8 @@ public class NguoiDung
     [Required, StringLength(100)]
     public string HoTen { get; set; } = null!;
 
-    [Required, StringLength(5)]
-    [Column(TypeName = "varchar(5)")]
+    [Required, StringLength(30)]
+    [Column(TypeName = "varchar(30)")]
     public string VaiTro { get; set; } = Roles.GV;
 
     public bool HoatDong { get; set; } = true;
@@ -71,16 +71,13 @@ public class ThietBi
 
     [Required, StringLength(10)]
     [Column(TypeName = "varchar(10)")]
-    public string Loai { get; set; } = null!;             // PC | TV | WIFI | TUSAC | KIT
+    public string Loai { get; set; } = null!;             // PC | TV | WIFI | TUSAC | KIT | AIHUB
 
     [Required, StringLength(150)]
     public string Ten { get; set; } = null!;
 
     [Required, StringLength(20)]
     public string TrangThai { get; set; } = TrangThaiThietBi.SanSang;
-
-    // Đánh dấu thiết bị đã sử dụng quyền hoàn tác Ticket (chỉ một lần trong vòng đời thiết bị).
-    public bool DaSuDungQuyenHoanTac { get; set; } = false;
 
     [ForeignKey(nameof(MaPhong))]
     [InverseProperty(nameof(Domain.Phong.ThietBis))]
@@ -172,11 +169,37 @@ public class NhatKyCheckIn
     public LichDay LichDay { get; set; } = null!;
 }
 
+[Table("NhatKyTrucAIHub")]
+[Index(nameof(NguoiDungId), Name = "IX_NhatKyTrucAIHub_NguoiDungId")]
+public class NhatKyTrucAIHub
+{
+    [Key]
+    [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
+    public int Id { get; set; }
+
+    public int NguoiDungId { get; set; }
+
+    [Column(TypeName = "timestamp(0) without time zone")]
+    public DateTime ThoiGianCheckIn { get; set; }
+
+    [Column(TypeName = "timestamp(0) without time zone")]
+    public DateTime? ThoiGianCheckOut { get; set; }
+
+    public bool CheckInTuDong { get; set; }
+    public bool CheckOutTuDong { get; set; }
+
+    [ForeignKey(nameof(NguoiDungId))]
+    public NguoiDung NguoiDung { get; set; } = null!;
+}
+
 [Table("TicketSuCo")]
 [Index(nameof(TrangThai), Name = "IX_Ticket_TrangThai")]
 [Index(nameof(ThietBiId), Name = "IX_Ticket_ThietBiId")]
 public class TicketSuCo
 {
+    // Quyền hoàn tác gắn với vòng đời Ticket, không gắn với thiết bị.
+    public bool DaSuDungQuyenHoanTac { get; set; } = false;
+
     [Key]
     [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
     public int Id { get; set; }
@@ -291,8 +314,8 @@ public class ThongBao
     [DatabaseGenerated(DatabaseGeneratedOption.Computed)]  // TB001...
     public string MaThongBao { get; private set; } = null!;
 
-    [Required, StringLength(5)]
-    [Column(TypeName = "varchar(5)")]
+    [Required, StringLength(30)]
+    [Column(TypeName = "varchar(30)")]
     public string VaiTroNhan { get; set; } = Roles.QL;
 
     public int? NguoiNhanId { get; set; }                  // null = gửi cho cả vai trò

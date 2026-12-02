@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chi tiết Kệ trưng bày 4 - DNTU Khoa CNTT</title>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-page: #f4f3ef;
+      --blue-card-bg: #dce8fc;
+      --blue-card-border: #99b8eb;
+      --blue-text: #152b54;
+
+      --cat-blue-bg: #e1ebfc;
+      --cat-blue-border: #9db9ea;
+
+      --green-bg: #ccefd0;
+      --green-border: #76c880;
+      --green-dot: #38a149;
+
+      --yellow-bg: #fbe5ae;
+      --yellow-border: #e5b54f;
+      --yellow-dot: #e69d19;
+
+      --red-bg: #f6b9bc;
+      --red-border: #e06c73;
+      --red-dot: #d93843;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Be Vietnam Pro', sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-page);
+      color: #1e242b;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* TOP NAVBAR */
+    .navbar {
+      background: linear-gradient(90deg, #871618 0%, #6e1012 100%);
+      color: #ffffff;
+      height: 58px;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+    }
+
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-logo {
+      width: 32px;
+      height: 32px;
+      background: #fff;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+    }
+
+    .brand-text {
+      line-height: 1.1;
+    }
+
+    .brand-text strong {
+      display: block;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+    }
+
+    .brand-text span {
+      font-size: 11.5px;
+      opacity: 0.9;
+    }
+
+    .btn-back {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .btn-back:hover {
+      background: rgba(255, 255, 255, 0.18);
+    }
+
+    .breadcrumb {
+      font-size: 15px;
+      color: rgba(255, 255, 255, 0.85);
+    }
+
+    .breadcrumb strong {
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      font-size: 14px;
+    }
+
+    .user-info {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 500;
+    }
+
+    .legend-group {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 500;
+    }
+
+    .legend-box {
+      width: 15px;
+      height: 15px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+
+    .legend-box.green { background-color: #2fb344; }
+    .legend-box.red { background-color: #eb4d4b; }
+    .legend-box.yellow { background-color: #f39c12; }
+
+    /* MAIN CONTAINER */
+    .container {
+      max-width: 1420px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 14px 24px 26px;
+      flex: 1;
+    }
+
+    /* TOP INFO CARD */
+    .shelf-header-card {
+      width: 420px;
+      max-width: 100%;
+      background-color: var(--blue-card-bg);
+      border: 1.5px solid var(--blue-card-border);
+      border-radius: 12px;
+      padding: 9px 18px;
+      margin-bottom: 12px;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.04);
+    }
+
+    .shelf-header-card .sub {
+      font-size: 13.5px;
+      color: #1f2d3d;
+      font-weight: 500;
+    }
+
+    .shelf-header-card .title {
+      font-size: 23px;
+      font-weight: 800;
+      color: #0b1320;
+      line-height: 1.15;
+      margin: 1px 0;
+    }
+
+    .shelf-header-card .zone {
+      font-size: 13px;
+      color: #1f2d3d;
+      font-weight: 500;
+    }
+
+    /* BANNER TITLE */
+    .section-banner {
+      background-color: var(--blue-card-bg);
+      border: 1.5px solid var(--blue-card-border);
+      border-radius: 12px;
+      text-align: center;
+      padding: 8px 16px;
+      font-size: 18.5px;
+      font-weight: 800;
+      color: var(--blue-text);
+      letter-spacing: 0.4px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.04);
+    }
+
+    /* CATEGORY ROWS */
+    .category-row {
+      display: grid;
+      grid-template-columns: 240px 1fr;
+      gap: 14px;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    /* LEFT CATEGORY LABEL CARD (BLUE TINT) */
+    .cat-label {
+      background: var(--cat-blue-bg);
+      border: 1.5px solid var(--cat-blue-border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.04);
+      min-height: 98px;
+    }
+
+    .cat-icon {
+      width: 44px;
+      height: 44px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .cat-info h3 {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: #0f172a;
+      line-height: 1.2;
+    }
+
+    .cat-info .sub-type {
+      font-size: 13px;
+      font-weight: 500;
+      color: #1e293b;
+      line-height: 1.25;
+      margin-top: 2px;
+    }
+
+    .cat-info .count {
+      font-size: 13px;
+      font-weight: 500;
+      color: #334155;
+      margin-top: 1px;
+    }
+
+    /* RIGHT ITEMS CONTAINER (DASHED BORDER) */
+    .items-zone {
+      border: 1.5px dashed #b8b5ac;
+      border-radius: 14px;
+      padding: 8px 12px;
+      background-color: rgba(255, 255, 255, 0.25);
+    }
+
+    .grid-5 {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 14px;
+    }
+
+    .grid-8 {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 8px;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
+      padding: 0 10px;
+    }
+
+    /* DEVICE ITEM CARD */
+    .device-card {
+      position: relative;
+      border-radius: 11px;
+      padding: 8px 8px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .device-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+    }
+
+    .device-card.ready {
+      background-color: var(--green-bg);
+      border: 1.5px solid var(--green-border);
+    }
+
+    .device-card.maintenance {
+      background-color: var(--yellow-bg);
+      border: 1.5px solid var(--yellow-border);
+    }
+
+    .device-card.broken {
+      background-color: var(--red-bg);
+      border: 1.5px solid var(--red-border);
+    }
+
+    .device-visual {
+      height: 54px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 3px;
+    }
+
+    .box-card .device-visual {
+      height: 46px;
+    }
+
+    .cabinet-card .device-visual {
+      height: 48px;
+    }
+
+    .device-code {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #10161d;
+      margin-bottom: 4px;
+    }
+
+    .box-card .device-code {
+      font-size: 12.5px;
+    }
+
+    /* STATUS PILL */
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 2.5px 10px;
+      border-radius: 7px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #1f2933;
+      white-space: nowrap;
+    }
+
+    .box-card .status-pill {
+      padding: 2px 6px;
+      font-size: 10.5px;
+      gap: 4px;
+    }
+
+    .ready .status-pill {
+      background-color: #eef8ef;
+      border: 1px solid #9dd2a4;
+    }
+
+    .maintenance .status-pill {
+      background-color: #fdf6e2;
+      border: 1px solid #e6c373;
+    }
+
+    .broken .status-pill {
+      background-color: #fdebed;
+      border: 1px solid #e59398;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .box-card .dot {
+      width: 7px;
+      height: 7px;
+    }
+
+    .ready .dot { background-color: var(--green-dot); }
+    .maintenance .dot { background-color: var(--yellow-dot); }
+    .broken .dot { background-color: var(--red-dot); }
+
+    /* RESPONSIVE */
+    @media (max-width: 1180px) {
+      .grid-8 { grid-template-columns: repeat(4, 1fr); }
+      .grid-5 { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    @media (max-width: 820px) {
+      .navbar {
+        flex-direction: column;
+        height: auto;
+        padding: 12px 16px;
+        gap: 10px;
+      }
+      .category-row {
+        grid-template-columns: 1fr;
+      }
+      .grid-4, .grid-5, .grid-8 {
+        grid-template-columns: repeat(2, 1fr);
+        padding: 0;
+      }
+    }
+
+
+    /* Hiển thị toàn bộ Kệ 4 trên một trang cố định, không cuộn */
+    html, body { width:100%; height:100%; min-height:0; overflow:hidden; }
+    body { display:block; background:#f4f3ef; }
+    .navbar, .shelf-header-card, .section-banner { display:none !important; }
+    #fit-stage { position:fixed; inset:0; overflow:hidden; }
+    #fit-content { position:absolute; top:0; left:0; width:1180px; transform-origin:top left; }
+    #fit-content .container { width:1180px; max-width:none; padding:10px 14px; margin:0; }
+    .category-row { grid-template-columns:190px 1fr; gap:9px; margin-bottom:7px; }
+    .category-row:last-child { margin-bottom:0; }
+    .cat-label { min-height:70px; padding:7px 10px; gap:8px; }
+    .cat-icon { width:38px; height:38px; }
+    .cat-info h3 { font-size:12px; }
+    .cat-info .sub-type, .cat-info .count { font-size:10.5px; }
+    .items-zone { padding:5px 8px; }
+    .grid-5 { grid-template-columns:repeat(5,minmax(0,1fr)); gap:8px; }
+    .grid-8 { grid-template-columns:repeat(8,minmax(0,1fr)); gap:6px; }
+    .grid-4 { grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; padding:0 5px; }
+    .device-card { padding:4px 5px; min-height:66px; }
+    .device-visual { height:42px; margin-bottom:1px; }
+    .box-card .device-visual, .cabinet-card .device-visual { height:38px; }
+    .device-visual svg { max-width:100%; max-height:40px; }
+    .device-code { font-size:10.5px; margin-bottom:2px; }
+    .box-card .device-code { font-size:10px; }
+    .status-pill { padding:2px 6px; font-size:9px; gap:3px; }
+    .dot { width:6px; height:6px; }
+    .floating-back { position:fixed; z-index:10; right:12px; top:10px; border:1px solid #b8c7df;
+      background:#fff; color:#24364c; border-radius:8px; padding:7px 10px; font-weight:700;
+      cursor:pointer; box-shadow:0 2px 8px #0002; font-size:12px; opacity:.92; }
+    .floating-back:hover { opacity:1; background:#eaf0fb; }
+
+  </style>
+</head>
+<body>
+
+  <!-- TOP NAVIGATION BAR -->
+  <header class="navbar">
+    <div class="nav-left">
+      <div class="brand">
+        <div class="brand-logo">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <path d="M12 2L4 6V12C4 16.97 7.41 21.62 12 22.8C16.59 21.62 20 16.97 20 12V6L12 2Z" fill="#871618"/>
+            <path d="M12 5L7 7.5V12C7 15.2 9.1 18.2 12 19.1C14.9 18.2 17 15.2 17 12V7.5L12 5Z" fill="#f39c12"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <strong>DNTU</strong>
+          <span>Khoa CNTT</span>
+        </div>
+      </div>
+
+      <button class="btn-back" title="Quay lại sơ đồ LAB">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="19" y1="12" x2="5" y2="12"></line>
+          <polyline points="12 19 5 12 12 5"></polyline>
+        </svg>
+      </button>
+
+      <div class="breadcrumb">
+        Sơ đồ LAB / <strong>Kệ trưng bày 4</strong>
+      </div>
+    </div>
+
+    <div class="nav-right">
+      <div class="user-info">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6zm-1 2l5 5h-5V4zM8 13h8v2H8v-2zm0 4h5v2H8v-2z"/>
+        </svg>
+        <span>Phạm Hải Quân (Kỹ thuật viên)</span>
+      </div>
+
+      <div class="legend-group">
+        <div class="legend-item">
+          <span class="legend-box green"></span>
+          <span>Sẵn sàng</span>
+        </div>
+        <div class="legend-item">
+          <span class="legend-box red"></span>
+          <span>Hỏng (gắn cờ)</span>
+        </div>
+        <div class="legend-item">
+          <span class="legend-box yellow"></span>
+          <span>Đang bảo trì</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div id="fit-stage">
+    <div id="fit-content">
+  <!-- MAIN CONTENT -->
+  <main class="container">
+    <!-- SHELF INFO CARD -->
+    <div class="shelf-header-card">
+      <div class="sub">Kệ trưng bày</div>
+      <div class="title">KỆ-04</div>
+      <div class="zone">Khu vực AI-Robotics</div>
+    </div>
+
+    <!-- SECTION BANNER -->
+    <div class="section-banner">
+      CHI TIẾT KỆ TRƯNG BÀY 4 (AI-HUB / AIBOT)
+    </div>
+
+    <!-- ROW 1: TẦNG 1 - ROBOT DI CHUYỂN -->
+    <section class="category-row">
+      <div class="cat-label">
+        <div class="cat-icon">
+          <!-- Rover Icon -->
+          <svg width="42" height="36" viewBox="0 0 48 40" fill="none">
+            <path d="M10 22 L15 12 H33 L38 22 H43 V28 H5 V22 H10 Z" fill="#ffffff" stroke="#0f172a" stroke-width="2.2" stroke-linejoin="round"/>
+            <circle cx="14" cy="29" r="5.5" fill="#facc15" stroke="#0f172a" stroke-width="2.2"/>
+            <circle cx="14" cy="29" r="1.5" fill="#0f172a"/>
+            <circle cx="34" cy="29" r="5.5" fill="#facc15" stroke="#0f172a" stroke-width="2.2"/>
+            <circle cx="34" cy="29" r="1.5" fill="#0f172a"/>
+          </svg>
+        </div>
+        <div class="cat-info">
+          <h3>Tầng 1</h3>
+          <div class="sub-type">Robot di chuyển</div>
+          <div class="count">(5 thiết bị)</div>
+        </div>
+      </div>
+
+      <div class="items-zone">
+        <div class="grid-5" id="floor1-grid"></div>
+      </div>
+    </section>
+
+    <!-- ROW 2: TẦNG 2 - ROBOT GIÁO DỤC -->
+    <section class="category-row">
+      <div class="cat-label">
+        <div class="cat-icon">
+          <!-- Cute Robot Head Icon -->
+          <svg width="42" height="40" viewBox="0 0 46 44" fill="none">
+            <line x1="23" y1="6" x2="23" y2="12" stroke="#0f172a" stroke-width="2.2" stroke-linecap="round"/>
+            <circle cx="23" cy="5" r="2.5" fill="#ffffff" stroke="#0f172a" stroke-width="2"/>
+            <rect x="9" y="12" width="28" height="22" rx="10" fill="#ffffff" stroke="#0f172a" stroke-width="2.2"/>
+            <rect x="5" y="19" width="4" height="8" rx="2" fill="#ffffff" stroke="#0f172a" stroke-width="2"/>
+            <rect x="37" y="19" width="4" height="8" rx="2" fill="#ffffff" stroke="#0f172a" stroke-width="2"/>
+            <circle cx="18" cy="21" r="2" fill="#0f172a"/>
+            <circle cx="28" cy="21" r="2" fill="#0f172a"/>
+            <path d="M19 27 Q23 30 27 27" stroke="#0f172a" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="cat-info">
+          <h3>Tầng 2</h3>
+          <div class="sub-type">Robot giáo dục</div>
+          <div class="count">(5 thiết bị)</div>
+        </div>
+      </div>
+
+      <div class="items-zone">
+        <div class="grid-5" id="floor2-grid"></div>
+      </div>
+    </section>
+
+    <!-- ROW 3: TẦNG 3 - ROBOT MINI -->
+    <section class="category-row">
+      <div class="cat-label">
+        <div class="cat-icon">
+          <!-- Ultrasonic Sensor / Mini Bot Head Icon -->
+          <svg width="42" height="36" viewBox="0 0 48 40" fill="none">
+            <rect x="6" y="8" width="36" height="24" rx="7" fill="#38bdf8" stroke="#0f172a" stroke-width="2.2"/>
+            <rect x="10" y="12" width="28" height="16" rx="4" fill="#0f172a"/>
+            <circle cx="17" cy="20" r="4.5" fill="#ffffff"/>
+            <circle cx="17" cy="20" r="1.8" fill="#0f172a"/>
+            <circle cx="31" cy="20" r="4.5" fill="#ffffff"/>
+            <circle cx="31" cy="20" r="1.8" fill="#0f172a"/>
+          </svg>
+        </div>
+        <div class="cat-info">
+          <h3>Tầng 3</h3>
+          <div class="sub-type">Robot mini</div>
+          <div class="count">(5 thiết bị)</div>
+        </div>
+      </div>
+
+      <div class="items-zone">
+        <div class="grid-5" id="floor3-grid"></div>
+      </div>
+    </section>
+
+    <!-- ROW 4: HỘP LƯU TRỮ -->
+    <section class="category-row">
+      <div class="cat-label">
+        <div class="cat-icon">
+          <!-- Storage Box Icon -->
+          <svg width="42" height="36" viewBox="0 0 48 40" fill="none">
+            <polygon points="9,15 39,15 36,34 12,34" fill="#10b981" stroke="#0f172a" stroke-width="2" stroke-linejoin="round"/>
+            <rect x="7" y="9" width="34" height="6" rx="2" fill="#a7f3d0" stroke="#0f172a" stroke-width="2"/>
+            <rect x="19" y="21" width="10" height="5" rx="1" fill="#ffffff" stroke="#0f172a" stroke-width="1.3"/>
+          </svg>
+        </div>
+        <div class="cat-info">
+          <h3>Hộp lưu trữ</h3>
+          <div class="count">(8 hộp)</div>
+        </div>
+      </div>
+
+      <div class="items-zone">
+        <div class="grid-8" id="box-grid"></div>
+      </div>
+    </section>
+
+    <!-- ROW 5: TỦ LƯU TRỮ -->
+    <section class="category-row">
+      <div class="cat-label">
+        <div class="cat-icon">
+          <!-- Cabinet Icon -->
+          <svg width="42" height="38" viewBox="0 0 46 42" fill="none">
+            <rect x="6" y="5" width="34" height="32" rx="3" fill="#f3c69f" stroke="#0f172a" stroke-width="2.2"/>
+            <line x1="23" y1="5" x2="23" y2="37" stroke="#0f172a" stroke-width="2"/>
+            <line x1="19" y1="18" x2="19" y2="24" stroke="#0f172a" stroke-width="2.2" stroke-linecap="round"/>
+            <line x1="27" y1="18" x2="27" y2="24" stroke="#0f172a" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="cat-info">
+          <h3>Tủ lưu trữ</h3>
+          <div class="count">(4 tủ)</div>
+        </div>
+      </div>
+
+      <div class="items-zone">
+        <div class="grid-4" id="cabinet-grid"></div>
+      </div>
+    </section>
+  </main>
+    </div>
+  </div>
+  <button class="floating-back" id="btn-back-map" type="button" title="Quay lại sơ đồ AI-HUB">← Sơ đồ AI-HUB</button>
+
+  <script>
+    // Tầng 1: Robot di chuyển (RC01 - RC05)
+    function getRoverSVG(idx) {
+      const yellowAccent = idx === 3 ? '#facc15' : '#eab308';
+      return `
+        <svg width="86" height="52" viewBox="0 0 86 52" fill="none">
+          <!-- Chassis -->
+          <polygon points="16,24 28,14 58,14 68,26 64,34 18,34" fill="#1e293b" stroke="#0f172a" stroke-width="1.8" stroke-linejoin="round"/>
+          <!-- Yellow Mechanical Plates -->
+          <rect x="24" y="17" width="32" height="10" rx="2" fill="${yellowAccent}" stroke="#0f172a" stroke-width="1.4"/>
+          <rect x="33" y="9" width="12" height="7" rx="1.5" fill="#f97316" stroke="#0f172a" stroke-width="1.4"/>
+          <!-- Front Sensor Arm -->
+          <polygon points="10,25 18,22 18,32 10,30" fill="#eab308" stroke="#0f172a" stroke-width="1.4"/>
+          <!-- Wheels (Yellow Rim + Black Tire) -->
+          <circle cx="22" cy="36" r="8.5" fill="#0f172a"/>
+          <circle cx="22" cy="36" r="4.8" fill="#facc15"/>
+          <circle cx="22" cy="36" r="1.5" fill="#0f172a"/>
+          <circle cx="63" cy="36" r="9.5" fill="#0f172a"/>
+          <circle cx="63" cy="36" r="5.5" fill="#facc15"/>
+          <circle cx="63" cy="36" r="1.8" fill="#0f172a"/>
+          <circle cx="43" cy="37" r="6" fill="#0f172a"/>
+          <circle cx="43" cy="37" r="3" fill="#94a3b8"/>
+        </svg>
+      `;
+    }
+
+    // Tầng 2: Robot giáo dục (ED01 - ED05)
+    function getEduBotSVG(idx) {
+      const bodyColor = idx % 2 === 0 ? '#ef4444' : '#2563eb';
+      const secondaryColor = idx % 2 === 0 ? '#2563eb' : '#ef4444';
+      return `
+        <svg width="84" height="52" viewBox="0 0 84 52" fill="none">
+          <!-- Colorful Modular Body -->
+          <rect x="18" y="21" width="46" height="18" rx="6" fill="${bodyColor}" stroke="#0f172a" stroke-width="1.8"/>
+          <rect x="26" y="24" width="24" height="11" rx="3" fill="${secondaryColor}"/>
+          <!-- White Sensor Eyes on Top -->
+          <circle cx="34" cy="15" r="6.5" fill="#ffffff" stroke="#0f172a" stroke-width="1.6"/>
+          <circle cx="34" cy="15" r="2.2" fill="#0f172a"/>
+          <circle cx="47" cy="15" r="6.5" fill="#ffffff" stroke="#0f172a" stroke-width="1.6"/>
+          <circle cx="47" cy="15" r="2.2" fill="#0f172a"/>
+          <!-- Side White Dome -->
+          <circle cx="61" cy="28" r="6" fill="#f8fafc" stroke="#0f172a" stroke-width="1.5"/>
+          <!-- Wheels -->
+          <circle cx="24" cy="40" r="6.5" fill="#0f172a"/>
+          <circle cx="24" cy="40" r="2.5" fill="#cbd5e1"/>
+          <circle cx="56" cy="40" r="6.5" fill="#0f172a"/>
+          <circle cx="56" cy="40" r="2.5" fill="#cbd5e1"/>
+        </svg>
+      `;
+    }
+
+    // Tầng 3: Robot mini (MN01 - MN05)
+    function getMiniBotSVG() {
+      return `
+        <svg width="68" height="52" viewBox="0 0 68 52" fill="none">
+          <!-- Ultrasonic Sensor Eyes -->
+          <rect x="14" y="6" width="40" height="20" rx="8" fill="#38bdf8" stroke="#0f172a" stroke-width="1.8"/>
+          <circle cx="24" cy="16" r="6.5" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.5"/>
+          <circle cx="24" cy="16" r="2.8" fill="#0f172a"/>
+          <circle cx="44" cy="16" r="6.5" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.5"/>
+          <circle cx="44" cy="16" r="2.8" fill="#0f172a"/>
+          <!-- Lower Blue Chassis -->
+          <rect x="16" y="27" width="36" height="14" rx="3" fill="#2563eb" stroke="#0f172a" stroke-width="1.8"/>
+          <rect x="24" y="30" width="20" height="7" rx="1.5" fill="#93c5fd"/>
+          <!-- Side Tires -->
+          <rect x="10" y="28" width="5" height="15" rx="2" fill="#0f172a"/>
+          <rect x="53" y="28" width="5" height="15" rx="2" fill="#0f172a"/>
+        </svg>
+      `;
+    }
+
+    // Tầng 4: Hộp lưu trữ (HT01 - HT08)
+    function getStorageBoxSVG() {
+      return `
+        <svg width="64" height="44" viewBox="0 0 64 44" fill="none">
+          <polygon points="10,14 54,14 50,38 14,38" fill="#10b981" stroke="#0f172a" stroke-width="1.7" stroke-linejoin="round"/>
+          <rect x="8" y="8" width="48" height="6" rx="2" fill="#d1fae5" stroke="#0f172a" stroke-width="1.7"/>
+          <rect x="6" y="10" width="4" height="6" rx="1" fill="#059669" stroke="#0f172a" stroke-width="1.2"/>
+          <rect x="54" y="10" width="4" height="6" rx="1" fill="#059669" stroke="#0f172a" stroke-width="1.2"/>
+          <rect x="24" y="21" width="16" height="6" rx="1" fill="#ffffff" stroke="#0f172a" stroke-width="1.1"/>
+        </svg>
+      `;
+    }
+
+    // Tầng 5: Tủ lưu trữ (TU01 - TU04)
+    function getCabinetSVG() {
+      return `
+        <svg width="82" height="48" viewBox="0 0 82 48" fill="none">
+          <rect x="6" y="3" width="70" height="42" rx="4" fill="#f3c69f" stroke="#1e293b" stroke-width="2"/>
+          <line x1="41" y1="3" x2="41" y2="45" stroke="#1e293b" stroke-width="1.8"/>
+          <line x1="36" y1="20" x2="36" y2="27" stroke="#1e293b" stroke-width="2.2" stroke-linecap="round"/>
+          <line x1="46" y1="20" x2="46" y2="27" stroke="#1e293b" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>
+      `;
+    }
+
+    const floor1Data = Array.from({ length: 5 }, (_, i) => ({
+      code: `RC0${i + 1}`,
+      status: 'ready',
+      label: 'Sẵn sàng'
+    }));
+
+    const floor2Data = Array.from({ length: 5 }, (_, i) => ({
+      code: `ED0${i + 1}`,
+      status: 'ready',
+      label: 'Sẵn sàng'
+    }));
+
+    const floor3Data = Array.from({ length: 5 }, (_, i) => ({
+      code: `MN0${i + 1}`,
+      status: 'ready',
+      label: 'Sẵn sàng'
+    }));
+
+    const boxData = Array.from({ length: 8 }, (_, i) => ({
+      code: `HT0${i + 1}`,
+      status: 'ready',
+      label: 'Sẵn sàng'
+    }));
+
+    const cabinetData = Array.from({ length: 4 }, (_, i) => ({
+      code: `TỦ0${i + 1}`,
+      status: 'ready',
+      label: 'Sẵn sàng'
+    }));
+
+    function renderCards(containerId, items, svgGenerator, extraClass = '') {
+      const container = document.getElementById(containerId);
+      container.innerHTML = items.map((item, idx) => `
+        <div class="device-card ${item.status} ${extraClass}">
+          <div class="device-visual">${svgGenerator(idx)}</div>
+          <div class="device-code">${item.code}</div>
+          <div class="status-pill">
+            <span class="dot"></span>
+            <span>${item.label}</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    renderCards('floor1-grid', floor1Data, getRoverSVG);
+    renderCards('floor2-grid', floor2Data, getEduBotSVG);
+    renderCards('floor3-grid', floor3Data, getMiniBotSVG);
+    renderCards('box-grid', boxData, getStorageBoxSVG, 'box-card');
+    renderCards('cabinet-grid', cabinetData, getCabinetSVG, 'cabinet-card');
+
+    function fitShelfToViewport() {
+      const stage = document.getElementById('fit-stage');
+      const content = document.getElementById('fit-content');
+      if (!stage || !content) return;
+      const naturalWidth = 1180;
+      const naturalHeight = content.scrollHeight;
+      const scale = Math.min((stage.clientWidth - 8) / naturalWidth, (stage.clientHeight - 8) / naturalHeight, 1);
+      content.style.transform = `scale(${scale})`;
+      content.style.left = `${Math.max(0, (stage.clientWidth - naturalWidth * scale) / 2)}px`;
+      content.style.top = `${Math.max(0, (stage.clientHeight - naturalHeight * scale) / 2)}px`;
+    }
+    window.addEventListener('resize', fitShelfToViewport);
+    window.addEventListener('load', fitShelfToViewport);
+    requestAnimationFrame(fitShelfToViewport);
+    document.getElementById('btn-back-map')?.addEventListener('click', () => {
+      window.parent.postMessage({ type: 'AIHUB_SHELF_BACK' }, window.location.origin);
+    });
+  </script>
+</body>
+</html>

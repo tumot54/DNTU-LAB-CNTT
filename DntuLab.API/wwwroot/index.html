@@ -23,9 +23,82 @@
     <script src="https://unpkg.com/@babel/standalone@7.25.6/babel.min.js"></script>
 
     <style>
+        * { box-sizing: border-box; }
+
+        html, body, #root {
+            width: 100%;
+            min-height: 100%;
+            margin: 0;
+        }
+
         body {
-            font-family: 'Be Vietnam Pro',system-ui,sans-serif;
-            background: #f6f4f3
+            font-family: 'Be Vietnam Pro', system-ui, sans-serif;
+            background: #f6f4f3;
+            overflow-x: hidden;
+        }
+
+        /* Full-width có giới hạn: tối đa 1440px, căn giữa và giữ padding cân đối. */
+        .app-shell,
+        .app-header-inner,
+        .app-main {
+            width: 100%;
+            max-width: 1440px !important;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .app-header-inner {
+            padding-left: clamp(16px, 2vw, 28px);
+            padding-right: clamp(16px, 2vw, 28px);
+        }
+
+        .app-main {
+            padding-left: clamp(16px, 2vw, 28px);
+            padding-right: clamp(16px, 2vw, 28px);
+            padding-top: 24px;
+            padding-bottom: 32px;
+        }
+
+        /* Sơ đồ AI-HUB dùng chung chiều rộng ở KTV và hub01.
+           Chiều cao được nhận từ nội dung thực tế bên trong iframe qua postMessage. */
+        .aihub-map-frame {
+            display: block;
+            width: min(100%, 1100px);
+            height: 700px; /* fallback trước khi iframe gửi chiều cao thực tế */
+            min-height: 0;
+            margin: 0 auto;
+            padding: 0;
+            border: 0;
+            overflow: hidden;
+            background: #fff;
+        }
+
+        /* Không để bảng lịch/sơ đồ ép vỡ toàn bộ trang ở màn hình nhỏ. */
+        .app-main > * { min-width: 0; }
+        .app-main .overflow-x-auto { max-width: 100%; }
+        .app-main svg { max-width: 100%; }
+
+        @media (min-width: 1600px) {
+            .app-main {
+                padding-left: 32px;
+                padding-right: 32px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .app-main {
+                padding: 14px 10px 24px;
+            }
+            .app-header-inner {
+                padding: 10px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .app-main {
+                padding-left: 8px;
+                padding-right: 8px;
+            }
         }
     </style>
 
@@ -38,6 +111,11 @@
     <script type="text/babel">
 
 const { useState, useEffect, useRef } = React;
+
+// Helper dùng chung cho TechView và AIHubSupervisorView.
+const normalizeAIHubText = (value) => String(value || "").normalize("NFD")
+  .replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("vi").replace(/[^a-z0-9]+/g, " ").trim();
+const isAIHubRoom = (value) => normalizeAIHubText(value).replace(/\s+/g, "") === "aihub";
 
 
 
@@ -94,7 +172,7 @@ const TONE = {
 
 const STATUS_TONE = {
 
-  "Chờ xử lý": "red", "Đang sửa chữa": "yellow", "Báo cáo cấp trên": "red", "Đã khắc phục": "green",
+  "Chờ xử lý": "red", "Đang sửa chữa": "yellow", "Đang bảo trì": "yellow", "Báo cáo cấp trên": "red", "Đã khắc phục": "green",
 
   "Chờ duyệt": "yellow", "Tự động duyệt": "blue", "Đã duyệt": "green", "Từ chối": "red",
 
@@ -102,11 +180,15 @@ const STATUS_TONE = {
 
 };
 
-const Badge = ({ text, tone }) => (
-
-  <span className={`inline-block px-2 py-0.5 text-xs font-semibold rounded-full border ${TONE[tone || STATUS_TONE[text] || "gray"]}`}>{text}</span>
-
-);
+// Backend vẫn dùng enum Ticket "Đang sửa chữa" để giữ tương thích API.
+// Giao diện thống nhất cách gọi trạng thái thiết bị là "Đang bảo trì".
+const DISPLAY_STATUS = { "Đang sửa chữa": "Đang bảo trì", "Chờ xử lý": "Chờ tiếp nhận" };
+const Badge = ({ text, tone }) => {
+  const displayText = DISPLAY_STATUS[text] || text;
+  return (
+    <span className={`inline-block px-2 py-0.5 text-xs font-semibold rounded-full border ${TONE[tone || STATUS_TONE[text] || "gray"]}`}>{displayText}</span>
+  );
+};
 
 const Card = ({ title, icon, right, children }) => (
 
@@ -256,6 +338,8 @@ const ACTORS = {
 
   ql: { label: "Quản lý LAB", ten: "Nguyễn Thị Liệu", icon: "user-tie" },
 
+  aihub: { label: "Giám sát AI-HUB", ten: "Người giám sát AI-HUB", icon: "monitor" },
+
 };
 
 const TIMES = [
@@ -344,6 +428,9 @@ function TeacherView(S) {
 
   const [tab, setTab] = useState(1);
   const [ticketUndoTarget, setTicketUndoTarget] = useState(null);
+  const [teacherTicketStatus, setTeacherTicketStatus] = useState("Tất cả");
+  const [teacherTicketSearch, setTeacherTicketSearch] = useState("");
+  const [teacherTicketPage, setTeacherTicketPage] = useState(1);
   const [weekAnchor, setWeekAnchor] = useState(() => startOfWeek(new Date(systemDate + "T12:00:00")));
   useEffect(() => { setWeekAnchor(startOfWeek(new Date(systemDate + "T12:00:00"))); }, [systemDate]);
 
@@ -375,6 +462,27 @@ function TeacherView(S) {
   const [f, setF] = useState({ maLich: "", phongMoi: "", lyDo: "" });
 
   const [phongXem, setPhongXem] = useState("F507");
+
+  // Luôn tải Ticket của phòng đang sử dụng khi giáo viên mở sơ đồ.
+  // Không phụ thuộc việc lúc đăng nhập đã có ca đang diễn ra hay chưa,
+  // và không cần tạo Ticket mới mới thấy các Ticket đã tồn tại.
+  const maPhongTicketHienTai = dsLich.find((l) => l.trangThai === "Đang diễn ra")?.maPhong || phongXem;
+  useEffect(() => {
+    if (tab !== 3 || !maPhongTicketHienTai || !S.token) return;
+    let cancelled = false;
+    (async () => {
+      try {
+        const ticketsRes = await apiFetch(`/api/Ticket/phong/${encodeURIComponent(maPhongTicketHienTai)}`, {}, S.token);
+        if (!cancelled) {
+          setDsTicket(unwrapData(ticketsRes).map(mapTicketFromApi));
+          setTeacherTicketPage(1);
+        }
+      } catch (e) {
+        if (!cancelled) notify(`Không tải được Ticket phòng ${maPhongTicketHienTai}: ${e.message}`, "error");
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [tab, maPhongTicketHienTai, S.token]);
 
   const [tbChon, setTbChon] = useState(null);
 
@@ -414,13 +522,29 @@ function TeacherView(S) {
     { ten: "Tối", gio: "18:00 trở đi", test: (l) => toMin(l.batDau) >= 18 * 60 },
   ];
 
-  const dangBan = (maPhong) => dsLich.some((l) => l.maPhong === maPhong && l.trangThai !== "Đã kết thúc" && toMin(l.batDau) <= toMin(systemTime) && toMin(systemTime) < toMin(l.ketThuc));
+  // Tính khung thời gian trống/bận trong đúng ngày Demo đang chọn.
+  const selectedUiDate = (() => { const [y, m, d] = String(systemDate || "").split("-"); return y && m && d ? `${d}/${m}/${y}` : ""; })();
+  const tinhKhungThoiGianPhongGV = (maPhong) => {
+    const now = toMin(systemTime);
+    const lichPhong = dsLich
+      .filter(l => String(l.maPhong || "").trim().toUpperCase() === String(maPhong || "").trim().toUpperCase()
+        && l.ngay === selectedUiDate
+        && !["Đã kết thúc", "Đã hủy"].includes(l.trangThai)
+        && l.batDau && l.ketThuc)
+      .sort((a, b) => toMin(a.batDau) - toMin(b.batDau));
+    const lichDangDienRa = lichPhong
+      .filter(l => toMin(l.batDau) <= now && now < toMin(l.ketThuc))
+      .sort((a, b) => toMin(a.ketThuc) - toMin(b.ketThuc))[0];
+    if (lichDangDienRa) return { dangBan: true, text: `Đang sử dụng đến ${lichDangDienRa.ketThuc}` };
+    const lichTiepTheo = lichPhong.find(l => toMin(l.batDau) > now);
+    return { dangBan: false, text: lichTiepTheo ? `Trống đến ${lichTiepTheo.batDau}` : "Trống đến hết ngày" };
+  };
+  const dangBan = (maPhong) => tinhKhungThoiGianPhongGV(maPhong).dangBan;
 
   const xungDot = (lich, maPhong) => dsLich.some((x) => x.maLich !== lich.maLich && x.maPhong === maPhong && x.ngay === lich.ngay && x.trangThai !== "Đã kết thúc" && overlap(x, lich));
 
   const nk = (maLich) => dsNhatKy.find((n) => n.maLich === maLich);
 
-  const selectedUiDate = (() => { const [y,m,d] = String(systemDate).split("-"); return `${d}/${m}/${y}`; })();
   const canCheckIn = (l) => l.ngay === selectedUiDate && l.trangThai === "Chưa check-in" && toMin(systemTime) >= toMin(l.batDau) - 30 && toMin(systemTime) < toMin(l.batDau) + 30;
 
   // Mô phỏng quét QR: không mở camera và không đọc QR thật.
@@ -741,9 +865,22 @@ function TeacherView(S) {
 
 
 
+
+
+        </div>
+
+      )}
+
+
+
+      {tab === 2 && (
+
+        <div>
+
+
           <Card title="Tra cứu phòng trống theo loại phòng (UC01)" icon="magnifying-glass">
 
-            <div className="flex gap-2 mb-3">
+            <div className="flex flex-wrap gap-1.5 mb-2">
 
               {["PC", "BYOD", "Lab AI", "CISCO"].map((t) => (
 
@@ -753,20 +890,21 @@ function TeacherView(S) {
 
             </div>
 
-            <div className="grid sm:grid-cols-3 gap-3">
+            <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-2">
 
               {dsPhong.filter((p) => p.loaiPhong === loaiLoc).map((p) => {
 
-                const ban = dangBan(p.maPhong);
+                const khungGio = tinhKhungThoiGianPhongGV(p.maPhong);
                 const sucChuaHienThi = Number(p.sucChua) || 0;
 
                 return (
 
                   <div key={p.maPhong} className="border border-stone-200 rounded-md p-3">
 
-                    <div className="flex justify-between items-center"><b>{p.maPhong}</b><Badge text={ban ? "Đang sử dụng" : "Trống"} tone={ban ? "red" : "green"} /></div>
+                    <div className="flex justify-between items-center"><b>{p.maPhong}</b><Badge text={khungGio.dangBan ? "Đang sử dụng" : "Trống"} tone={khungGio.dangBan ? "red" : "green"} /></div>
 
-                    <div className="text-sm text-stone-600 mt-1">Sức chứa {sucChuaHienThi} · Lúc {systemTime}</div>
+                    <div className={`text-xs font-semibold mt-1.5 ${khungGio.dangBan ? "text-red-700" : "text-green-700"}`}>{khungGio.text}</div>
+                    <div className="text-[11px] text-stone-500 mt-1">Sức chứa {sucChuaHienThi} · {systemTime}</div>
 
                   </div>
 
@@ -777,14 +915,6 @@ function TeacherView(S) {
             </div>
 
           </Card>
-
-        </div>
-
-      )}
-
-
-
-      {tab === 2 && (
 
         <Card title="Đổi phòng trực tuyến" icon="right-left">
 
@@ -887,6 +1017,8 @@ function TeacherView(S) {
 
         </Card>
 
+        </div>
+
       )}
 
 
@@ -912,19 +1044,83 @@ function TeacherView(S) {
             </div>;
           })()}
 
+          {(() => {
+            const roomNow = dsLich.find((l) => l.trangThai === "Đang diễn ra")?.maPhong || phongXem;
+            const roomDevices = dsThietBi.filter((d) => d.maPhong === roomNow);
+            const countReady = roomDevices.filter((d) => d.trangThai === "Sẵn sàng").length;
+            const countBroken = roomDevices.filter((d) => d.trangThai === "Hỏng").length;
+            const countMaint = roomDevices.filter((d) => d.trangThai === "Đang bảo trì").length;
+            return <div className="grid grid-cols-3 gap-2 mb-3">
+              <div className="rounded-lg border border-green-200 bg-green-50 px-3 py-2"><div className="text-[11px] text-green-700">Sẵn sàng</div><div className="text-lg font-bold text-green-900">{countReady}</div></div>
+              <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2"><div className="text-[11px] text-red-700">Hỏng</div><div className="text-lg font-bold text-red-900">{countBroken}</div></div>
+              <div className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2"><div className="text-[11px] text-amber-700">Đang bảo trì</div><div className="text-lg font-bold text-amber-900">{countMaint}</div></div>
+            </div>;
+          })()}
           <DeviceGrid devices={dsThietBi.filter((d) => d.maPhong === (dsLich.find((l) => l.trangThai === "Đang diễn ra")?.maPhong || phongXem))} onPick={pickDevice} />
           <p className="text-xs text-stone-500 mt-3">{(dsLich.find((l) => l.trangThai === "Đang diễn ra")?.maPhong || phongXem).startsWith("F") ? "Cụm F: chọn máy lỗi để ghi nhận tạm trong giờ học; cuối ca mới tổng hợp thành Ticket." : (dsLich.find((l) => l.trangThai === "Đang diễn ra")?.maPhong || phongXem).startsWith("G") ? "Cụm G: chọn thiết bị trong danh mục, mô tả sự cố và gửi Ticket chính thức." : "Phòng AI: chọn thiết bị trong danh mục, mô tả sự cố và gửi Ticket chính thức."} Danh sách giảng viên chỉ hiển thị Ticket đang xử lý; lịch sử chỉ Quản lý được xem.</p>
         </Card>
         <Card title={`Ticket đang xử lý của phòng ${dsLich.find((l) => l.trangThai === "Đang diễn ra")?.maPhong || phongXem}`} icon="ticket">
-          {dsTicket.filter((t) => t.maPhong === (dsLich.find((l) => l.trangThai === "Đang diễn ra")?.maPhong || phongXem)).length === 0
-            ? <Empty text={`Phòng ${dsLich.find((l) => l.trangThai === "Đang diễn ra")?.maPhong || phongXem} hiện chưa có Ticket chính thức.`} />
-            : <div className="space-y-2">{dsTicket.filter((t) => t.maPhong === (dsLich.find((l) => l.trangThai === "Đang diễn ra")?.maPhong || phongXem)).map((t) => (
-                <div key={t.maTicket} className="border rounded-md p-3">
-                  <div className="flex flex-wrap items-center justify-between gap-2"><b>{t.maTicket} · {t.maThietBi}</b><div className="flex items-center gap-2"><Badge text={t.trangThai} />{t.coTheHoanTac && <Btn small kind="amber" onClick={() => setTicketUndoTarget(t)}><I n="undo-2" c="mr-1" />Hoàn tác</Btn>}</div></div>{t.daSuDungQuyenHoanTac && <p className="text-xs text-amber-700 mt-2">Thiết bị đã từng được hoàn tác trước đó. Nếu vẫn tiếp tục gặp sự cố, vui lòng giữ nguyên Ticket và liên hệ trực tiếp bộ phận Kỹ thuật viên để được kiểm tra, hỗ trợ.</p>}
-                  <p className="text-sm mt-1">{t.ghiChu || t.loiLoai}</p>
-                  <p className="text-xs text-stone-500 mt-1">Người báo: {t.nguoiBao} · {t.thoiGianTao}</p>
+          {(() => {
+            const roomNow = dsLich.find((l) => l.trangThai === "Đang diễn ra")?.maPhong || phongXem;
+            const roomTickets = dsTicket.filter(t => String(t.maPhong || "").toUpperCase() === String(roomNow || "").toUpperCase());
+            const statusOptions = ["Tất cả", ...Array.from(new Set(roomTickets.map(t => DISPLAY_STATUS[t.trangThai] || t.trangThai).filter(Boolean)))];
+            const query = teacherTicketSearch.trim().toLocaleLowerCase("vi");
+            const filtered = roomTickets.filter(t => {
+              const status = DISPLAY_STATUS[t.trangThai] || t.trangThai;
+              const statusMatch = teacherTicketStatus === "Tất cả" || status === teacherTicketStatus;
+              const searchable = [t.maTicket, t.maThietBi, t.ghiChu, t.loaiLoi, t.loiLoai]
+                .filter(Boolean).join(" ").toLocaleLowerCase("vi");
+              return statusMatch && (!query || searchable.includes(query));
+            }).sort((a, b) => Number(b.id || 0) - Number(a.id || 0));
+            const perPage = 6;
+            const totalPages = Math.max(1, Math.ceil(filtered.length / perPage));
+            const page = Math.min(teacherTicketPage, totalPages);
+            const pageItems = filtered.slice((page - 1) * perPage, page * perPage);
+            return <div className="space-y-3">
+              {roomTickets.length > 0 && <>
+                <div className="flex flex-col sm:flex-row gap-2 mb-3">
+                  <input type="search" value={teacherTicketSearch}
+                    onChange={e => { setTeacherTicketSearch(e.target.value); setTeacherTicketPage(1); }}
+                    placeholder="Tìm mã vé, mã thiết bị hoặc mô tả sự cố..."
+                    aria-label="Tìm Ticket phòng giảng viên"
+                    className="w-full sm:flex-1 min-w-0 border border-stone-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#8B0000]" />
+                  <div className="flex flex-wrap gap-1.5" role="group" aria-label="Lọc Ticket theo trạng thái">
+                    {statusOptions.map(status => {
+                      const count = status === "Tất cả" ? roomTickets.length : roomTickets.filter(t => (DISPLAY_STATUS[t.trangThai] || t.trangThai) === status).length;
+                      const active = teacherTicketStatus === status;
+                      return <button key={status} type="button" onClick={() => { setTeacherTicketStatus(status); setTeacherTicketPage(1); }}
+                        className={`rounded-md border px-2.5 py-1.5 text-xs font-semibold transition ${active ? "border-[#8B0000] bg-[#8B0000] text-white" : "border-stone-300 bg-white text-stone-700 hover:bg-stone-100"}`}>
+                        {status}
+                      </button>;
+                    })}
+                  </div>
                 </div>
-              ))}</div>}
+              </>}
+              {roomTickets.length === 0 ? <Empty text={`Phòng ${roomNow} hiện chưa có Ticket chính thức.`} />
+                : filtered.length === 0 ? <Empty text="Không tìm thấy Ticket phù hợp." />
+                : <>
+                  <div className="space-y-2">{pageItems.map(t => (
+                    <div key={t.id || t.maTicket} className="rounded-lg border border-stone-200 p-3">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <b className="text-sm">{t.maTicket} · {t.maThietBi}</b>
+                        <div className="flex items-center gap-2"><Badge text={DISPLAY_STATUS[t.trangThai] || t.trangThai} />{t.coTheHoanTac && <Btn small kind="amber" onClick={() => setTicketUndoTarget(t)}><I n="undo-2" c="mr-1" />Hoàn tác</Btn>}</div>
+                      </div>
+                      {t.daSuDungQuyenHoanTac && <p className="mt-1 text-xs text-amber-700">Thiết bị đã từng được hoàn tác trước đó. Nếu vẫn tiếp tục gặp sự cố, vui lòng giữ nguyên Ticket và liên hệ trực tiếp bộ phận Kỹ thuật viên để được kiểm tra, hỗ trợ.</p>}
+                      <p className="mt-1 text-sm">{t.ghiChu || t.loaiLoi || t.loiLoai || "Sự cố thiết bị"}</p>
+                      <p className="mt-1 text-xs text-stone-500">Người báo: {t.nguoiBao || "—"} · {t.thoiGianTao || "—"}</p>
+                    </div>
+                  ))}</div>
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-t border-stone-200 pt-3">
+                    <span className="text-xs text-stone-500">Hiển thị {pageItems.length}/{filtered.length} vé · 6 vé/trang</span>
+                    <div className="flex items-center gap-2">
+                      <Btn kind="ghost" small disabled={page <= 1} onClick={() => setTeacherTicketPage(p => Math.max(1, p - 1))}><I n="chevron-left" c="mr-1" />Trước</Btn>
+                      <span className="text-xs font-semibold text-stone-600 tabular-nums">Trang {page}/{totalPages}</span>
+                      <Btn kind="ghost" small disabled={page >= totalPages} onClick={() => setTeacherTicketPage(p => Math.min(totalPages, p + 1))}>Sau<I n="chevron-right" c="ml-1" /></Btn>
+                    </div>
+                  </div>
+                </>}
+            </div>;
+          })()}
         </Card>
         </div>
       )}
@@ -1024,16 +1220,144 @@ function TeacherView(S) {
 
 /* ---------- Kỹ thuật viên ---------- */
 
-function TechView({ dsTicket, setDsTicket, dsThietBi, setDsThietBi, dsPhong, dsLich, systemDate, systemTime, notify, token }) {
+function TechView({ dsTicket, setDsTicket, dsThietBi, setDsThietBi, dsPhong, dsLich, systemDate, systemTime, notify, token, currentUser }) {
   const [loaiLoc, setLoaiLoc] = useState("PC");
+  const [ticketStatusFilter, setTicketStatusFilter] = useState("all");
+  const [ticketSearch, setTicketSearch] = useState("");
+  const [ticketPage, setTicketPage] = useState(1);
+  const aihubMapFrameRef = useRef(null);
+  const thuTuPhongThietBi = ["AIHUB", "AIBOT", "F507", "F508", "F509", "G201", "G202", "G203", "G204"];
+  const danhSachPhongThietBi = Array.from(new Set([
+    ...dsPhong.map(p => String(p.maPhong || "").trim().toUpperCase()),
+    ...dsThietBi.map(d => String(d.maPhong || "").trim().toUpperCase())
+  ].filter(Boolean))).sort((a, b) => {
+    const indexA = thuTuPhongThietBi.indexOf(a);
+    const indexB = thuTuPhongThietBi.indexOf(b);
+    if (indexA === -1 && indexB === -1) return a.localeCompare(b, "vi");
+    if (indexA === -1) return 1;
+    if (indexB === -1) return -1;
+    return indexA - indexB;
+  });
+  const [phongThietBiDangChon, setPhongThietBiDangChon] = useState(() => {
+    const ticketDangMo = dsTicket.find(t =>
+      ["Chờ xử lý", "Chờ tiếp nhận", "Đang sửa chữa", "Đang bảo trì", "Báo cáo cấp trên"].includes(t.trangThai)
+      && t.maPhong
+    );
+    const phongCoTicket = String(ticketDangMo?.maPhong || "").trim().toUpperCase();
+    return danhSachPhongThietBi.includes(phongCoTicket) ? phongCoTicket : (danhSachPhongThietBi[0] || "");
+  });
+
+  useEffect(() => {
+    if (!danhSachPhongThietBi.includes(phongThietBiDangChon) && danhSachPhongThietBi.length) {
+      setPhongThietBiDangChon(danhSachPhongThietBi[0]);
+    }
+  }, [dsPhong, dsThietBi, phongThietBiDangChon]);
+
+  // Đồng bộ cùng cấu trúc payload với AIHubSupervisorView.
+  const syncAIHubMapStatuses = () => {
+    const frame = aihubMapFrameRef.current;
+    if (!frame?.contentWindow) return;
+    frame.contentWindow.postMessage(
+      buildAIHubMapSyncPayload(dsThietBi, dsTicket),
+      window.location.origin
+    );
+  };
+
+  // KTV cần nhận thay đổi do GV hoặc tài khoản khác tạo/cập nhật Ticket.
+  // Lấy trạng thái chuẩn từ database mỗi 5 giây; không phụ thuộc state của phiên đăng nhập khác.
+  useEffect(() => {
+    let cancelled = false;
+    const refreshDeviceStatuses = async () => {
+      try {
+        const response = await apiFetch("/api/ThietBi", {}, token);
+        if (cancelled) return;
+        const devices = unwrapData(response).map(x => ({
+          id: x.id,
+          maThietBi: x.maThietBi,
+          maPhong: x.maPhong,
+          loai: x.loai,
+          ten: x.ten,
+          trangThai: x.trangThai
+        }));
+        setDsThietBi(devices);
+      } catch (e) {
+        // Giữ dữ liệu đang hiển thị nếu API tạm thời không truy cập được.
+      }
+    };
+
+    void refreshDeviceStatuses();
+    const timer = window.setInterval(refreshDeviceStatuses, 5000);
+    return () => {
+      cancelled = true;
+      window.clearInterval(timer);
+    };
+  }, [token, setDsThietBi]);
+
+  // Đồng bộ Ticket AI-HUB hai chiều giữa hub01 và ktv01.
+  // Mỗi tài khoản đọc lại Ticket phòng AIHUB từ Database mỗi 5 giây;
+  // KTV giữ nguyên Ticket các phòng khác, chỉ thay phần Ticket AI-HUB.
+  useEffect(() => {
+    const role = currentUser?.vaiTro;
+    if (!token || !["KTV", "AIHUB_SUPERVISOR"].includes(role)) return;
+
+    let cancelled = false;
+    const refreshAIHubTickets = async () => {
+      try {
+        const response = await apiFetch("/api/Ticket/phong/AIHUB", {
+          cache: "no-store"
+        }, token);
+        if (cancelled) return;
+
+        const aiHubTickets = unwrapData(response).map(mapTicketFromApi);
+        if (role === "AIHUB_SUPERVISOR") {
+          setDsTicket(aiHubTickets);
+        } else {
+          setDsTicket(previous => {
+            const otherRoomTickets = previous.filter(
+              ticket => String(ticket.maPhong || "").trim().toUpperCase() !== "AIHUB"
+            );
+            return [...otherRoomTickets, ...aiHubTickets];
+          });
+        }
+      } catch (error) {
+        // Không xóa danh sách đang hiển thị nếu API tạm thời không truy cập được.
+      }
+    };
+
+    void refreshAIHubTickets();
+    const timer = window.setInterval(refreshAIHubTickets, 5000);
+    return () => {
+      cancelled = true;
+      window.clearInterval(timer);
+    };
+  }, [token, currentUser?.vaiTro]);
+
+  useEffect(() => {
+    syncAIHubMapStatuses();
+  }, [dsThietBi, dsTicket]);
   // Ngày trên thanh Demo ở định dạng yyyy-MM-dd; lịch trong giao diện là dd/MM/yyyy.
   const selectedUiDate = (() => { const [y, m, d] = String(systemDate || "").split("-"); return y && m && d ? `${d}/${m}/${y}` : ""; })();
   // Chỉ tính phòng bận nếu có lịch đúng ngày Demo, đúng khung giờ và chưa bị hủy/kết thúc.
-  const dangBan = (maPhong) => dsLich.some((l) =>
-    l.maPhong === maPhong && l.ngay === selectedUiDate &&
-    !["Đã kết thúc", "Đã hủy"].includes(l.trangThai) &&
-    toMin(l.batDau) <= toMin(systemTime) && toMin(systemTime) < toMin(l.ketThuc)
-  );
+  const lichTrongNgayCuaPhong = (maPhong) => dsLich
+    .filter(l => String(l.maPhong || "").trim().toUpperCase() === String(maPhong || "").trim().toUpperCase()
+      && l.ngay === selectedUiDate
+      && !["Đã kết thúc", "Đã hủy"].includes(l.trangThai)
+      && l.batDau && l.ketThuc)
+    .sort((a, b) => toMin(a.batDau) - toMin(b.batDau));
+  const tinhKhungThoiGianPhong = (maPhong) => {
+    const now = toMin(systemTime);
+    const lichPhong = lichTrongNgayCuaPhong(maPhong);
+    const lichDangDienRa = lichPhong
+      .filter(l => toMin(l.batDau) <= now && now < toMin(l.ketThuc))
+      .sort((a, b) => toMin(a.ketThuc) - toMin(b.ketThuc))[0];
+    if (lichDangDienRa) return { dangBan: true, text: `Đang sử dụng đến ${lichDangDienRa.ketThuc}` };
+    const lichTiepTheo = lichPhong.find(l => toMin(l.batDau) > now);
+    return { dangBan: false, text: lichTiepTheo ? `Trống đến ${lichTiepTheo.batDau}` : "Trống đến hết ngày" };
+  };
+  const demTicketDangMoTheoPhong = (maPhong) => dsTicket.filter(t =>
+    String(t.maPhong || "").trim().toUpperCase() === String(maPhong || "").trim().toUpperCase()
+    && ["Chờ xử lý", "Chờ tiếp nhận", "Đang sửa chữa", "Đang bảo trì"].includes(t.trangThai)
+  ).length;
   const capNhatTrangThaiThietBi = async (device, trangThai) => {
     try {
       if (!Number.isInteger(Number(device.id)) || Number(device.id) <= 0) throw new Error("Thiết bị chưa có Id từ database. Hãy tải lại dữ liệu.");
@@ -1049,29 +1373,121 @@ function TechView({ dsTicket, setDsTicket, dsThietBi, setDsThietBi, dsPhong, dsL
       notify(`Đã cập nhật ${device.maThietBi}; trạng thái thiết bị và Ticket đã đồng bộ.`, "ok");
     } catch (e) { notify(e.message || "Không thể cập nhật thiết bị.", "error"); }
   };
-  // KTV chi chon duoc thiet bi do/vang: Do -> Vang -> Xanh.
-  // Thiet bi xanh bi khoa, khong the tao loi tu giao dien KTV.
+  // Chuyển trạng thái theo đúng cụm phòng. AI-HUB dùng TicketController; F/G/AIBOT
+  // dùng ThietBiController (API này tự đồng bộ Ticket và thiết bị trong một transaction).
   const chuyenMauThietBi = async (device) => {
-    if (device.trangThai === "Sẵn sàng") {
-      notify("Thiết bị màu xanh (Sẵn sàng) không thể chọn. KTV chỉ thao tác trên thiết bị màu đỏ hoặc vàng.", "warn");
+    if (!device?.id) {
+      notify("Thiết bị chưa có ID Database. Hãy tải lại dữ liệu.", "error");
       return;
     }
-    const nextStatus = device.trangThai === "Hỏng" ? "Đang bảo trì" : "Sẵn sàng";
-    await capNhatTrangThaiThietBi(device, nextStatus);
+
+    try {
+      // Luôn đọc trạng thái mới nhất để tránh quyết định dựa trên React state cũ.
+      const devicesRes = await apiFetch("/api/ThietBi", {}, token);
+      const latestDevices = unwrapData(devicesRes).map(x => ({
+        id:x.id, maThietBi:x.maThietBi, maPhong:x.maPhong, loai:x.loai, ten:x.ten, trangThai:x.trangThai
+      }));
+      const currentDevice = latestDevices.find(d => String(d.id) === String(device.id));
+      if (!currentDevice) throw new Error(`Không tìm thấy thiết bị ${device.maThietBi} trong Database.`);
+      setDsThietBi(latestDevices);
+
+      if (currentDevice.trangThai === "Sẵn sàng") {
+        notify("Thiết bị màu xanh (Sẵn sàng) không thể chọn. KTV chỉ thao tác trên thiết bị màu đỏ hoặc vàng.", "warn");
+        return;
+      }
+
+      const isAIHub = String(currentDevice.maPhong || "").toUpperCase() === "AIHUB";
+      if (!isAIHub) {
+        // F/G/AIBOT: không lọc Ticket theo AIHUB. ThietBiController tự cập nhật Ticket.
+        const nextDeviceStatus = currentDevice.trangThai === "Hỏng" ? "Đang bảo trì" : "Sẵn sàng";
+        await capNhatTrangThaiThietBi(currentDevice, nextDeviceStatus);
+        return;
+      }
+
+      // AI-HUB: TicketController tự cập nhật cả Ticket và thiết bị; chỉ gọi một API PUT.
+      const ticketsRes = await apiFetch("/api/Ticket/phong/AIHUB", {}, token);
+      const latestTickets = unwrapData(ticketsRes).map(mapTicketFromApi);
+      setDsTicket(latestTickets);
+      const ticketLienQuan = latestTickets
+        .filter(t => String(t.thietBiId) === String(currentDevice.id)
+          && (currentDevice.trangThai === "Hỏng"
+            ? ["Chờ xử lý", "Chờ tiếp nhận"].includes(t.trangThai)
+            : ["Đang sửa chữa", "Báo cáo cấp trên"].includes(t.trangThai)))
+        .sort((a, b) => Number(b.id || 0) - Number(a.id || 0))[0];
+
+      if (!ticketLienQuan) {
+        throw new Error(`Không tìm thấy Ticket đang mở cho ${currentDevice.maThietBi} (${currentDevice.trangThai}). Hãy kiểm tra Ticket AI-HUB.`);
+      }
+
+      await capNhatTrangThai(ticketLienQuan,
+        currentDevice.trangThai === "Hỏng" ? "Đang sửa chữa" : "Đã khắc phục");
+    } catch (e) {
+      notify(e.message || "Không thể cập nhật trạng thái thiết bị.", "error");
+    }
   };
+
+  // Nhận thao tác click thiết bị từ sơ đồ AI-HUB trong iframe.
+  const mapCodeFromMapId = (id) => {
+    if (id === "bang-mica") return "AI-BM01";
+    if (id === "ban-tron") return "AI-BT01";
+    if (id === "bang-ai-robotics") return "AI-BAR01";
+    if (id === "chong-ghe-vuong") return "AI-GDB01";
+    let m;
+    if ((m = id.match(/^shelf-mh-(\d{2})$/))) return `AI-MH${m[1]}`;
+    if ((m = id.match(/^shelf-stem-(\d{2})$/))) return `AI-STEM${m[1]}`;
+    if ((m = id.match(/^shelf-cabinet-(\d{2})$/))) return `AI-TU${m[1]}`;
+    if ((m = id.match(/^kien-hang-(\d+)$/))) return `AI-HVT${String(Number(m[1])).padStart(2, "0")}`;
+    if ((m = id.match(/^hop-luu-tru-(\d+)$/))) return `AI-HLT${String(Number(m[1])).padStart(2, "0")}`;
+    if ((m = id.match(/^ban-da-giac-(\d+)$/))) return `AI-BDG${String(Number(m[1])).padStart(2, "0")}`;
+    if ((m = id.match(/^ghe-oval-da-giac-(\d+)$/))) return `AI-GT${String(Number(m[1])).padStart(2, "0")}`;
+    if ((m = id.match(/^ghe-vuong-da-giac-(\d+)$/))) return `AI-GK${String(Number(m[1])).padStart(2, "0")}`;
+    return null;
+  };
+
+  useEffect(() => {
+    const handleAIHubMapClick = (event) => {
+      if (event.origin !== window.location.origin || event.source !== aihubMapFrameRef.current?.contentWindow) return;
+      if (event.data?.type === "AIHUB_MAP_HEIGHT") {
+        const height = Number(event.data.height);
+        if (Number.isFinite(height) && height > 0 && height < 5000) {
+          aihubMapFrameRef.current.style.height = `${Math.ceil(height)}px`;
+        }
+        return;
+      }
+      if (event.data?.type !== "AIHUB_ITEM_CLICK") return;
+      const clickedMapId = String(event.data.mapId || "");
+      // Hộp lưu trữ chỉ mở trang chi tiết; không chuyển click thành thao tác đổi trạng thái.
+      if (/^hop-luu-tru-\d{1,2}$/.test(clickedMapId)) return;
+      const maThietBi = mapCodeFromMapId(clickedMapId);
+      const device = dsThietBi.find(d => d.maThietBi === maThietBi && String(d.maPhong).toUpperCase() === "AIHUB");
+      if (!device) {
+        notify(`Không ánh xạ được thiết bị AI-HUB cho mã sơ đồ: ${event.data.mapId || "không rõ"}.`, "error");
+        return;
+      }
+      void chuyenMauThietBi(device);
+    };
+    window.addEventListener("message", handleAIHubMapClick);
+    return () => window.removeEventListener("message", handleAIHubMapClick);
+  }, [dsTicket, dsThietBi, systemTime, token]);
 
   const capNhatTrangThai = async (ticket, trangThai) => {
     try {
       if (ticket.id == null) throw new Error("Ticket chưa có ID database.");
-      await apiFetch(`/api/Ticket/${ticket.id}/trang-thai`, { method:"PUT", body:JSON.stringify({ trangThai }) }, token);
+      // TicketController tự cập nhật cả Ticket và ThietBi trong cùng một lần SaveChanges.
+      // Không gọi thêm /api/ThietBi/{id}/trang-thai vì sẽ tạo lần chuyển trạng thái thứ hai
+      // và Backend có thể từ chối do thiết bị đã đổi màu ở request đầu tiên.
+      await apiFetch(`/api/Ticket/${ticket.id}/trang-thai`, {
+        method:"PUT",
+        body:JSON.stringify({ trangThai })
+      }, token);
       setDsTicket((p) => p.map((x) => String(x.id) === String(ticket.id)
         ? { ...x, trangThai, thoiGianCapNhat: systemTime, ...(trangThai === "Đã khắc phục" ? { thoiGianHoanTat: systemTime } : {}) }
         : x));
     } catch (e) { notify(e.message, "error"); return; }
+    // Cập nhật UI ngay; API polling /api/ThietBi sẽ đối chiếu lại với Database.
     if (trangThai === "Đang sửa chữa" || trangThai === "Báo cáo cấp trên") {
       setDsThietBi((p) => p.map((d) => String(d.id) === String(ticket.thietBiId) ? { ...d, trangThai: "Đang bảo trì" } : d));
-    }
-    if (trangThai === "Đã khắc phục") {
+    } else if (trangThai === "Đã khắc phục") {
       setDsThietBi((p) => p.map((d) => String(d.id) === String(ticket.thietBiId) ? { ...d, trangThai: "Sẵn sàng" } : d));
     }
     notify(
@@ -1079,62 +1495,55 @@ function TechView({ dsTicket, setDsTicket, dsThietBi, setDsThietBi, dsPhong, dsL
         ? `Đã xác nhận khắc phục ${ticket.maThietBi}; Ticket được đóng và cờ lỗi đã gỡ.`
         : trangThai === "Báo cáo cấp trên"
           ? `Đã ghi nhận báo cáo cấp trên cho ${ticket.maTicket}.`
-          : `Đã cập nhật ${ticket.maTicket} sang "${trangThai}".`,
+          : `Đã cập nhật ${ticket.maTicket} sang "${DISPLAY_STATUS[trangThai] || trangThai}".`,
       "ok"
     );
   };
 
-  const columns = [
-    { title: "Chờ tiếp nhận", statuses: ["Chờ xử lý", "Chờ tiếp nhận"], tone: "red" },
-    { title: "Đang xử lý", statuses: ["Đang sửa chữa", "Báo cáo cấp trên"], tone: "yellow" },
+  // Table View: chỉ hiển thị Ticket đang mở; Ticket đã khắc phục không còn nằm trong hàng đợi xử lý.
+  const openTicketStatuses = ["Chờ xử lý", "Chờ tiếp nhận", "Đang sửa chữa", "Đang bảo trì", "Báo cáo cấp trên"];
+  const normalizedTicketSearch = ticketSearch.trim().toLocaleLowerCase("vi");
+  const filteredTickets = dsTicket
+    .filter(t => openTicketStatuses.includes(t.trangThai))
+    .filter(t => {
+      if (ticketStatusFilter === "pending") return ["Chờ xử lý", "Chờ tiếp nhận"].includes(t.trangThai);
+      if (ticketStatusFilter === "maintenance") return ["Đang sửa chữa", "Đang bảo trì", "Báo cáo cấp trên"].includes(t.trangThai);
+      return true;
+    })
+    .filter(t => {
+      if (!normalizedTicketSearch) return true;
+      const haystack = [t.maTicket, t.maPhong, t.maThietBi, t.nguoiBao]
+        .filter(Boolean).join(" ").toLocaleLowerCase("vi");
+      return haystack.includes(normalizedTicketSearch);
+    })
+    .sort((a, b) => {
+      const ta = new Date(a.thoiGianTao || 0).getTime() || 0;
+      const tb = new Date(b.thoiGianTao || 0).getTime() || 0;
+      return tb - ta || Number(b.id || 0) - Number(a.id || 0);
+    });
+  const ticketsPerPage = 6;
+  const ticketPageCount = Math.max(1, Math.ceil(filteredTickets.length / ticketsPerPage));
+  const currentTicketPage = Math.min(ticketPage, ticketPageCount);
+  const pagedTickets = filteredTickets.slice((currentTicketPage - 1) * ticketsPerPage, currentTicketPage * ticketsPerPage);
+  const formatTicketDate = (value) => {
+    if (!value) return "—";
+    const date = new Date(value);
+    if (!Number.isNaN(date.getTime())) {
+      return `${pad(date.getDate())}/${pad(date.getMonth() + 1)} ${pad(date.getHours())}:${pad(date.getMinutes())}`;
+    }
+    const match = String(value).match(/(\\d{1,2})[\\/-](\\d{1,2})[\\/-](?:\\d{2,4})\\s+(\\d{1,2}):(\\d{2})/);
+    return match ? `${pad(Number(match[1]))}/${pad(Number(match[2]))} ${pad(Number(match[3]))}:${match[4]}` : String(value);
+  };
+  const ticketTabs = [
+    { id: "all", label: "Tất cả", count: dsTicket.filter(t => openTicketStatuses.includes(t.trangThai)).length },
+    { id: "pending", label: "Chờ tiếp nhận", count: dsTicket.filter(t => ["Chờ xử lý", "Chờ tiếp nhận"].includes(t.trangThai)).length },
+    { id: "maintenance", label: "Đang bảo trì / Báo cáo cấp trên", count: dsTicket.filter(t => ["Đang sửa chữa", "Đang bảo trì", "Báo cáo cấp trên"].includes(t.trangThai)).length },
   ];
 
   return (
     <div>
-      <Card title="Bảng Kanban xử lý Ticket sự cố (UC07–UC09)" icon="ticket">
-        <p className="text-sm text-stone-600 mb-4">Chỉ thiết bị Hỏng (đỏ) và Đang bảo trì (vàng) được đưa vào Kanban. Thiết bị Sẵn sàng (xanh) chỉ hiển thị trên sơ đồ. Khi KTV đánh dấu Sẵn sàng, Ticket được hoàn thành và chuyển sang danh sách quản lý.</p>
-        <div className="grid lg:grid-cols-2 gap-4">
-          {columns.map((col) => {
-            const items = dsTicket.filter((t) => col.statuses.includes(t.trangThai));
-            return (
-              <section key={col.title} className="rounded-lg border border-stone-200 bg-stone-50 p-3 min-w-0">
-                <div className="flex items-center justify-between mb-3">
-                  <h4 className="font-semibold text-sm">{col.title}</h4>
-                  <Badge text={String(items.length)} tone={col.tone} />
-                </div>
-                <div className="space-y-3">
-                  {!items.length && <Empty text="Không có Ticket." />}
-                  {items.map((t) => (
-                    <div key={t.maTicket} className="bg-white border border-stone-200 rounded-md p-3 shadow-sm">
-                      <div className="font-semibold text-sm">{t.maTicket} · {t.maThietBi}</div>
-                      <div className="text-xs text-stone-500 mt-1">{t.maPhong} · Người báo: {t.nguoiBao} · {t.thoiGianTao}</div>
-                      <p className="text-sm mt-2 break-words">{t.ghiChu || t.loiLoai}</p>
-                      <div className="mt-2"><Badge text={t.trangThai} /></div>
-                      <div className="flex flex-wrap gap-2 mt-3">
-                        {t.trangThai === "Chờ xử lý" && <>
-                          <Btn small kind="amber" onClick={() => capNhatTrangThai(t, "Đang sửa chữa")}>Tiếp nhận / Bắt đầu</Btn>
-                          <Btn small kind="ghost" onClick={() => capNhatTrangThai(t, "Báo cáo cấp trên")}>Báo cáo cấp trên</Btn>
-                        </>}
-                        {t.trangThai === "Đang sửa chữa" && <>
-                          <Btn small kind="ghost" onClick={() => capNhatTrangThai(t, "Báo cáo cấp trên")}>Báo cáo cấp trên</Btn>
-                          <Btn small kind="green" onClick={() => capNhatTrangThai(t, "Đã khắc phục")}>Xác nhận khắc phục</Btn>
-                        </>}
-                        {t.trangThai === "Báo cáo cấp trên" && <>
-                          <Btn small kind="amber" onClick={() => capNhatTrangThai(t, "Đang sửa chữa")}>Tiếp tục xử lý</Btn>
-                          <Btn small kind="green" onClick={() => capNhatTrangThai(t, "Đã khắc phục")}>Xác nhận khắc phục</Btn>
-                        </>}
-                        {t.trangThai === "Đã khắc phục" && <p className="text-xs text-green-700">Đóng lúc: {t.thoiGianHoanTat || t.thoiGianCapNhat || "Đã hoàn tất"}</p>}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </section>
-            );
-          })}
-        </div>
-      </Card>
       <Card title="Tra cứu phòng trống theo loại phòng (UC01)" icon="magnifying-glass">
-        <div className="flex gap-2 mb-3">
+        <div className="flex flex-wrap gap-1.5 mb-2">
           {["PC", "BYOD", "Lab AI", "CISCO"].map((t) => (
             <button
               key={t}
@@ -1145,52 +1554,175 @@ function TechView({ dsTicket, setDsTicket, dsThietBi, setDsThietBi, dsPhong, dsL
             </button>
           ))}
         </div>
-        <div className="grid sm:grid-cols-3 gap-3">
+        <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-2">
           {dsPhong.filter((p) => p.loaiPhong === loaiLoc).map((p) => {
-            const ban = dangBan(p.maPhong);
+            const khungGio = tinhKhungThoiGianPhong(p.maPhong);
+            const soTicketDangMo = demTicketDangMoTheoPhong(p.maPhong);
             const sucChuaHienThi = Number(p.sucChua) || 0;
             return (
               <div key={p.maPhong} className="border border-stone-200 rounded-md p-3">
-                <div className="flex justify-between items-center">
+                <div className="flex flex-wrap justify-between items-center gap-2">
                   <b>{p.maPhong}</b>
-                  <Badge text={ban ? "Đang sử dụng" : "Trống"} tone={ban ? "red" : "green"} />
+                  <Badge text={khungGio.dangBan ? "Đang sử dụng" : "Trống"} tone={khungGio.dangBan ? "red" : "green"} />
                 </div>
-                <div className="text-sm text-stone-600 mt-1">Sức chứa {sucChuaHienThi} · Lúc {systemTime}</div>
+                <div className={`text-sm font-semibold mt-2 ${khungGio.dangBan ? "text-red-700" : "text-green-700"}`}>
+                  {khungGio.text}
+                </div>
+                <div className="text-xs text-stone-500 mt-1">Sức chứa {sucChuaHienThi} · Thời điểm {systemTime}</div>
+                {soTicketDangMo > 0 && (
+                  <div className="mt-1.5 inline-flex items-center gap-1 rounded-md border border-amber-200 bg-amber-50 px-1.5 py-0.5 text-[11px] font-semibold text-amber-800">
+                    <I n="ticket" /> {soTicketDangMo} Ticket đang mở
+                  </div>
+                )}
               </div>
             );
           })}
         </div>
       </Card>
 
+      <Card title="Danh sách xử lý Ticket sự cố (UC07–UC09)" icon="ticket">
+        <p className="text-sm text-stone-600 mb-3">Chỉ Ticket chưa khắc phục được đưa vào danh sách xử lý. Thiết bị Sẵn sàng (xanh) chỉ hiển thị trên sơ đồ. Khi KTV xác nhận khắc phục, Ticket được đóng và thiết bị trở về trạng thái Sẵn sàng.</p>
+
+        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 mb-3">
+          <div className="flex flex-wrap gap-2" role="tablist" aria-label="Lọc trạng thái Ticket">
+            {ticketTabs.map(tab => (
+              <button key={tab.id} type="button"
+                onClick={() => { setTicketStatusFilter(tab.id); setTicketPage(1); }}
+                className={`px-3 py-2 rounded-md border text-xs sm:text-sm font-semibold transition ${ticketStatusFilter === tab.id ? "bg-[#8B0000] text-white border-[#8B0000]" : "bg-white text-stone-700 border-stone-300 hover:bg-stone-100"}`}>
+                {tab.label} <span className={`ml-1 ${ticketStatusFilter === tab.id ? "text-white/80" : "text-stone-500"}`}>({tab.count})</span>
+              </button>
+            ))}
+          </div>
+          <div className="relative w-full lg:max-w-sm">
+            <I n="magnifying-glass" c="absolute left-3 top-1/2 -translate-y-1/2 text-stone-400" />
+            <input type="search" value={ticketSearch}
+              onChange={e => { setTicketSearch(e.target.value); setTicketPage(1); }}
+              placeholder="Tìm mã vé, phòng, thiết bị, người báo..."
+              className={`${inputCls} pl-9`} aria-label="Tìm kiếm Ticket" />
+          </div>
+        </div>
+
+        <div className="flex items-center justify-between gap-2 text-xs text-stone-500 mb-2">
+          <span>{filteredTickets.length} Ticket phù hợp</span>
+          <span>Hiển thị tối đa {ticketsPerPage} vé/trang</span>
+        </div>
+
+        <div className="overflow-x-auto border border-stone-200 rounded-lg">
+          <table className="w-full min-w-[1050px] text-xs text-left">
+            <thead className="bg-stone-100 text-stone-600 uppercase">
+              <tr>
+                <th className="px-3 py-3 font-semibold">Mã vé · Thiết bị</th>
+                <th className="px-3 py-3 font-semibold">Phòng</th>
+                <th className="px-3 py-3 font-semibold">Người báo</th>
+                <th className="px-3 py-3 font-semibold whitespace-nowrap">Thời gian</th>
+                <th className="px-3 py-3 font-semibold">Mô tả sự cố</th>
+                <th className="px-3 py-3 font-semibold">Trạng thái</th>
+                <th className="px-3 py-3 font-semibold">Thao tác</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-stone-200">
+              {!pagedTickets.length && (
+                <tr><td colSpan="7" className="px-3 py-8 text-center text-stone-500">
+                  {ticketSearch ? "Không tìm thấy Ticket phù hợp." : "Không có Ticket cần xử lý."}
+                </td></tr>
+              )}
+              {pagedTickets.map(t => (
+                <tr key={t.id ?? t.maTicket} className="hover:bg-stone-50 align-top">
+                  <td className="px-3 py-3">
+                    <div className="font-bold text-stone-800 whitespace-nowrap">{t.maTicket}</div>
+                    <div className="mt-1 flex flex-wrap items-center gap-1 text-stone-600">
+                      <span>{t.maThietBi}</span>
+                      {String(t.maPhong || "").toUpperCase() === "AIHUB" && <span className="rounded-full bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 text-[10px] font-bold text-emerald-800">AI-HUB</span>}
+                    </div>
+                  </td>
+                  <td className="px-3 py-3 font-semibold whitespace-nowrap">{t.maPhong || "—"}</td>
+                  <td className="px-3 py-3 max-w-[150px]">{t.nguoiBao || "—"}</td>
+                  <td className="px-3 py-3 whitespace-nowrap">{formatTicketDate(t.thoiGianTao)}</td>
+                  <td className="px-3 py-3 max-w-[230px]">
+                    <p className="truncate" title={t.ghiChu || t.loaiLoi || "Không có mô tả"}>{t.ghiChu || t.loaiLoi || "Không có mô tả"}</p>
+                  </td>
+                  <td className="px-3 py-3 whitespace-nowrap"><Badge text={DISPLAY_STATUS[t.trangThai] || t.trangThai} /></td>
+                  <td className="px-3 py-2">
+                    <div className="flex flex-wrap gap-1.5 min-w-[210px]">
+                      {["Chờ xử lý", "Chờ tiếp nhận"].includes(t.trangThai) && <>
+                        <Btn small kind="amber" onClick={() => capNhatTrangThai(t, "Đang sửa chữa")}>Tiếp nhận / Bắt đầu</Btn>
+                        <Btn small kind="ghost" onClick={() => capNhatTrangThai(t, "Báo cáo cấp trên")}>Báo cáo cấp trên</Btn>
+                      </>}
+                      {["Đang sửa chữa", "Đang bảo trì"].includes(t.trangThai) && <>
+                        <Btn small kind="ghost" onClick={() => capNhatTrangThai(t, "Báo cáo cấp trên")}>Báo cáo cấp trên</Btn>
+                        <Btn small kind="green" onClick={() => capNhatTrangThai(t, "Đã khắc phục")}>Xác nhận khắc phục</Btn>
+                      </>}
+                      {t.trangThai === "Báo cáo cấp trên" && <>
+                        <Btn small kind="amber" onClick={() => capNhatTrangThai(t, "Đang sửa chữa")}>Tiếp tục xử lý</Btn>
+                        <Btn small kind="green" onClick={() => capNhatTrangThai(t, "Đã khắc phục")}>Xác nhận khắc phục</Btn>
+                      </>}
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mt-3">
+          <p className="text-xs text-stone-500">
+            {filteredTickets.length ? `Đang xem ${(currentTicketPage - 1) * ticketsPerPage + 1}–${Math.min(currentTicketPage * ticketsPerPage, filteredTickets.length)} / ${filteredTickets.length} vé` : "Không có dữ liệu"}
+          </p>
+          <div className="flex items-center gap-2">
+            <Btn kind="ghost" small disabled={currentTicketPage <= 1} onClick={() => setTicketPage(p => Math.max(1, p - 1))}><I n="chevron-left" c="mr-1" />Trước</Btn>
+            <span className="text-xs font-semibold text-stone-600 tabular-nums">Trang {currentTicketPage}/{ticketPageCount}</span>
+            <Btn kind="ghost" small disabled={currentTicketPage >= ticketPageCount} onClick={() => setTicketPage(p => Math.min(ticketPageCount, p + 1))}>Sau<I n="chevron-right" c="ml-1" /></Btn>
+          </div>
+        </div>
+      </Card>
       <Card title="Danh mục toàn bộ thiết bị các phòng LAB" icon="table-cells">
         <p className="text-sm text-stone-600 mb-3">KTV chỉ được nhấn thiết bị màu đỏ (Hỏng) hoặc màu vàng (Đang bảo trì): Đỏ → Vàng (tiếp nhận xử lý) → Xanh (xác nhận khắc phục). Thiết bị màu xanh bị khóa thao tác. Mỗi lần cập nhật, hệ thống tự tạo/cập nhật/đóng Ticket tương ứng. Trung tâm AIBOT gồm hai phòng AIHUB và AIBOT, mỗi phòng có 3 bộ KIT riêng.</p>
         <Legend />
-        {[
-          { ten: "Cụm phòng F", phong: [...new Set(dsThietBi.filter((d) => /^F\d+/.test(d.maPhong)).map((d) => d.maPhong))].sort() },
-          { ten: "Cụm phòng G", phong: [...new Set(dsThietBi.filter((d) => /^G\d+/.test(d.maPhong)).map((d) => d.maPhong))].sort() },
-          {
-            ten: "Trung tâm AIBOT",
-            phong: [...new Set(dsPhong.filter((p) => p.cum === "AI" || ["AIHUB", "AIBOT"].includes(p.maPhong)).map((p) => p.maPhong))]
-              .filter((maPhong) => ["AIHUB", "AIBOT"].includes(maPhong)).sort()
-          },
-        ].map((cum) => (
-          <div key={cum.ten} className="mb-6">
-            <h4 className="font-semibold text-base mb-3">{cum.ten}</h4>
-            {!cum.phong.length && <Empty text="Chưa có phòng hoặc thiết bị được khai báo trong cụm này." />}
-            {cum.phong.map((p) => (
-              <div key={p} className="mb-4 rounded-md border border-stone-200 p-3">
-                <h5 className="font-semibold text-sm mb-1">Phòng {p} · {dsThietBi.filter((d) => d.maPhong === p).length} thiết bị</h5>
-                {p === "AIHUB" && <p className="text-xs text-stone-500 mb-3">Khu trưng bày & trải nghiệm AIBOT · Sức chứa 30</p>}
-                {p === "AIBOT" && <p className="text-xs text-stone-500 mb-3">Trung tâm nghiên cứu AIBOT · Sức chứa 80</p>}
-                <DeviceGrid
-                  devices={dsThietBi.filter((d) => d.maPhong === p)}
-                  onPick={chuyenMauThietBi}
-                  restrictPickToFaulty
-                />
-              </div>
-            ))}
-          </div>
-        ))}
+        <div className="flex flex-wrap gap-2 mb-4" role="group" aria-label="Chọn phòng xem sơ đồ thiết bị">
+          {danhSachPhongThietBi.map(maPhong => {
+            const dangChon = phongThietBiDangChon === maPhong;
+            const soThietBi = dsThietBi.filter(d => String(d.maPhong || "").toUpperCase() === maPhong).length;
+            return <button
+              key={maPhong}
+              type="button"
+              onClick={() => setPhongThietBiDangChon(maPhong)}
+              aria-pressed={dangChon}
+              className={`px-3 py-1.5 rounded-md border text-sm font-semibold transition ${dangChon ? "bg-[#8B0000] text-white border-[#8B0000]" : "bg-white text-stone-700 border-stone-300 hover:bg-stone-100"}`}
+            >
+              {maPhong} <span className={dangChon ? "text-white/75" : "text-stone-400"}>({soThietBi})</span>
+            </button>;
+          })}
+        </div>
+        {!danhSachPhongThietBi.length && <Empty text="Chưa có phòng hoặc thiết bị được khai báo." />}
+        {danhSachPhongThietBi.includes(phongThietBiDangChon) && (() => {
+          const p = phongThietBiDangChon;
+          const thongTinPhong = dsPhong.find(x => String(x.maPhong || "").toUpperCase() === p);
+          const soThietBi = dsThietBi.filter(d => String(d.maPhong || "").toUpperCase() === p).length;
+          return <div className="rounded-md border border-stone-200 p-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <h4 className="font-semibold text-sm">{p === "AIHUB" ? "Phòng AIHUB" : `Phòng ${p}`}</h4>
+              <span className="text-xs text-stone-500">{soThietBi} thiết bị{thongTinPhong?.sucChua ? ` · Sức chứa ${thongTinPhong.sucChua}` : ""}</span>
+            </div>
+            {p === "AIHUB" ? <>
+              <p className="text-xs text-stone-500 mb-3">Khu trưng bày & trải nghiệm AI-HUB · Sức chứa 30</p>
+              <iframe
+                ref={aihubMapFrameRef}
+                onLoad={syncAIHubMapStatuses}
+                title="Sơ đồ bố trí phòng AI-HUB"
+                src="/AIHUB/aihub-map.html"
+                loading="lazy"
+                className="aihub-map-frame"
+              />
+            </> : <>
+              {p === "AIBOT" && <p className="text-xs text-stone-500 mb-3">Trung tâm nghiên cứu AIBOT · Sức chứa 80</p>}
+              <DeviceGrid
+                devices={dsThietBi.filter(d => String(d.maPhong || "").toUpperCase() === p)}
+                onPick={chuyenMauThietBi}
+                restrictPickToFaulty
+              />
+            </>}
+          </div>;
+        })()}
       </Card>
 
     </div>
@@ -1699,7 +2231,7 @@ function ManagerView(S) {
 
                 <div key={t.maThongBao} className="border border-sky-200 bg-sky-50 rounded-md p-3 text-sm">
 
-                  <div className="font-semibold">{t.maThongBao} · Gửi tới: {t.nguoiNhan} · {t.thoiGian} <Badge text={t.trangThai} tone="blue" /></div>
+                  <div className="font-semibold">{t.maThongBao} · Gửi tới: {t.nguoiNhan} · {t.thoiGian} <Badge text={DISPLAY_STATUS[t.trangThai] || t.trangThai} tone="blue" /></div>
 
                   <div className="text-stone-700">{t.noiDung}</div>
                   {t.trangThai === "Chờ hậu kiểm sau 08:00" && (
@@ -1838,7 +2370,7 @@ function ManagerView(S) {
             <div className="grid sm:grid-cols-2 xl:grid-cols-4 gap-3 mb-5">
               {[
                 { label: "Chờ tiếp nhận", statuses: ["Chờ xử lý", "Chờ tiếp nhận"], tone: "red" },
-                { label: "Đang xử lý", statuses: ["Đang sửa chữa", "Báo cáo cấp trên"], tone: "yellow" },
+                { label: "Đang bảo trì", statuses: ["Đang sửa chữa"], tone: "yellow" },
                 { label: "Báo cáo cấp trên", statuses: ["Báo cáo cấp trên"], tone: "blue" },
                 { label: "Đã hoàn thành", statuses: ["Đã khắc phục"], tone: "green" },
               ].map((group) => (
@@ -1858,10 +2390,10 @@ function ManagerView(S) {
                 <article key={t.maTicket || t.id} className="border border-stone-200 rounded-lg p-3">
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div>
-                      <div className="font-semibold">{t.maTicket} · {t.maThietBi}</div>
+                      <div className="flex flex-wrap items-center gap-2 font-semibold">{t.maTicket} · {t.maThietBi}{String(t.maPhong || "").toUpperCase() === "AIHUB" && <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-800">AI-HUB</span>}</div>
                       <div className="text-xs text-stone-500 mt-1">{t.maPhong || "Chưa rõ phòng"} · Người ghi nhận: {t.nguoiBao || (t.nguoiBaoId ? `ID ${t.nguoiBaoId}` : "Chưa rõ")} · {t.thoiGianTao ? new Date(t.thoiGianTao).toLocaleString("vi-VN") : ""}</div>
                     </div>
-                    <Badge text={t.trangThai} />
+                    <Badge text={DISPLAY_STATUS[t.trangThai] || t.trangThai} />
                   </div>
                   <p className="text-sm mt-2">{t.ghiChu || t.loaiLoi || "Không có mô tả sự cố."}</p>
                   <div className="text-xs text-stone-500 mt-2">
@@ -2046,9 +2578,45 @@ const damBaoDuLichDemo = (current = [], apiSchedules = []) => {
   });
 };
 
+// Payload chuẩn dùng chung cho AIHubSupervisorView và TechView.
+// Chỉ gửi Ticket đang mở; trạng thái thiết bị được truyền nguyên trạng từ API,
+// không suy diễn Hỏng chỉ vì thiết bị có Ticket.
+const buildAIHubMapSyncPayload = (devices, tickets) => {
+  const normalize = (value) => String(value || "").normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("vi")
+    .replace(/đ/g, "d").replace(/[^a-z0-9]+/g, " ").trim();
+  const terminal = /(da khac phuc|da dong|da huy|da hoan tat|hoan thanh|cancelled|closed|resolved|completed)/;
+  const deviceCodeById = new Map((Array.isArray(devices) ? devices : [])
+    .map(device => [String(device.id ?? device.thietBiId ?? ""), String(device.maThietBi || "").trim().toUpperCase()]));
+  const codePattern = /^AI-(?:MH\d{2}|STEM\d{2}|TU\d{2}|HLT-KE\d{2}|HLT\d{2})$/;
+  const statuses = (Array.isArray(devices) ? devices : [])
+    .filter(device => isAIHubRoom(device.maPhong))
+    .map(device => ({
+      maThietBi: String(device.maThietBi || "").trim().toUpperCase(),
+      trangThai: device.trangThai || device.trangThaiThietBi || ""
+    }));
+  const shelfTickets = (Array.isArray(tickets) ? tickets : [])
+    .filter(ticket => !terminal.test(normalize(ticket.trangThai || ticket.status)))
+    .map(ticket => {
+      const code = String(ticket.maThietBi || ticket.thietBi?.maThietBi ||
+        deviceCodeById.get(String(ticket.thietBiId ?? ticket.deviceId ?? "")) || "").trim().toUpperCase();
+      return {
+        maThietBi: code,
+        loaiLoi: ticket.loaiLoi || ticket.loiLoai || ticket.tenLoaiLoi || ticket.loaiSuCo || ticket.tenSuCo || ticket.category || "",
+        ghiChu: ticket.ghiChu || ticket.moTa || ticket.description || ticket.noiDung || ticket.noiDungBaoLoi || "",
+        trangThai: ticket.trangThai || ticket.status || ""
+      };
+    })
+    .filter(ticket => codePattern.test(ticket.maThietBi));
+  return { type: "AIHUB_SYNC_STATUSES", statuses, shelfTickets };
+};
+
 const mapTicketFromApi = (x) => ({
-  id: x.id, thietBiId: x.thietBiId, maTicket: x.maTicket, maThietBi: x.maThietBi,
-  tenThietBi: x.tenThietBi, maPhong: x.maPhong, loaiLoi: x.loaiLoi, ghiChu: x.ghiChu || "",
+  id: x.id, thietBiId: x.thietBiId, maTicket: x.maTicket,
+  maThietBi: x.maThietBi || x.thietBi?.maThietBi || "",
+  tenThietBi: x.tenThietBi || x.thietBi?.ten || "", maPhong: x.maPhong,
+  loaiLoi: x.loaiLoi || x.loiLoai || x.tenLoaiLoi || x.loaiSuCo || x.tenSuCo || x.category || "",
+  ghiChu: x.ghiChu || x.moTa || x.description || x.noiDung || "",
   nguoiBao: x.tenNguoiBao, nguoiBaoId: x.nguoiBaoId, thoiGianTao: x.thoiGianTao,
   trangThai: x.trangThai, ktvXuLyId: x.ktvXuLyId,
   thoiGianCapNhat: x.thoiGianCapNhat, thoiGianHoanTat: x.thoiGianHoanTat,
@@ -2068,6 +2636,497 @@ function getVietnamNowParts() {
     date: `${value.year}-${value.month}-${value.day}`,
     time: `${value.hour}:${value.minute}`
   };
+}
+
+function getAIHubShiftUiState(systemDate, systemTime, phienTruc) {
+  const now = toMin(systemTime || "00:00");
+  const morningStart = toMin("07:00");
+  const morningManualEnd = toMin("07:30");
+  const morningAutoOut = toMin("11:25");
+  const afternoonManualStart = toMin("12:15");
+  const afternoonManualEnd = toMin("13:15");
+  const afternoonAutoOut = toMin("17:20");
+
+  // Xác định ca theo Demo Clock, không lấy trạng thái của phiên cũ làm ưu tiên tuyệt đối.
+  const isAfternoon = now >= afternoonManualStart && now < afternoonAutoOut;
+  const currentShift = isAfternoon ? "afternoon" : "morning";
+  const shiftStart = isAfternoon ? afternoonManualStart : toMin("06:30");
+  const shiftEnd = isAfternoon ? afternoonAutoOut : morningAutoOut;
+
+  const checkInRaw = phienTruc?.thoiGianCheckIn;
+  const sessionDate = checkInRaw ? String(checkInRaw).slice(0, 10) : "";
+  const sessionTime = checkInRaw ? String(checkInRaw).slice(11, 16) : "";
+  const sessionMinute = /^\d{2}:\d{2}$/.test(sessionTime) ? toMin(sessionTime) : -1;
+  const sessionShift = sessionMinute >= afternoonManualStart ? "afternoon" : "morning";
+  const sameShiftSession = Boolean(
+    phienTruc && sessionDate === systemDate && sessionMinute >= 0 &&
+    sessionShift === currentShift && sessionMinute < shiftEnd
+  );
+
+  if (sameShiftSession && sessionMinute <= now) {
+    const checkOutRaw = phienTruc.thoiGianCheckOut;
+    const checkOutTime = checkOutRaw ? String(checkOutRaw).slice(11, 16) : "";
+    const checkOutMinute = /^\d{2}:\d{2}$/.test(checkOutTime) ? toMin(checkOutTime) : -1;
+
+    // Chỉ Check-out tự động được đảo ngược theo timeline. Check-out thủ công là nhật ký bất biến.
+    if (checkOutMinute >= 0) {
+      if (phienTruc.checkOutTuDong && checkOutMinute > now) {
+        return { state: "active", label: "Check-out", allowCheckIn: false };
+      }
+      return { state: "finished", label: "Đã kết thúc", allowCheckIn: false };
+    }
+    return { state: "active", label: "Check-out", allowCheckIn: false };
+  }
+
+  // Ca sáng: cho Check-in thủ công từ 06:30 đến trước 07:30.
+  if (!isAfternoon) {
+    if (now >= morningStart && now < morningManualEnd) {
+      return { state: "checkin", label: "Check-in", allowCheckIn: true };
+    }
+    if (now >= morningManualEnd && now < morningAutoOut) {
+      // Backend tự tạo phiên tại 07:30; nếu đang đồng bộ thì khóa thao tác để tránh ghi trùng.
+      return { state: "active", label: "Check-out", allowCheckIn: false };
+    }
+    return { state: "finished", label: "Đã kết thúc", allowCheckIn: false };
+  }
+
+  // Ca chiều: cho Check-in thủ công từ 12:15 đến trước 13:15.
+  if (now >= afternoonManualStart && now < afternoonManualEnd) {
+    return { state: "checkin", label: "Check-in", allowCheckIn: true };
+  }
+  if (now >= afternoonManualEnd && now < afternoonAutoOut) {
+    // Backend tự tạo phiên tại 13:15.
+    return { state: "active", label: "Check-out", allowCheckIn: false };
+  }
+  return { state: "finished", label: "Đã kết thúc", allowCheckIn: false };
+}
+
+function AIHubSupervisorView({ dsThietBi, dsTicket, setDsThietBi, setDsTicket, token, notify, dataBusy, onCheckIn, onCheckOut, phienTruc, phienBusy, systemDate, systemTime }) {
+  const shiftUi = getAIHubShiftUiState(systemDate, systemTime, phienTruc);
+  const [showCheckInModal, setShowCheckInModal] = useState(false);
+  const [checkInResult, setCheckInResult] = useState(null);
+  const [showCheckOutModal, setShowCheckOutModal] = useState(false);
+  const [checkOutConfirm, setCheckOutConfirm] = useState({ dien: false, khoa: false });
+  const [ticketUndoTarget, setTicketUndoTarget] = useState(null);
+  const [ticketUndoBusy, setTicketUndoBusy] = useState(false);
+  const [ticketStatusFilter, setTicketStatusFilter] = useState("Tất cả");
+  const [ticketSearch, setTicketSearch] = useState("");
+  const [ticketPage, setTicketPage] = useState(1);
+  const TICKETS_PER_PAGE = 6;
+  const mapFrameRef = useRef(null);
+  const mapTicketBusyRef = useRef(false);
+
+const getAIHubDevices = () => dsThietBi.filter(d => isAIHubRoom(d.maPhong));
+
+  const getMapDeviceCode = (mapId) => {
+    if (mapId === "bang-mica") return "AI-BM01";
+    if (mapId === "ban-tron") return "AI-BT01";
+    if (mapId === "bang-ai-robotics") return "AI-BAR01";
+    if (mapId === "chong-ghe-vuong") return "AI-GDB01";
+    if (mapId === "thung-ubtech") return "CRZ-001";
+    if (mapId === "camera-1") return "CAM-01";
+    if (mapId === "camera-2") return "CAM-02";
+    let m;
+    if ((m = mapId.match(/^shelf-mh-(\d{2})$/))) return `AI-MH${m[1]}`;
+    if ((m = mapId.match(/^shelf-stem-(\d{2})$/))) return `AI-STEM${m[1]}`;
+    if ((m = mapId.match(/^shelf-cabinet-(\d{2})$/))) return `AI-TU${m[1]}`;
+    if ((m = mapId.match(/^kien-hang-(\d+)$/))) return `AI-HVT${String(Number(m[1])).padStart(2,"0")}`;
+    if ((m = mapId.match(/^hop-luu-tru-ke-(\d+)$/))) return `AI-HLT-KE${String(Number(m[1])).padStart(2,"0")}`;
+    if ((m = mapId.match(/^hop-luu-tru-(\d+)$/))) return `AI-HLT${String(Number(m[1])).padStart(2,"0")}`;
+    if ((m = mapId.match(/^ban-da-giac-(\d+)$/))) return `AI-BDG${String(Number(m[1])).padStart(2,"0")}`;
+    if ((m = mapId.match(/^ghe-oval-da-giac-(\d+)$/))) return `AI-GT${String(Number(m[1])).padStart(2,"0")}`;
+    if ((m = mapId.match(/^ghe-vuong-da-giac-(\d+)$/))) return `AI-GK${String(Number(m[1])).padStart(2,"0")}`;
+    return null;
+  };
+
+  const hoanTacTicketAIHub = async () => {
+    if (!ticketUndoTarget || ticketUndoBusy) return;
+    setTicketUndoBusy(true);
+    try {
+      await apiFetch(`/api/Ticket/${ticketUndoTarget.id}/hoan-tac`, { method: "POST" }, token);
+      const [devicesRes, ticketsRes] = await Promise.all([
+        apiFetch("/api/ThietBi", {}, token),
+        apiFetch("/api/Ticket/phong/AIHUB", {}, token)
+      ]);
+      setDsThietBi(unwrapData(devicesRes).map(x => ({ id:x.id, maThietBi:x.maThietBi, maPhong:x.maPhong, loai:x.loai, ten:x.ten, trangThai:x.trangThai })));
+      setDsTicket(unwrapData(ticketsRes).map(mapTicketFromApi));
+      notify(`Đã hoàn tác ${ticketUndoTarget.maTicket}; thiết bị đã sử dụng quyền hoàn tác.`, "ok");
+      setTicketUndoTarget(null);
+    } catch (e) {
+      notify(e.message, "error");
+    } finally {
+      setTicketUndoBusy(false);
+    }
+  };
+
+  // Lọc và phân trang ở phía giao diện: chỉ render tối đa 6 Ticket mỗi lần.
+  const ticketStatusTabs = ["Tất cả", "Chờ tiếp nhận", "Đang bảo trì", ...Array.from(new Set(
+    dsTicket.map(t => DISPLAY_STATUS[t.trangThai] || t.trangThai)
+      .filter(status => status && !["Chờ tiếp nhận", "Đang bảo trì"].includes(status))
+  ))];
+  const normalizedTicketSearch = ticketSearch.trim().toLocaleLowerCase("vi");
+  const filteredHubTickets = dsTicket.filter(t => {
+    const displayStatus = DISPLAY_STATUS[t.trangThai] || t.trangThai;
+    const matchStatus = ticketStatusFilter === "Tất cả" || displayStatus === ticketStatusFilter;
+    const searchableText = [t.maTicket, t.maThietBi, t.ghiChu, t.loaiLoi]
+      .filter(Boolean).join(" ").toLocaleLowerCase("vi");
+    return matchStatus && (!normalizedTicketSearch || searchableText.includes(normalizedTicketSearch));
+  });
+  const ticketTotalPages = Math.max(1, Math.ceil(filteredHubTickets.length / TICKETS_PER_PAGE));
+  const safeTicketPage = Math.min(ticketPage, ticketTotalPages);
+  const pagedHubTickets = filteredHubTickets.slice(
+    (safeTicketPage - 1) * TICKETS_PER_PAGE,
+    safeTicketPage * TICKETS_PER_PAGE
+  );
+
+  useEffect(() => {
+    if (ticketPage !== safeTicketPage) setTicketPage(safeTicketPage);
+  }, [ticketPage, safeTicketPage]);
+
+  const syncMapStatuses = () => {
+    const frame = mapFrameRef.current;
+    if (!frame?.contentWindow) return;
+    frame.contentWindow.postMessage(
+      buildAIHubMapSyncPayload(dsThietBi, dsTicket),
+      window.location.origin
+    );
+  };
+
+  const createMapTicket = async (mapId, category, ticketDraft = null) => {
+    const reportFromDetail = Boolean(ticketDraft);
+    const sendDetailResult = (success, message = "", maTicket = "") => {
+      if (!reportFromDetail) return;
+      mapFrameRef.current?.contentWindow?.postMessage({
+        type: success ? "AIHUB_DETAIL_TICKET_CREATED" : "AIHUB_DETAIL_TICKET_FAILED",
+        mapId,
+        message,
+        maTicket
+      }, window.location.origin);
+    };
+
+    if (mapTicketBusyRef.current) {
+      sendDetailResult(false, "Hệ thống đang xử lý một Ticket khác. Vui lòng thử lại sau.");
+      return;
+    }
+
+    const normalized = (value) => String(value || "").normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("vi").trim();
+    let devicesInHub = getAIHubDevices();
+
+    // Camera/Thùng Cruzr vừa được bổ sung trực tiếp trên Neon.
+    // Tải danh sách mới nhất trước khi tra cứu để tránh dùng state cũ
+    // còn lưu từ phiên đăng nhập trước khi 3 bản ghi được tạo.
+    if (["thung-ubtech", "camera-1", "camera-2"].includes(mapId)) {
+      try {
+        const latestDevicesRes = await apiFetch("/api/ThietBi", {}, token);
+        devicesInHub = unwrapData(latestDevicesRes)
+          .filter(d => isAIHubRoom(d.maPhong))
+          .map(d => ({
+            id: d.id,
+            maThietBi: d.maThietBi,
+            maPhong: d.maPhong,
+            loai: d.loai,
+            ten: d.ten,
+            trangThai: d.trangThai
+          }));
+        setDsThietBi(devicesInHub);
+      } catch (refreshError) {
+        const message = `Không tải được danh sách thiết bị mới nhất từ API: ${refreshError.message || "Lỗi kết nối"}`;
+        sendDetailResult(false, message);
+        if (!reportFromDetail) notify(message, "error");
+        return;
+      }
+    }
+
+    let device = null;
+
+    if (mapId.startsWith("hop-luu-tru-")) {
+      const code = getMapDeviceCode(mapId);
+      device = devicesInHub.find(d => d.maThietBi === code);
+    } else if (mapId === "man-hinh-tv") {
+      // TV code is already registered in the current AI-HUB data.
+      device = devicesInHub.find(d => d.maThietBi === "AI-TV01")
+        || devicesInHub.find(d => normalized(d.ten).includes("man hinh tv"));
+    } else if (mapId === "thung-ubtech") {
+      // Mã thiết bị chính trong dữ liệu AI-HUB là CRZ-001.
+      // CRZ-BOX-001 chỉ là mã bộ phận "Thùng chính", không phải mã tài sản.
+      device = devicesInHub.find(d => String(d.maThietBi || "").trim().toUpperCase() === "CRZ-001")
+        || (() => {
+          const matches = devicesInHub.filter(d => {
+            const name = normalizeAIHubText(d.ten || "");
+            return name.includes("cruzr") && (name.includes("thung") || name.includes("luu tru"))
+              && !name.includes("hop luu tru");
+          });
+          return matches.length === 1 ? matches[0] : null;
+        })();
+    } else if (mapId === "camera-1" || mapId === "camera-2") {
+      const code = mapId === "camera-1" ? "CAM-01" : "CAM-02";
+      // Dữ liệu thiết bị trong AI-HUB dùng mã CAM-01/CAM-02.
+      device = devicesInHub.find(d => String(d.maThietBi || "").trim().toUpperCase() === code)
+        || (() => {
+          const expected = mapId === "camera-1" ? "camera giam sat 1" : "camera giam sat 2";
+          const matches = devicesInHub.filter(d => normalizeAIHubText(d.ten || "").includes(expected));
+          return matches.length === 1 ? matches[0] : null;
+        })();
+    } else {
+      const code = getMapDeviceCode(mapId);
+      if (code) device = devicesInHub.find(d => d.maThietBi === code);
+    }
+
+    if (!device) {
+      const message = `Không tìm thấy duy nhất thiết bị tương ứng với "${category || mapId}" trong danh sách thiết bị AI-HUB. Hãy kiểm tra mã/tên thiết bị trong dữ liệu hiện có.`;
+      sendDetailResult(false, message);
+      if (!reportFromDetail) notify(message, "error");
+      return;
+    }
+
+    // Các icon STEM/TỦ trong Kệ cho phép tạo Ticket nếu thiết bị chưa có Ticket đang mở,
+    // kể cả khi trạng thái hiển thị ban đầu đang vàng/đỏ. API vẫn là lớp chống trùng cuối cùng.
+    const isShelfQuickTicket = /^shelf-(?:stem|cabinet)-\d{2}$/.test(mapId);
+    if (!reportFromDetail && isShelfQuickTicket) {
+      const hasOpenTicket = dsTicket.some(t =>
+        String(t.thietBiId ?? "") === String(device.id) &&
+        !["Đã khắc phục", "Đã đóng", "Đã hủy"].includes(String(t.trangThai || ""))
+      );
+      if (hasOpenTicket) {
+        notify(`${device.ten || device.maThietBi} đã có Ticket chưa hoàn tất. Không tạo Ticket trùng.`, "warn");
+        return;
+      }
+    } else if (!reportFromDetail && device.trangThai !== "Sẵn sàng") {
+      notify(`${device.ten} đang ở trạng thái “${device.trangThai}”. Không tạo Ticket trùng.`, "warn");
+      return;
+    }
+
+    mapTicketBusyRef.current = true;
+    try {
+      const response = await apiFetch("/api/Ticket", {
+        method: "POST",
+        body: JSON.stringify({
+          thietBiId: Number(device.id),
+          loaiLoi: `Sự cố ${category || "vật dụng AI-HUB"}`,
+          ghiChu: ticketDraft
+            ? [
+                `Báo sự cố: ${device.ten || category || mapId}.`,
+                ticketDraft.partName ? `Bộ phận: ${ticketDraft.partName}.` : "",
+                ticketDraft.description ? `Mô tả: ${ticketDraft.description}` : ""
+              ].filter(Boolean).join("\n")
+            : `Báo sự cố tự động từ sơ đồ AI-HUB: ${device.ten || category || mapId}`
+        })
+      }, token);
+
+      const created = unwrapData(response) || response || {};
+      const ticketCode = created.maTicket || created.ticket?.maTicket || created.data?.maTicket || "";
+      const successMessage = `Đã tạo Ticket${ticketCode ? ` ${ticketCode}` : ""} cho ${device.ten || device.maThietBi}.`;
+      sendDetailResult(true, successMessage, ticketCode);
+      notify(successMessage, "ok");
+
+      // Refresh device and ticket lists immediately after successful creation.
+      try {
+        const [devicesRes, ticketsRes] = await Promise.all([
+          apiFetch("/api/ThietBi", {}, token),
+          apiFetch("/api/Ticket/phong/AIHUB", {}, token)
+        ]);
+        setDsThietBi(unwrapData(devicesRes)
+          .filter(x => String(x.maPhong || "").toUpperCase() === "AIHUB")
+          .map(x => ({ id:x.id, maThietBi:x.maThietBi, maPhong:x.maPhong, loai:x.loai, ten:x.ten, trangThai:x.trangThai })));
+        setDsTicket(unwrapData(ticketsRes).map(mapTicketFromApi));
+      } catch (refreshError) {
+        notify("Ticket đã tạo thành công; danh sách chưa đồng bộ được. Hãy tải lại trang.", "warn");
+      }
+    } catch (e) {
+      const message = e.message || "Không thể tạo Ticket. Vui lòng kiểm tra và thử lại.";
+      sendDetailResult(false, message);
+      notify(message, "error");
+    } finally {
+      mapTicketBusyRef.current = false;
+    }
+  };
+
+  useEffect(() => {
+    const onMapMessage = (event) => {
+      if (event.origin !== window.location.origin || event.source !== mapFrameRef.current?.contentWindow) return;
+      if (event.data?.type === "AIHUB_MAP_HEIGHT") {
+        const height = Number(event.data.height);
+        if (Number.isFinite(height) && height > 0 && height < 5000) {
+          mapFrameRef.current.style.height = `${Math.ceil(height)}px`;
+        }
+        return;
+      }
+      if (!["AIHUB_ITEM_CLICK", "AIHUB_DETAIL_TICKET_SUBMIT", "AIHUB_STORAGE_TICKET_SUBMIT"].includes(event.data?.type)) return;
+      const mapId = String(event.data.mapId || "");
+      const isStorageSubmit = event.data.type === "AIHUB_STORAGE_TICKET_SUBMIT";
+      const isDetailSubmit = event.data.type === "AIHUB_DETAIL_TICKET_SUBMIT" || isStorageSubmit;
+      // Chỉ submit từ form chi tiết mới được tạo Ticket cho hộp lưu trữ.
+      if (!isDetailSubmit && /^hop-luu-tru-\d{1,2}$/.test(mapId)) return;
+      void createMapTicket(
+        mapId,
+        event.data.category || (isStorageSubmit ? "Hộp lưu trữ" : "Vật dụng AI-HUB"),
+        isDetailSubmit ? (event.data.ticketDraft || {}) : null
+      );
+    };
+    window.addEventListener("message", onMapMessage);
+    return () => window.removeEventListener("message", onMapMessage);
+  }, [dsThietBi, token, notify]);
+
+  useEffect(() => { syncMapStatuses(); }, [dsThietBi, dsTicket]);
+
+  // Giống Giảng viên: mở modal QR mô phỏng trước, chỉ gọi API sau khi xác nhận quét.
+  const confirmCheckIn = async () => {
+    try {
+      await onCheckIn();
+      setCheckInResult({ type: "ok", msg: `Check-in AI-HUB thành công lúc ${systemTime}. Phiên trực đã được ghi nhận.` });
+    } catch (e) {
+      setCheckInResult({ type: "error", msg: e.message || "Không thể Check-in AI-HUB." });
+    }
+  };
+
+  const confirmCheckOut = async () => {
+    try {
+      await onCheckOut();
+      setShowCheckOutModal(false);
+      setCheckOutConfirm({ dien: false, khoa: false });
+    } catch (e) {
+      // Giữ modal mở nếu API không lưu được Check-out.
+    }
+  };
+  return (
+    <div className="space-y-4">
+      <section className="rounded-xl border border-stone-200 bg-white p-4 shadow-sm">
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
+          <div>
+            <h3 className="font-bold text-stone-900">Sơ đồ thiết bị & báo sự cố</h3>
+            <div className="flex flex-wrap items-center gap-2">
+              <p className="text-sm text-stone-600">Giám sát: <b>AI-HUB</b></p>
+              {shiftUi.state === "active" ? (
+                <Btn small kind="amber" disabled={phienBusy} onClick={() => { setCheckOutConfirm({ dien: false, khoa: false }); setShowCheckOutModal(true); }}><I n="right-from-bracket" c="mr-1" />Check-out</Btn>
+              ) : shiftUi.allowCheckIn ? (
+                <Btn small disabled={phienBusy} onClick={() => { setCheckInResult(null); setShowCheckInModal(true); }}><I n="qrcode" c="mr-1" />Check-in</Btn>
+              ) : (
+                <span className={`inline-flex items-center rounded-md border px-2.5 py-1 text-xs font-semibold ${
+                  shiftUi.state === "break" || shiftUi.state === "finished"
+                    ? "border-green-300 bg-green-50 text-green-800"
+                    : "border-stone-300 bg-stone-100 text-stone-700"
+                }`}>{shiftUi.label}</span>
+              )}
+            </div>
+          </div>
+
+        </div>
+        <iframe ref={mapFrameRef} onLoad={syncMapStatuses} title="Sơ đồ bố trí phòng AI-HUB" src="/AIHUB/aihub-map.html" loading="lazy" className="aihub-map-frame" />
+        <p className="mt-2 text-xs text-stone-500">Click vật dụng để tạo Ticket tự động, không cần nhập mô tả. Icon chỉ chuyển đỏ khi API lưu Ticket thành công.</p>
+      </section>
+      {showCheckInModal && (
+        <Modal title="Mô phỏng quét mã QR Check-in AI-HUB" onClose={() => { setShowCheckInModal(false); setCheckInResult(null); }}>
+          <p className="text-sm text-stone-600 mb-3">Giám sát: AI-HUB · Ngày {systemDate} · Giờ hệ thống {systemTime}</p>
+          {!checkInResult ? (
+            <div className="space-y-4">
+              <div className="rounded-xl border border-stone-200 bg-white p-5 flex flex-col items-center">
+                <div className="text-sm font-semibold text-stone-800 mb-3">Mã QR khu vực AI-HUB</div>
+                <svg viewBox="0 0 210 210" role="img" aria-label="Mã QR mô phỏng khu vực AI-HUB" className="w-52 h-52 max-w-full border-8 border-white">
+                  <rect width="210" height="210" fill="white"/>
+                  <defs><pattern id="aiHubMockQrPattern" width="20" height="20" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="#111827"/><rect x="10" y="10" width="10" height="10" fill="#111827"/></pattern></defs>
+                  <rect x="50" y="10" width="150" height="150" fill="url(#aiHubMockQrPattern)"/>
+                  <rect x="10" y="50" width="150" height="150" fill="url(#aiHubMockQrPattern)"/>
+                  <rect x="10" y="10" width="60" height="60" fill="white"/><rect x="10" y="10" width="50" height="50" fill="#111827"/><rect x="20" y="20" width="30" height="30" fill="white"/><rect x="28" y="28" width="14" height="14" fill="#111827"/>
+                  <rect x="140" y="10" width="60" height="60" fill="white"/><rect x="150" y="20" width="40" height="40" fill="#111827"/><rect x="160" y="30" width="20" height="20" fill="white"/>
+                  <rect x="10" y="140" width="60" height="60" fill="white"/><rect x="20" y="150" width="40" height="40" fill="#111827"/><rect x="30" y="160" width="20" height="20" fill="white"/>
+                  <rect x="85" y="85" width="35" height="35" fill="white"/><rect x="90" y="90" width="25" height="25" fill="#111827"/><rect x="97" y="97" width="11" height="11" fill="white"/>
+                </svg>
+                <span className="mt-3 rounded-full bg-blue-50 px-3 py-1 text-xs font-medium text-blue-700">Đây là mã QR minh họa — không sử dụng camera</span>
+              </div>
+              <p className="text-sm text-stone-600">Trong bản mô phỏng, nhấn nút bên dưới để giả lập đã quét đúng mã QR tại khu vực AI-HUB. Hệ thống sẽ lưu phiên trực vào cơ sở dữ liệu.</p>
+              <div className="flex flex-wrap justify-end gap-2">
+                <Btn kind="ghost" onClick={() => setShowCheckInModal(false)}>Hủy</Btn>
+                <Btn disabled={phienBusy} onClick={confirmCheckIn}><I n="qrcode" c="mr-1" />Mô phỏng quét thành công</Btn>
+              </div>
+            </div>
+          ) : (
+            <div className="space-y-3">
+              <Alert type={checkInResult.type}>{checkInResult.msg}</Alert>
+              <div className="flex justify-end"><Btn onClick={() => { setShowCheckInModal(false); setCheckInResult(null); }}>Đóng</Btn></div>
+            </div>
+          )}
+        </Modal>
+      )}
+      {showCheckOutModal && (
+        <Modal title="Check-out kết thúc ca trực AI-HUB" onClose={() => setShowCheckOutModal(false)}>
+          <Alert type="warn">Nhắc nhở: trước khi kết thúc ca trực AI-HUB, vui lòng tắt các thiết bị điện, máy tính và máy lạnh; kiểm tra, khóa cửa khu vực AI-HUB.</Alert>
+          <div className="my-3 space-y-2 text-sm">
+            <label className="flex items-center gap-2"><input type="checkbox" checked={checkOutConfirm.dien} onChange={e => setCheckOutConfirm(v => ({ ...v, dien: e.target.checked }))} />Tôi đã tắt điện, máy tính và máy lạnh tại AI-HUB</label>
+            <label className="flex items-center gap-2"><input type="checkbox" checked={checkOutConfirm.khoa} onChange={e => setCheckOutConfirm(v => ({ ...v, khoa: e.target.checked }))} />Tôi đã kiểm tra và khóa cửa khu vực AI-HUB</label>
+          </div>
+          <Btn kind="amber" disabled={!(checkOutConfirm.dien && checkOutConfirm.khoa) || phienBusy} onClick={confirmCheckOut}>Xác nhận check-out lúc {systemTime}</Btn>
+        </Modal>
+      )}
+      {ticketUndoTarget && (
+        <Modal title="Xác nhận hoàn tác Ticket" onClose={() => !ticketUndoBusy && setTicketUndoTarget(null)}>
+          <p className="text-sm text-stone-700">Bạn có chắc chắn muốn hoàn tác Ticket <b>{ticketUndoTarget.maTicket} – {ticketUndoTarget.maThietBi}</b> không?</p>
+          <Alert type="warn">Ticket sẽ bị xóa khỏi danh sách xử lý và không thể khôi phục. Mỗi thiết bị chỉ được phép hoàn tác một lần.</Alert>
+          <div className="flex justify-end gap-2 mt-4">
+            <Btn kind="ghost" disabled={ticketUndoBusy} onClick={() => setTicketUndoTarget(null)}>Hủy</Btn>
+            <Btn kind="danger" disabled={ticketUndoBusy} onClick={hoanTacTicketAIHub}>{ticketUndoBusy ? "Đang xử lý..." : "Có"}</Btn>
+          </div>
+        </Modal>
+      )}
+      <section className="rounded-xl border border-stone-200 bg-white p-4 shadow-sm">
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <h3 className="font-bold text-stone-900">Ticket đang xử lý của phòng AI-HUB</h3>
+          {!dataBusy && <span className="text-xs text-stone-500">{filteredHubTickets.length} vé</span>}
+        </div>
+        {dataBusy ? <p className="text-sm text-stone-500">Đang tải Ticket...</p> : dsTicket.length === 0 ? <p className="text-sm text-stone-500">Phòng AI-HUB hiện chưa có Ticket.</p> : (
+          <>
+            <div className="flex flex-col sm:flex-row gap-2 mb-3">
+              <input
+                type="search"
+                value={ticketSearch}
+                onChange={e => { setTicketSearch(e.target.value); setTicketPage(1); }}
+                placeholder="Tìm mã vé, mã thiết bị hoặc mô tả sự cố..."
+                aria-label="Tìm Ticket AI-HUB"
+                className="w-full sm:flex-1 min-w-0 border border-stone-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#8B0000]"
+              />
+              <div className="flex flex-wrap gap-1.5" role="group" aria-label="Lọc Ticket theo trạng thái">
+                {ticketStatusTabs.map(status => (
+                  <button key={status} type="button" onClick={() => { setTicketStatusFilter(status); setTicketPage(1); }}
+                    className={`rounded-md border px-2.5 py-1.5 text-xs font-semibold transition ${ticketStatusFilter === status ? "border-[#8B0000] bg-[#8B0000] text-white" : "border-stone-300 bg-white text-stone-700 hover:bg-stone-100"}`}>
+                    {status}
+                  </button>
+                ))}
+              </div>
+            </div>
+            {filteredHubTickets.length === 0 ? (
+              <p className="rounded-md bg-stone-50 px-3 py-5 text-center text-sm text-stone-500">Không tìm thấy Ticket phù hợp.</p>
+            ) : (
+              <>
+                <div className="space-y-2">
+                  {pagedHubTickets.map(t => (
+                    <div key={t.id || t.maTicket} className="rounded-lg border border-stone-200 px-3 py-2.5">
+                      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+                        <b className="text-sm">{t.maTicket} · {t.maThietBi}</b>
+                        <div className="flex items-center gap-2">
+                          <Badge text={DISPLAY_STATUS[t.trangThai] || t.trangThai} />
+                          {t.coTheHoanTac && <Btn small kind="amber" onClick={() => setTicketUndoTarget(t)}><I n="undo-2" c="mr-1" />Hoàn tác</Btn>}
+                        </div>
+                      </div>
+                      {t.daSuDungQuyenHoanTac && <p className="mt-1 text-xs text-amber-700">Thiết bị đã từng được hoàn tác. Nếu tiếp tục gặp sự cố, vui lòng liên hệ Kỹ thuật viên.</p>}
+                      <p className="mt-1 text-sm text-stone-700">{t.ghiChu || t.loaiLoi || "Sự cố thiết bị"}</p>
+                      <p className="mt-1 text-xs text-stone-500">Người báo: {t.nguoiBao || "—"} · {t.thoiGianTao || "—"}</p>
+                    </div>
+                  ))}
+                </div>
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-stone-100 pt-3">
+                  <span className="text-xs text-stone-500">Trang {safeTicketPage} / {ticketTotalPages}</span>
+                  <div className="flex items-center gap-2">
+                    <Btn kind="ghost" small disabled={safeTicketPage <= 1} onClick={() => setTicketPage(p => Math.max(1, p - 1))}>Trước</Btn>
+                    <Btn kind="ghost" small disabled={safeTicketPage >= ticketTotalPages} onClick={() => setTicketPage(p => Math.min(ticketTotalPages, p + 1))}>Sau</Btn>
+                  </div>
+                </div>
+              </>
+            )}
+          </>
+        )}
+      </section>
+    </div>
+  );
 }
 
 function App() {
@@ -2095,14 +3154,36 @@ function App() {
   // Ngày Demo tương lai chỉ tồn tại trong phiên hiện tại; Reset/reload sẽ trả về hiện tại.
   const initialVietnamNow = getVietnamNowParts();
   const [systemDate, setSystemDate] = useState(initialVietnamNow.date);
+  // Ref cập nhật đồng bộ ngay trong sự kiện chọn ngày, tránh request dùng ngày cũ
+  // khi React đang xử lý nhiều lần đổi Demo Clock liên tiếp.
+  const systemDateRef = useRef(initialVietnamNow.date);
   const [systemTime, setSystemTime] = useState(initialVietnamNow.time);
   const [customTime, setCustomTime] = useState(initialVietnamNow.time);
 
   const [toast, setToast] = useState(null);
+  const [phienTrucAIHub, setPhienTrucAIHub] = useState(null);
+  const [phienAIHubBusy, setPhienAIHubBusy] = useState(false);
+
 
   const loadApiData = async (activeToken, role) => {
     setDataBusy(true); setDataError("");
     try {
+      // AI-HUB chỉ tải thiết bị và Ticket của chính phòng AI-HUB; không gọi lịch học, nhật ký hay dữ liệu F/G.
+      if (role === "AIHUB_SUPERVISOR") {
+        const [devicesRes, ticketsRes] = await Promise.all([
+          apiFetch("/api/ThietBi", {}, activeToken),
+          apiFetch("/api/Ticket/phong/AIHUB", {}, activeToken)
+        ]);
+        const devices = unwrapData(devicesRes)
+          .filter(x => String(x.maPhong || "").trim().toUpperCase() === "AIHUB")
+          .map(x => ({ id:x.id, maThietBi:x.maThietBi, maPhong:x.maPhong, loai:x.loai, ten:x.ten, trangThai:x.trangThai }));
+        setDsPhong([{ maPhong:"AIHUB", loaiPhong:"Lab AI", sucChua:30, cum:"AI" }]);
+        setDsThietBi(devices);
+        setDsLich([]); setDsNhatKy([]); setDsYeuCau([]); setDsThongBao([]);
+        setDsTicket(unwrapData(ticketsRes).map(mapTicketFromApi));
+        return true;
+      }
+
       const [roomsRes, devicesRes, schedulesRes, logsRes] = await Promise.all([
         apiFetch("/api/Phong", {}, activeToken),
         apiFetch("/api/ThietBi", {}, activeToken),
@@ -2155,7 +3236,22 @@ function App() {
         }
 
       }
-      if (role === "KTV" || role === "QL") {
+      if (role === "KTV") {
+        // KTV tải Ticket toàn hệ thống và truy vấn riêng AIHUB để tránh bỏ sót Ticket AI-HUB.
+        const [ticketsRes, aiHubTicketsRes] = await Promise.all([
+          apiFetch("/api/Ticket", {}, activeToken),
+          apiFetch("/api/Ticket/phong/AIHUB", {}, activeToken)
+        ]);
+        const allTickets = [
+          ...unwrapData(ticketsRes),
+          ...unwrapData(aiHubTicketsRes)
+        ];
+        const uniqueTickets = Array.from(
+          new Map(allTickets.map(ticket => [String(ticket.id), ticket])).values()
+        );
+        setDsTicket(uniqueTickets.map(mapTicketFromApi));
+      }
+      if (role === "QL") {
         const ticketsRes = await apiFetch("/api/Ticket", {}, activeToken);
         setDsTicket(unwrapData(ticketsRes).map(mapTicketFromApi));
       }
@@ -2187,7 +3283,7 @@ function App() {
       localStorage.setItem("dntulab_access_token", result.accessToken);
       localStorage.setItem("dntulab_user", JSON.stringify(result.user));
       setToken(result.accessToken); setCurrentUser(result.user);
-      const roleKey = ({ GV: "gv", KTV: "ktv", QL: "ql" })[result.user.vaiTro];
+      const roleKey = ({ GV: "gv", KTV: "ktv", QL: "ql", AIHUB_SUPERVISOR: "aihub" })[result.user.vaiTro];
       if (!roleKey) throw new Error("Vai trò tài khoản không hợp lệ.");
       setActor(roleKey);
     } catch (e2) { setLoginError(e2.message || "Đăng nhập thất bại."); }
@@ -2201,17 +3297,35 @@ function App() {
 
   useEffect(() => {
     if (!token || !currentUser) return;
-    const roleKey = ({ GV: "gv", KTV: "ktv", QL: "ql" })[currentUser.vaiTro];
+    const roleKey = ({ GV: "gv", KTV: "ktv", QL: "ql", AIHUB_SUPERVISOR: "aihub" })[currentUser.vaiTro];
     if (!roleKey) return;
     setActor(roleKey);
 
     let cancelled = false;
+    const isAIHubSupervisor = currentUser.vaiTro === "AIHUB_SUPERVISOR";
+    // Khóa thao tác ngay khi đổi ngày/giờ, trước cả lúc tải danh mục thiết bị/Ticket.
+    // Tránh bấm Check-in trong lúc trạng thái phiên của Demo Clock cũ chưa đồng bộ.
+    if (isAIHubSupervisor) setPhienAIHubBusy(true);
+
     const syncPastLessons = async () => {
       try {
         // Đánh thức Backend và xác nhận token bằng các API đọc dữ liệu trước.
         // Tránh gọi endpoint đồng bộ ngay lúc trang vừa khôi phục phiên đăng nhập.
         const loaded = await loadApiData(token, currentUser.vaiTro);
         if (!loaded || cancelled) return;
+        // Phụ trách AI-HUB không tham gia đồng bộ check-in/check-out lịch giảng dạy.
+        if (isAIHubSupervisor) {
+          const headers = { "X-Debug-Date": systemDateRef.current, "X-Debug-Time": systemTime };
+          await apiFetch("/api/AIHub/tu-dong-checkin-checkout", { method: "POST", headers }, token);
+          if (!cancelled) {
+            const result = await apiFetch("/api/AIHub/phien-truc", {
+              cache: "no-store",
+              headers
+            }, token);
+            if (!cancelled) setPhienTrucAIHub(result.data || null);
+          }
+          return;
+        }
 
         const request = {
           method: "POST",
@@ -2232,6 +3346,8 @@ function App() {
         if (!cancelled) await loadApiData(token, currentUser.vaiTro);
       } catch (e) {
         if (!cancelled) setDataError(`Không thể đồng bộ trạng thái ca học: ${e.message}`);
+      } finally {
+        if (isAIHubSupervisor && !cancelled) setPhienAIHubBusy(false);
       }
     };
 
@@ -2247,6 +3363,60 @@ function App() {
 
   };
 
+  const thucHienCheckInAIHub = async () => {
+    const selectedDemoDate = systemDateRef.current;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(selectedDemoDate)) {
+      notify("Ngày Demo không hợp lệ. Vui lòng chọn lại ngày.", "error");
+      return;
+    }
+    const now = toMin(systemTime);
+    const inMorningWindow = now >= toMin("06:30") && now < toMin("07:30");
+    const inAfternoonWindow = now >= toMin("12:15") && now < toMin("13:15");
+    if (!inMorningWindow && !inAfternoonWindow) {
+      notify("Chỉ được Check-in thủ công từ 06:30 đến trước 07:30 (ca sáng) hoặc từ 12:15 đến trước 13:15 (ca chiều).", "warn");
+      return;
+    }
+    try {
+      await apiFetch("/api/AIHub/check-in", {
+        method: "POST",
+        headers: { "X-Debug-Date": selectedDemoDate, "X-Debug-Time": systemTime }
+      }, token);
+      const result = await apiFetch("/api/AIHub/phien-truc", {
+        cache: "no-store",
+        headers: { "X-Debug-Date": selectedDemoDate, "X-Debug-Time": systemTime }
+      }, token);
+      setPhienTrucAIHub(result.data || null);
+      notify("Check-in AI-HUB thành công.", "ok");
+      return true;
+    } catch (e) {
+      notify(e.message || "Không thể Check-in AI-HUB.", "error");
+      throw e;
+    }
+  };
+
+  const thucHienCheckOutAIHub = async () => {
+    const selectedDemoDate = systemDateRef.current;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(selectedDemoDate)) {
+      notify("Ngày Demo không hợp lệ. Vui lòng chọn lại ngày.", "error");
+      return;
+    }
+    try {
+      await apiFetch("/api/AIHub/check-out", {
+        method: "POST",
+        headers: { "X-Debug-Date": selectedDemoDate, "X-Debug-Time": systemTime }
+      }, token);
+      const result = await apiFetch("/api/AIHub/phien-truc", {
+        cache: "no-store",
+        headers: { "X-Debug-Date": selectedDemoDate, "X-Debug-Time": systemTime }
+      }, token);
+      setPhienTrucAIHub(result.data || null);
+      notify("Check-out AI-HUB thành công.", "ok");
+    } catch (e) {
+      notify(e.message || "Không thể Check-out AI-HUB.", "error");
+      throw e;
+    }
+  };
+
   const resetDemo = async () => {
     if (!["GV", "KTV", "QL"].includes(currentUser?.vaiTro)) { notify("Tài khoản không có quyền Reset Demo.", "warn"); return; }
     if (!window.confirm("Reset Demo sẽ đưa đồng hồ về ngày giờ thực Việt Nam, khôi phục thiết bị, tạo lại Ticket lỗi mẫu và các yêu cầu đổi phòng mẫu. Tiếp tục?")) return;
@@ -2255,7 +3425,10 @@ function App() {
 
       // Reset timeline về thời gian thực Việt Nam do backend trả về (ISO date + HH:mm).
       // Không reload trang để tránh state cũ của đồng hồ Demo được giữ lại.
-      if (result.currentVietnamDate) setSystemDate(result.currentVietnamDate);
+      if (result.currentVietnamDate) {
+        systemDateRef.current = result.currentVietnamDate;
+        setSystemDate(result.currentVietnamDate);
+      }
       if (result.currentVietnamTime) {
         setSystemTime(result.currentVietnamTime);
         setCustomTime(result.currentVietnamTime);
@@ -2304,7 +3477,7 @@ function App() {
 
       <header className="sticky top-0 z-40 bg-[#8B0000] text-white shadow-lg">
 
-        <div className="max-w-6xl mx-auto px-4 py-3">
+        <div className="app-header-inner w-full max-w-none mx-auto py-3">
 
           <div className="flex items-center gap-3">
 
@@ -2327,10 +3500,10 @@ function App() {
 
             </div>
 
-            <div className="flex items-center gap-2 flex-wrap">
+            {<div className="flex items-center gap-2 flex-wrap">
 
               <span className="text-sm"><I n="clock" c="mr-1" />Thời gian Demo:</span>
-              <input aria-label="Ngày kiểm thử" type="date" value={systemDate} onChange={e => setSystemDate(e.target.value)} className="rounded px-2 py-1 text-sm text-stone-900" />
+              <input aria-label="Ngày kiểm thử" type="date" value={systemDate} onChange={e => { const nextDate = e.target.value; systemDateRef.current = nextDate; setSystemDate(nextDate); }} className="rounded px-2 py-1 text-sm text-stone-900" />
               <b className="text-lg">{systemTime}</b>
 
               {TIMES.map((x) => (
@@ -2338,13 +3511,15 @@ function App() {
               ))}
               <input aria-label="Giờ kiểm thử tùy chỉnh" type="time" value={customTime} onChange={e => setCustomTime(e.target.value)} className="rounded px-2 py-1 text-sm text-stone-900" />
               <button onClick={() => setSystemTime(customTime)} className="px-2.5 py-1 rounded-md text-sm bg-white text-[#8B0000] font-semibold">Áp dụng giờ</button>
-              <button onClick={resetDemo} disabled={!(["GV", "KTV", "QL"].includes(currentUser?.vaiTro))} title="Khôi phục ngày giờ thực, thiết bị, Ticket và yêu cầu đổi phòng mẫu" className="px-2.5 py-1 rounded-md text-sm border border-white hover:bg-white hover:text-[#8B0000]">Reset demo</button>
+              {actor !== "aihub" && <button onClick={resetDemo} disabled={!(["GV", "KTV", "QL"].includes(currentUser?.vaiTro))} title="Khôi phục ngày giờ thực, thiết bị, Ticket và yêu cầu đổi phòng mẫu" className="px-2.5 py-1 rounded-md text-sm border border-white hover:bg-white hover:text-[#8B0000]">Reset demo</button>}
 
-            </div>
+            </div>}
 
           </div>
 
-          <p className="text-xs text-red-100 mt-2">Ngày Demo {systemDate} · {TIMES.find((x) => x.t === systemTime)?.note || "Giờ kiểm thử tùy chỉnh"}: {systemTime < "08:00" ? "có thể thử đổi phòng khẩn cấp; ca phải thuộc ngày Demo và đã Check-in." : "đã qua mốc 08:00, chặn đổi phòng khẩn cấp tự động."}</p>
+          {actor === "aihub"
+            ? <p className="text-xs text-red-100 mt-2">Ngày giờ Demo áp dụng cho Check-in/Check-out phiên trực AI-HUB (sáng và chiều).</p>
+            : <p className="text-xs text-red-100 mt-2">Ngày Demo {systemDate} · {TIMES.find((x) => x.t === systemTime)?.note || "Giờ kiểm thử tùy chỉnh"}: {systemTime < "08:00" ? "có thể thử đổi phòng khẩn cấp; ca phải thuộc ngày Demo và đã Check-in." : "đã qua mốc 08:00, chặn đổi phòng khẩn cấp tự động."}</p>}
 
         </div>
 
@@ -2352,8 +3527,9 @@ function App() {
 
 
 
-      <main className="max-w-6xl mx-auto px-4 py-6">
-        <div className="mb-4"><Alert type={dataError ? "warn" : "info"}>{dataError || (dataBusy ? "Đang đồng bộ dữ liệu từ DntuLab.API..." : "Đã đăng nhập API. Danh mục phòng, thiết bị, lịch và nhật ký được tải từ SQL Server. Các thao tác ghi dữ liệu cần được nối lần lượt với endpoint nghiệp vụ trước khi dùng như hệ thống thật.")}</Alert></div>
+      <main className="app-main w-full max-w-none mx-auto">
+        {actor !== "aihub" && <div className="mb-4"><Alert type={dataError ? "warn" : "info"}>{dataError || (dataBusy ? "Đang đồng bộ dữ liệu từ DntuLab.API..." : "Đã đăng nhập API. Danh mục phòng, thiết bị, lịch và nhật ký được tải từ SQL Server. Các thao tác ghi dữ liệu cần được nối lần lượt với endpoint nghiệp vụ trước khi dùng như hệ thống thật.")}</Alert></div>}
+        {actor === "aihub" && dataError && <div className="mb-4"><Alert type="warn">{dataError}</Alert></div>}
 
         <h2 className="text-xl font-bold text-stone-800 mb-4"><I n={ACTORS[actor].icon} c="mr-2 text-[#8B0000]" />{ACTORS[actor].label}</h2>
 
@@ -2362,6 +3538,8 @@ function App() {
         {actor === "ktv" && <TechView {...S} />}
 
         {actor === "ql" && <ManagerView {...S} />}
+
+        {actor === "aihub" && <AIHubSupervisorView dsThietBi={dsThietBi} dsTicket={dsTicket} setDsThietBi={setDsThietBi} setDsTicket={setDsTicket} token={token} notify={notify} dataBusy={dataBusy} onCheckIn={thucHienCheckInAIHub} onCheckOut={thucHienCheckOutAIHub} phienTruc={phienTrucAIHub} phienBusy={phienAIHubBusy} systemDate={systemDate} systemTime={systemTime} />}
 
       </main>
 

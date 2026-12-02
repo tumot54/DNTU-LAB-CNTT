@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chi tiết Bàn trưng bày 1 - DNTU Khoa CNTT</title>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-page: #f4f3ef;
+      --blue-card-bg: #dce8fc;
+      --blue-card-border: #99b8eb;
+      --blue-text: #152b54;
+
+      --green-bg: #c9efc8;
+      --green-border: #6ac26c;
+      --green-dot: #38a149;
+
+      --yellow-bg: #fbe5ae;
+      --yellow-border: #e5b54f;
+      --yellow-dot: #e69d19;
+
+      --red-bg: #f6b9bc;
+      --red-border: #e06c73;
+      --red-dot: #d93843;
+
+      --corner-slate: #93a7be;
+      --frame-navy: #0a2463;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Be Vietnam Pro', sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-page);
+      color: #1e242b;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* TOP NAVBAR */
+    .navbar {
+      background: linear-gradient(90deg, #871618 0%, #6e1012 100%);
+      color: #ffffff;
+      height: 58px;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+    }
+
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-logo {
+      width: 32px;
+      height: 32px;
+      background: #fff;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+    }
+
+    .brand-text {
+      line-height: 1.1;
+    }
+
+    .brand-text strong {
+      display: block;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+    }
+
+    .brand-text span {
+      font-size: 11.5px;
+      opacity: 0.9;
+    }
+
+    .btn-back {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .btn-back:hover {
+      background: rgba(255, 255, 255, 0.18);
+    }
+
+    .breadcrumb {
+      font-size: 15px;
+      color: rgba(255, 255, 255, 0.85);
+    }
+
+    .breadcrumb strong {
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      font-size: 14px;
+    }
+
+    .user-info {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 500;
+    }
+
+    .legend-group {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 500;
+    }
+
+    .legend-box {
+      width: 15px;
+      height: 15px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+
+    .legend-box.green { background-color: #2fb344; }
+    .legend-box.red { background-color: #eb4d4b; }
+    .legend-box.yellow { background-color: #f39c12; }
+
+    /* MAIN CONTAINER */
+    .container {
+      max-width: 1420px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 14px 24px 28px;
+      flex: 1;
+    }
+
+    /* TOP INFO CARD */
+    .shelf-header-card {
+      width: 420px;
+      max-width: 100%;
+      background-color: var(--blue-card-bg);
+      border: 1.5px solid var(--blue-card-border);
+      border-radius: 12px;
+      padding: 9px 18px;
+      margin-bottom: 12px;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.04);
+    }
+
+    .shelf-header-card .sub {
+      font-size: 13.5px;
+      color: #1f2d3d;
+      font-weight: 500;
+    }
+
+    .shelf-header-card .title {
+      font-size: 23px;
+      font-weight: 800;
+      color: #0b1320;
+      line-height: 1.15;
+      margin: 1px 0;
+    }
+
+    .shelf-header-card .zone {
+      font-size: 13px;
+      color: #1f2d3d;
+      font-weight: 500;
+    }
+
+    /* BANNER TITLE */
+    .section-banner {
+      background-color: var(--blue-card-bg);
+      border: 1.5px solid var(--blue-card-border);
+      border-radius: 12px;
+      text-align: center;
+      padding: 8px 16px;
+      font-size: 18.5px;
+      font-weight: 800;
+      color: var(--blue-text);
+      letter-spacing: 0.4px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.04);
+    }
+
+    /* PERIMETER TABLE FRAME */
+    .table-outer-wrap {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 4px 0 12px;
+    }
+
+    .table-frame {
+      width: 820px;
+      max-width: 100%;
+      background: #e9ecf0;
+      border: 3px solid var(--frame-navy);
+      border-radius: 22px;
+      padding: 8px;
+      box-shadow: 0 6px 18px rgba(10, 36, 99, 0.12);
+      display: grid;
+      grid-template-columns: 112px 1fr 112px;
+      grid-template-rows: 104px auto 104px;
+      gap: 6px;
+    }
+
+    /* CORNERS */
+    .corner-cell {
+      background: linear-gradient(135deg, #9eb2c7 0%, #7d93ab 100%);
+      border: 1.5px solid #5c7087;
+      border-radius: 12px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .corner-cell.tl {
+      border-top-left-radius: 16px;
+    }
+    .corner-cell.tr {
+      border-top-right-radius: 16px;
+    }
+    .corner-cell.bl {
+      border-bottom-left-radius: 16px;
+    }
+    .corner-cell.br {
+      border-bottom-right-radius: 16px;
+    }
+
+    .corner-cell svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* TOP & BOTTOM ROWS */
+    .h-cab-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    /* LEFT & RIGHT COLUMNS */
+    .v-cab-col {
+      display: grid;
+      grid-template-rows: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    /* CABINET TILES (NO STATUS PILL) */
+    .cab-tile {
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      cursor: pointer;
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+      padding: 4px;
+    }
+
+    .cab-tile:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12);
+    }
+
+    .cab-tile.ready {
+      background: linear-gradient(180deg, #d7f5d5 0%, #b8e8b7 100%);
+      border: 1.5px solid #58b45a;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.7), 0 2px 3px rgba(0,0,0,0.08);
+    }
+
+    .cab-tile.maintenance {
+      background: linear-gradient(180deg, #fdecbe 0%, #f5d68a 100%);
+      border: 1.5px solid #dfa83a;
+    }
+
+    .cab-tile.broken {
+      background: linear-gradient(180deg, #fad0d3 0%, #f0a5aa 100%);
+      border: 1.5px solid #d95d66;
+    }
+
+    .cab-code {
+      font-size: 13px;
+      font-weight: 800;
+      color: #0f172a;
+      line-height: 1.1;
+    }
+
+    /* CENTER TABLE SURFACE */
+    .center-well {
+      background: #dce1e7;
+      border-radius: 12px;
+      padding: 12px 16px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .table-badge {
+      background: linear-gradient(180deg, #2b7de9 0%, #1658b8 100%);
+      color: #ffffff;
+      border: 1.5px solid #10428c;
+      border-radius: 10px;
+      padding: 6px 24px;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 17px;
+      font-weight: 800;
+      box-shadow: 0 3px 6px rgba(16, 66, 140, 0.25);
+    }
+
+    .glass-panel {
+      width: 100%;
+      flex: 1;
+      background: linear-gradient(160deg, #eaf6ff 0%, #cfe9fc 55%, #bce0fa 100%);
+      border: 2px solid #7fb7e6;
+      border-radius: 14px;
+      padding: 14px 18px;
+      box-shadow: inset 0 2px 6px rgba(255, 255, 255, 0.9), 0 3px 8px rgba(30, 80, 130, 0.1);
+      display: grid;
+      grid-template-columns: 1.25fr 0.95fr;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .iot-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .iot-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.45);
+      border: 1px solid rgba(127, 183, 230, 0.65);
+      border-radius: 10px;
+      padding: 5px 10px;
+    }
+
+    .iot-label-box {
+      background: #ffffff;
+      border: 1px solid #94a3b8;
+      border-radius: 7px;
+      padding: 3px 12px;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #0f172a;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.06);
+      min-width: 108px;
+      text-align: center;
+    }
+
+    .rover-showcase {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      height: 100%;
+    }
+
+    .rover-title-box {
+      background: #ffffff;
+      border: 1px solid #94a3b8;
+      border-radius: 8px;
+      padding: 5px 14px;
+      font-size: 13px;
+      font-weight: 800;
+      color: #0f172a;
+      line-height: 1.25;
+      text-align: center;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    }
+
+    @media (max-width: 820px) {
+      .navbar {
+        flex-direction: column;
+        height: auto;
+        padding: 12px 16px;
+        gap: 10px;
+      }
+      .table-frame {
+        grid-template-columns: 78px 1fr 78px;
+        grid-template-rows: 84px auto 84px;
+        padding: 6px;
+      }
+      .glass-panel {
+        grid-template-columns: 1fr;
+        padding: 10px;
+      }
+      .cab-code {
+        font-size: 11px;
+      }
+    }
+
+
+    /* Giao diện toàn màn hình: bỏ thanh tiêu đề, đồng bộ Kệ trưng bày */
+    html, body {
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      overflow: hidden;
+    }
+    body {
+      display: block;
+      height: 100dvh;
+      background: var(--bg-page);
+    }
+    .navbar { display: none !important; }
+    .container {
+      width: 100%;
+      max-width: none;
+      /* Chừa riêng một hàng phía trên cho nút quay lại, không đè lên sơ đồ */
+      height: calc(100dvh - 42px);
+      min-height: 0;
+      margin: 42px 0 0;
+      padding: 4px 14px 8px;
+      display: flex;
+      align-items: stretch;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .table-outer-wrap {
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      padding: 0;
+      overflow: hidden;
+    }
+    .table-frame {
+      width: min(100%, 1040px);
+      height: 100%;
+      max-width: 1040px;
+      min-height: 0;
+      padding: 7px;
+      grid-template-columns: clamp(76px, 11vw, 112px) minmax(0, 1fr) clamp(76px, 11vw, 112px);
+      grid-template-rows: minmax(66px, 0.18fr) minmax(0, 1fr) minmax(66px, 0.18fr);
+      gap: 6px;
+    }
+    .center-well {
+      min-height: 0;
+      padding: clamp(6px, 1.2vh, 12px) clamp(7px, 1.4vw, 16px);
+      gap: clamp(5px, 1vh, 10px);
+      overflow: hidden;
+    }
+    .glass-panel {
+      min-height: 0;
+      padding: clamp(6px, 1.3vh, 14px) clamp(7px, 1.5vw, 18px);
+      gap: clamp(6px, 1vw, 14px);
+    }
+    .iot-stack { min-height: 0; gap: clamp(3px, 0.8vh, 8px); }
+    .iot-row { min-height: 0; padding: clamp(2px, 0.6vh, 5px) clamp(5px, 0.8vw, 10px); }
+    .iot-row svg { width: clamp(48px, 6vw, 78px); height: auto; max-height: 44px; }
+    .iot-label-box { min-width: 0; padding: 3px 8px; font-size: clamp(10px, 1vw, 12.5px); }
+    .rover-showcase svg { width: clamp(90px, 12vw, 150px); height: auto; max-height: 106px; }
+    .table-badge { padding: 5px 14px; font-size: clamp(13px, 1.35vw, 17px); }
+    .cab-tile { min-height: 0; padding: 2px; gap: 1px; }
+    .cab-tile svg { width: clamp(18px, 2.3vw, 26px); height: auto; max-height: 20px; }
+    .cab-code { font-size: clamp(9px, 1vw, 13px); }
+    .floating-back {
+      position: fixed;
+      z-index: 20;
+      right: 12px;
+      top: 6px;
+      border: 1px solid #b8c7df;
+      background: #fff;
+      color: #24364c;
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 2px 8px #0002;
+      font-size: 12px;
+      opacity: .88;
+    }
+    .floating-back:hover { opacity: 1; background: #eaf0fb; }
+    @media (max-width: 820px) {
+      .container { height: calc(100dvh - 42px); margin-top: 42px; padding: 3px 5px 5px; }
+      .table-frame {
+        width: 100%;
+        grid-template-columns: clamp(48px, 13vw, 78px) minmax(0, 1fr) clamp(48px, 13vw, 78px);
+        grid-template-rows: minmax(48px, 0.16fr) minmax(0, 1fr) minmax(48px, 0.16fr);
+        padding: 4px;
+        gap: 4px;
+      }
+      .glass-panel { grid-template-columns: 1.1fr 0.9fr; }
+      .rover-title-box { font-size: 10px; padding: 3px 6px; }
+    }
+    @media (max-height: 620px) {
+      .container { height: calc(100dvh - 42px); margin-top: 42px; padding: 2px 8px 4px; }
+      .table-frame { grid-template-rows: minmax(48px, 0.16fr) minmax(0, 1fr) minmax(48px, 0.16fr); }
+      .rover-showcase svg { max-height: 78px; }
+      .table-badge { padding: 3px 9px; }
+    }
+
+  </style>
+</head>
+<body>
+
+  <!-- Nút quay lại dạng nổi, giống giao diện Kệ trưng bày -->
+  <button class="floating-back" id="btn-back-map" type="button"
+    title="Quay lại sơ đồ AI-HUB" aria-label="Quay lại sơ đồ AI-HUB">← Sơ đồ AI-HUB</button>
+
+  <!-- MAIN CONTENT -->
+  <main class="container">
+<!-- PERIMETER TABLE -->
+    <div class="table-outer-wrap">
+      <div class="table-frame">
+        <!-- TOP LEFT CORNER -->
+        <div class="corner-cell tl">
+          <svg viewBox="0 0 112 104" preserveAspectRatio="none">
+            <line x1="0" y1="0" x2="112" y2="104" stroke="#475569" stroke-width="2.2"/>
+          </svg>
+        </div>
+
+        <!-- TOP CABINETS (B1 - B4) -->
+        <div class="h-cab-row" id="top-cabs"></div>
+
+        <!-- TOP RIGHT CORNER -->
+        <div class="corner-cell tr">
+          <svg viewBox="0 0 112 104" preserveAspectRatio="none">
+            <line x1="112" y1="0" x2="0" y2="104" stroke="#475569" stroke-width="2.2"/>
+          </svg>
+        </div>
+
+        <!-- LEFT CABINETS (T1 - T4) -->
+        <div class="v-cab-col" id="left-cabs"></div>
+
+        <!-- CENTER WELL -->
+        <div class="center-well">
+          <div class="table-badge">
+            <svg width="24" height="18" viewBox="0 0 28 20" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="22" height="5" rx="1.5"/>
+              <line x1="6" y1="9" x2="6" y2="17"/>
+              <line x1="22" y1="9" x2="22" y2="17"/>
+            </svg>
+            <span>Bàn trưng bày 1</span>
+          </div>
+
+          <div class="glass-panel">
+            <!-- LEFT: CỤM IOT 1 - 4 (NO STATUS PILL) -->
+            <div class="iot-stack" id="iot-list"></div>
+
+            <!-- RIGHT: ROBOT DI ĐỘNG (NO STATUS PILL) -->
+            <div class="rover-showcase">
+              <svg width="150" height="106" viewBox="0 0 150 106" fill="none">
+                <!-- Shadow -->
+                <ellipse cx="75" cy="96" rx="54" ry="7" fill="#94a3b8" opacity="0.45"/>
+                <!-- Rear Wheels -->
+                <ellipse cx="36" cy="70" rx="11" ry="18" fill="#1e293b" stroke="#0f172a" stroke-width="2"/>
+                <ellipse cx="114" cy="70" rx="11" ry="18" fill="#1e293b" stroke="#0f172a" stroke-width="2"/>
+                <!-- Orange Suspension Arms -->
+                <path d="M44 68 L62 64 M106 68 L88 64" stroke="#f97316" stroke-width="4" stroke-linecap="round"/>
+                <!-- White & Grey Chassis -->
+                <polygon points="34,54 116,54 124,72 26,72" fill="#f8fafc" stroke="#1e293b" stroke-width="2" stroke-linejoin="round"/>
+                <polygon points="44,46 106,46 116,54 34,54" fill="#e2e8f0" stroke="#1e293b" stroke-width="1.8" stroke-linejoin="round"/>
+                <!-- Front Wheels -->
+                <ellipse cx="32" cy="80" rx="12" ry="19" fill="#334155" stroke="#0f172a" stroke-width="2"/>
+                <ellipse cx="32" cy="80" rx="5" ry="9" fill="#94a3b8"/>
+                <ellipse cx="118" cy="80" rx="12" ry="19" fill="#334155" stroke="#0f172a" stroke-width="2"/>
+                <ellipse cx="118" cy="80" rx="5" ry="9" fill="#94a3b8"/>
+                <!-- Neck & Ultrasonic Sensor Head -->
+                <rect x="69" y="34" width="12" height="13" fill="#475569" stroke="#0f172a" stroke-width="1.6"/>
+                <rect x="52" y="12" width="46" height="24" rx="8" fill="#1e293b" stroke="#0f172a" stroke-width="2"/>
+                <circle cx="64" cy="24" r="7.5" fill="#e2e8f0" stroke="#64748b" stroke-width="1.5"/>
+                <circle cx="64" cy="24" r="3.5" fill="#0f172a"/>
+                <circle cx="86" cy="24" r="7.5" fill="#e2e8f0" stroke="#64748b" stroke-width="1.5"/>
+                <circle cx="86" cy="24" r="3.5" fill="#0f172a"/>
+              </svg>
+              <div class="rover-title-box">Robot<br>di động</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT CABINETS (Đ1 - Đ4) -->
+        <div class="v-cab-col" id="right-cabs"></div>
+
+        <!-- BOTTOM LEFT CORNER -->
+        <div class="corner-cell bl">
+          <svg viewBox="0 0 112 104" preserveAspectRatio="none">
+            <line x1="112" y1="0" x2="0" y2="104" stroke="#475569" stroke-width="2.2"/>
+          </svg>
+        </div>
+
+        <!-- BOTTOM CABINETS (N1 - N4) -->
+        <div class="h-cab-row" id="bottom-cabs"></div>
+
+        <!-- BOTTOM RIGHT CORNER -->
+        <div class="corner-cell br">
+          <svg viewBox="0 0 112 104" preserveAspectRatio="none">
+            <line x1="0" y1="0" x2="112" y2="104" stroke="#475569" stroke-width="2.2"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    function miniCabinetIconSVG() {
+      return `
+        <svg width="26" height="20" viewBox="0 0 28 22" fill="none">
+          <rect x="3" y="4" width="22" height="15" rx="3" fill="#b8eeb7" stroke="#14532d" stroke-width="1.8"/>
+          <path d="M11 11 H17" stroke="#14532d" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      `;
+    }
+
+    function iotBoardSVG() {
+      return `
+        <svg width="78" height="44" viewBox="0 0 86 48" fill="none">
+          <!-- Blue PCB -->
+          <rect x="14" y="6" width="54" height="36" rx="3" fill="#2563eb" stroke="#1e3a8a" stroke-width="1.6"/>
+          <!-- Ultrasonic Eyes on PCB -->
+          <circle cx="28" cy="18" r="6" fill="#cbd5e1" stroke="#0f172a" stroke-width="1.5"/>
+          <circle cx="28" cy="18" r="2.5" fill="#1e293b"/>
+          <circle cx="52" cy="18" r="6" fill="#cbd5e1" stroke="#0f172a" stroke-width="1.5"/>
+          <circle cx="52" cy="18" r="2.5" fill="#1e293b"/>
+          <!-- Pins & Yellow Connector -->
+          <rect x="20" y="32" width="38" height="6" rx="1" fill="#0f172a"/>
+          <rect x="68" y="13" width="9" height="18" rx="2" fill="#facc15" stroke="#854d0e" stroke-width="1.4"/>
+          <line x1="6" y1="14" x2="14" y2="14" stroke="#ef4444" stroke-width="2"/>
+          <line x1="6" y1="22" x2="14" y2="22" stroke="#facc15" stroke-width="2"/>
+          <line x1="6" y1="30" x2="14" y2="30" stroke="#22c55e" stroke-width="2"/>
+        </svg>
+      `;
+    }
+
+    const topCabs = ['Tủ B1', 'Tủ B2', 'Tủ B3', 'Tủ B4'];
+    const leftCabs = ['Tủ T1', 'Tủ T2', 'Tủ T3', 'Tủ T4'];
+    const rightCabs = ['Tủ Đ1', 'Tủ Đ2', 'Tủ Đ3', 'Tủ Đ4'];
+    const bottomCabs = ['Tủ N1', 'Tủ N2', 'Tủ N3', 'Tủ N4'];
+
+    function renderCabinetGroup(containerId, labels) {
+      const el = document.getElementById(containerId);
+      el.innerHTML = labels.map(code => `
+        <div class="cab-tile ready">
+          ${miniCabinetIconSVG()}
+          <div class="cab-code">${code}</div>
+        </div>
+      `).join('');
+    }
+
+    renderCabinetGroup('top-cabs', topCabs);
+    renderCabinetGroup('left-cabs', leftCabs);
+    renderCabinetGroup('right-cabs', rightCabs);
+    renderCabinetGroup('bottom-cabs', bottomCabs);
+
+    const iotListEl = document.getElementById('iot-list');
+    iotListEl.innerHTML = [1, 2, 3, 4].map(num => `
+      <div class="iot-row">
+        ${iotBoardSVG()}
+        <div class="iot-label-box">Cụm IoT ${num}</div>
+      </div>
+    `).join('');
+
+    document.getElementById('btn-back-map')?.addEventListener('click', () => {
+      window.parent.postMessage({ type: 'AIHUB_SHELF_BACK' }, window.location.origin);
+    });
+  </script>
+</body>
+</html>

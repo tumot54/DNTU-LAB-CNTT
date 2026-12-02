@@ -1,10 +1,11 @@
-namespace DntuLab.Api.Domain;
+﻿namespace DntuLab.Api.Domain;
 
 public static class Roles
 {
     public const string GV = "GV";     // Giảng viên
     public const string KTV = "KTV";   // Kỹ thuật viên
     public const string QL = "QL";     // Quản lý LAB
+    public const string AIHUB_SUPERVISOR = "AIHUB_SUPERVISOR"; // Phụ trách AI-HUB
 }
 
 public static class CumPhong
@@ -37,6 +38,8 @@ public static class LoaiThietBi
     public const string WIFI = "WIFI";
     public const string TUSAC = "TUSAC";
     public const string KIT = "KIT";
+    // Nhóm vật dụng nội thất/đạo cụ riêng của AI-HUB; tên cụ thể lưu ở cột Ten.
+    public const string AIHUB = "AIHUB";
 }
 
 public static class TrangThaiThietBi
