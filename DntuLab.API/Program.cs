@@ -19,13 +19,15 @@ builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowFrontend", policy =>
     {
-        policy.WithOrigins(
-            "https://dntu-lab-cntt.vercel.app",
-            "http://localhost:5266",
-            "https://localhost:5266"
-        )
-        .AllowAnyHeader()
-        .AllowAnyMethod();
+        policy
+            .WithOrigins(
+                "https://dntu-lab-cntt.vercel.app",
+                "https://dntu-lab-cntt-git-dev-quan-dkq1.vercel.app",
+                "http://localhost:5266",
+                "https://localhost:5266"
+            )
+            .AllowAnyHeader()
+            .AllowAnyMethod();
     });
 });
 
@@ -136,8 +138,8 @@ var app = builder.Build();
 // ======================================================
 
 // Chỉ chạy Seeder khi Database:SeedOnStartup = true.
-// Chú ý: Không bật nếu ConnectionString đang trỏ đến
-// Neon Production và bạn không có nhu cầu seed dữ liệu.
+// Không bật nếu ConnectionString đang trỏ đến Neon
+// Production và bạn không có nhu cầu seed dữ liệu.
 
 var seedEnabled = builder.Configuration.GetValue<bool>(
     "Database:SeedOnStartup");
@@ -240,8 +242,7 @@ app.UseSwaggerUI();
 app.UseDefaultFiles();
 app.UseStaticFiles();
 
-// CORS phải đứng trước Authentication và Authorization.
-// Sử dụng đúng tên Policy đã đăng ký ở phần 1.
+// CORS phải chạy trước Authentication và Authorization.
 app.UseCors("AllowFrontend");
 
 app.UseAuthentication();
