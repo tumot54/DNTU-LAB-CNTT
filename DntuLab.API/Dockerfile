@@ -2,10 +2,10 @@
 FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
 WORKDIR /src
 
-COPY ["DntuLab.API.csproj", "./"]
+COPY ["DntuLab.API/DntuLab.API.csproj", "./"]
 RUN dotnet restore "DntuLab.API.csproj"
 
-COPY . .
+COPY DntuLab.API/ .
 RUN dotnet publish "DntuLab.API.csproj" \
     -c Release \
     -o /app/publish \
