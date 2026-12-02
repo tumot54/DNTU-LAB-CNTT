@@ -21,8 +21,7 @@ builder.Services.AddCors(options =>
     {
         policy
             .WithOrigins(
-                "https://dntu-lab.vercel.app",
-                "https://dntu-lab-cntt.vercel.app"
+                "https://dntu-lab-cntt-git-dev-kiet-dkq1.vercel.app"
             )
             .AllowAnyHeader()
             .AllowAnyMethod();
